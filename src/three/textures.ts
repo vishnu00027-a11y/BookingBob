@@ -314,3 +314,42 @@ export const blueprintSheetTexture = () =>
     g.strokeRect(305, 150, 70, 60)
     return tex(c)
   })
+
+/** Fine diagonal twill for Bob's work trousers / overalls */
+export const twillTexture = () =>
+  memo('twill', () => {
+    const [c, g] = canvas(128, 128)
+    g.fillStyle = '#ffffff'
+    g.fillRect(0, 0, 128, 128)
+    g.strokeStyle = 'rgba(0,0,0,0.13)'
+    g.lineWidth = 2
+    for (let i = -128; i < 256; i += 6) {
+      g.beginPath()
+      g.moveTo(i, 0)
+      g.lineTo(i + 128, 128)
+      g.stroke()
+    }
+    const r = rng(9)
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${0.05 + r() * 0.06})`
+      g.fillRect(r() * 128, r() * 128, 2, 2)
+    }
+    return tex(c, 6)
+  })
+
+/** Small hard-hat label */
+export const labelTexture = (text: string) =>
+  memo(`label${text}`, () => {
+    const [c, g] = canvas(256, 112)
+    g.fillStyle = '#EFEAE1'
+    g.fillRect(0, 0, 256, 112)
+    g.strokeStyle = '#C9C2B6'
+    g.lineWidth = 8
+    g.strokeRect(6, 6, 244, 100)
+    g.fillStyle = '#5E5A56'
+    g.font = '900 58px "Arial Black", Arial, sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(text, 128, 60)
+    return tex(c)
+  })

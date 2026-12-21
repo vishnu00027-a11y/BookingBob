@@ -19,9 +19,11 @@ npm run build
 - **Type:** Cabinet Grotesk (display), Satoshi (body), from Fontshare, plus Caveat for hand-written notes.
 - **Motifs:** caution tape, blueprint grids and line drawings, measuring-tape progress, a site job board,
   work-order tickets, and a real 3D job site at sunset (cranes, a rising steel frame, a small town, a shop).
-- **Bob:** clean-shaven, youthful, confident and a little mischievous. A sculpted head (wider forehead,
-  soft cheeks, tapered jaw, small chin), natural hazel eyes with relaxed lids, slim brows (one a touch higher),
-  a subtle lopsided smile that only opens for big moments. Orange hard hat, green flannel, navy overalls.
+- **Bob:** the friendly veteran builder, modelled on the reference art: full grey beard and handlebar
+  moustache, bushy grey brows, round black glasses, a big round nose and ears, a yellow hard hat with a
+  label and side clips, a mustard short-sleeve shirt with brown cuffs, brown suspenders with metal clips,
+  charcoal twill overalls with knee patches and rolled cream cuffs, brown work boots, a leather tool pouch
+  and an orange clipboard he holds in both hands (actions use one hand, the other keeps the board).
 
 ## Architecture
 
