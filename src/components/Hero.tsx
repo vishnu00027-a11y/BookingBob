@@ -1,16 +1,15 @@
 import { useRef } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { anchor } from '../lib/scroll'
-import { IconBolt, IconBot, IconBrowser, IconCalendar, IconPlay, IconTools } from './Icons'
+import { anchor, callLink } from '../lib/scroll'
+import { IconCalendar, IconCheck, IconTools } from './Icons'
 import { HoverLabel, Shimmer } from './magic'
 import BobZone from './BobZone'
 
-const CHIPS = [
-  { icon: IconBrowser, label: 'Custom Websites' },
-  { icon: IconCalendar, label: 'Online Booking' },
-  { icon: IconBot, label: 'AI Assistants' },
-  { icon: IconBolt, label: 'Business Automation' },
+const TRUST = [
+  'Free custom mockup first',
+  'Works alongside Fresha, Vagaro & Square',
+  'You own 100% of your site & client list',
 ]
 
 export default function Hero() {
@@ -39,36 +38,31 @@ export default function Hero() {
     <section id="top" className="hero" data-stage="hero" ref={root}>
       <BobZone stage="hero" />
       <div className="hero__copy">
-        <p className="hand hero__hand">
-          Meet Bob <span className="wave">👋</span>
-          <svg className="hand__arrow" viewBox="0 0 60 40" aria-hidden>
-            <path d="M4 6c14 0 30 6 38 24m0 0-9-3m9 3 2-9" />
-          </svg>
-        </p>
+        <p className="kicker hero__kicker"><span className="shiny">Built for US service businesses</span></p>
         <h1 className="hero__title">
-          <span className="hero__line"><span>You run the</span></span>
-          <span className="hero__line"><span>business.</span></span>
-          <span className="hero__line"><span className="hl">Bob builds</span></span>
-          <span className="hero__line"><span>the tech.</span></span>
+          <span className="hero__line"><span>Keep the marketplaces</span></span>
+          <span className="hero__line"><span>for discovery.</span></span>
+          <span className="hero__line"><span className="hl">Own every</span></span>
+          <span className="hero__line"><span className="hl">repeat booking.</span></span>
         </h1>
         <p className="hero__sub">
-          Websites, online booking systems, AI assistants and automation — built by a crew that works
-          exclusively for <strong>American small businesses</strong>.
+          Custom websites, direct online booking, AI front-desk assistants, and automation for US salons, med
+          spas, clinics, and local pros—so your regulars <strong>book with you, not next to your competitors.</strong>
         </p>
         <div className="hero__ctas">
           <a className="btn btn--hat btn--lg" {...anchor('contact')}>
             <Shimmer />
-            <IconTools size={20} /> Start Your Project
+            <IconTools size={20} /> Get a Free Mockup
           </a>
-          <a className="btn btn--ghost btn--lg" {...anchor('process')}>
-            <HoverLabel icon={<IconPlay size={18} />}>See How It Works</HoverLabel>
+          <a className="btn btn--ghost btn--lg" {...callLink()}>
+            <HoverLabel icon={<IconCalendar size={18} />}>Book a 15-Min Call</HoverLabel>
           </a>
         </div>
-        <ul className="chips" aria-label="What Bob builds">
-          {CHIPS.map(({ icon: I, label }) => (
-            <li className="chip magic" key={label}>
-              <I size={24} />
-              <span>{label}</span>
+        <ul className="trust" aria-label="Why it’s risk-free">
+          {TRUST.map((t) => (
+            <li key={t}>
+              <IconCheck size={15} />
+              <span>{t}</span>
             </li>
           ))}
         </ul>

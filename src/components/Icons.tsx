@@ -56,6 +56,42 @@ export const IconCheck = ({ size, className }: P) => (
     <path d="m5 12 5 5 9-10" />
   </svg>
 )
+export const IconScissors = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="6" cy="6" r="3" />
+    <circle cx="6" cy="18" r="3" />
+    <path d="M8.1 8.1 20 20M8.1 15.9 20 4M14.5 14.5 12 12" />
+  </svg>
+)
+export const IconSparkle = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" />
+    <path d="M19 15.5c.25 1.5 1 2.25 2.5 2.5-1.5.25-2.25 1-2.5 2.5-.25-1.5-1-2.25-2.5-2.5 1.5-.25 2.25-1 2.5-2.5z" />
+  </svg>
+)
+export const IconTooth = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 5.5C10.5 4 8.8 3.4 7 3.6 4.4 3.9 3 6 3.3 9c.3 2.6 1.6 4.2 2.2 6.6.6 2.4.8 5.4 2.6 5.4 1.6 0 1.6-2.6 2.1-4.4.3-1.1.9-1.7 1.8-1.7s1.5.6 1.8 1.7c.5 1.8.5 4.4 2.1 4.4 1.8 0 2-3 2.6-5.4.6-2.4 1.9-4 2.2-6.6.3-3-1.1-5.1-3.7-5.4-1.8-.2-3.5.4-5 1.9z" />
+  </svg>
+)
+export const IconHouse = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M3 11 12 4l9 7" />
+    <path d="M5 9.5V20h14V9.5" />
+    <path d="M10 20v-5h4v5" />
+  </svg>
+)
+export const IconPlus = ({ size, className }: P) => (
+  <svg {...base(size)} className={className} strokeWidth={2.5}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+export const IconMail = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="m4 7 8 6 8-6" />
+  </svg>
+)
 
 /** BookingBob mark: a little hard hat */
 export const HardHat = ({ size = 40, className }: P) => (

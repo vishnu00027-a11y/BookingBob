@@ -1,9 +1,10 @@
 import { anchor } from '../lib/scroll'
-import { HardHat } from './Icons'
+import { CONTACT_EMAIL } from '../config'
+import { HardHat, IconMail } from './Icons'
 import { Marquee } from './magic'
 import BobZone from './BobZone'
 
-const TRADES = ['Barbershops', 'Plumbers', 'Dental offices', 'Salons & spas', 'HVAC crews', 'Bakeries', 'Auto shops', 'Yoga studios', 'Landscapers', 'Pet groomers', 'Electricians', 'Food trucks']
+const TRADES = ['Barbershops', 'Med spas', 'Dental clinics', 'Salons', 'Aesthetics studios', 'Plumbers', 'Cosmetic clinics', 'Nail bars', 'HVAC crews', 'Lash & brow studios', 'Electricians', 'Landscapers']
 
 export default function Footer() {
   return (
@@ -29,10 +30,16 @@ export default function Footer() {
           <a {...anchor('services')}>Services</a>
           <a {...anchor('process')}>How We Build</a>
           <a {...anchor('builder')}>Build Yours</a>
-          <a {...anchor('contact')}>Contact</a>
+          <a {...anchor('faq')}>FAQ</a>
+          <a {...anchor('contact')}>Free Mockup</a>
         </nav>
         <p className="footer__fine">
-          © {new Date().getFullYear()} BookingBob · Proudly building for small businesses across the USA
+          <span>© 2026 BookingBob · Custom booking &amp; automation for US service businesses</span>
+          {CONTACT_EMAIL && (
+            <a className="footer__mail" href={`mailto:${CONTACT_EMAIL}`}>
+              <IconMail size={16} /> {CONTACT_EMAIL}
+            </a>
+          )}
         </p>
       </div>
     </footer>

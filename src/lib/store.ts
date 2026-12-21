@@ -13,6 +13,8 @@ export type StageId = 'hero' | 'services' | 'process' | 'builder' | 'cta'
 export type ModuleId = 'website' | 'booking' | 'ai' | 'automation'
 
 export const MODULES: ModuleId[] = ['website', 'booking', 'ai', 'automation']
+/** the order the services chapter presents (and the workshop builds) them in */
+export const SERVICE_ORDER: ModuleId[] = ['booking', 'website', 'ai', 'automation']
 
 export const world = {
   stage: 'hero' as StageId,

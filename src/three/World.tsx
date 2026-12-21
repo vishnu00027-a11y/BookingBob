@@ -7,7 +7,7 @@ import {
   SandPile, Sawhorse, StreetLamp, Struts, Toolbox, WebsiteModule, WorkLamp, type BoxItem, type Seg,
 } from './Props'
 import { concreteTexture, dirtTexture, fenceTexture, hazardTexture, nettingTexture, padTexture, puffTexture, rng, signTexture } from './textures'
-import { MODULES, world, type ModuleId } from '../lib/store'
+import { MODULES, SERVICE_ORDER, world, type ModuleId } from '../lib/store'
 
 /* -------------------------------------------------------------------------- */
 /*  Story locations along the site (world x).                                   */
@@ -394,7 +394,8 @@ function ConstructionBuilding({ position }: { position: [number, number, number]
       <Struts segs={scaffold} material={MAT.steelYellow} />
       <mesh position={[-1.4, F * 2, 1.45]}>
         <planeGeometry args={[4.2, F * 4]} />
-        <meshStandardMaterial color="#FF6A1F" alphaMap={net} transparent opacity={0.85} side={THREE.DoubleSide} alphaTest={0.2} />
+        {/* map + alphaMap: the same shader as the chain-link fence (the mask is white where solid) */}
+        <meshStandardMaterial color="#FF6A1F" map={net} alphaMap={net} transparent opacity={0.85} side={THREE.DoubleSide} alphaTest={0.2} />
       </mesh>
       <mesh position={[8, F * 2 + 0.6, 0.05]}>
         <planeGeometry args={[8, 1.4]} />
@@ -760,7 +761,7 @@ export default function World({ mobile }: { mobile: boolean }) {
       </group>
 
       {/* ---- services: workshop yard ---- */}
-      <Yard x={SPOTS.services} pads={WORKSHOP_PADS} target={(_, i) => world.build > i + 0.25} />
+      <Yard x={SPOTS.services} pads={WORKSHOP_PADS} target={(id) => world.build > SERVICE_ORDER.indexOf(id) + 0.25} />
       <group position={[SPOTS.services, 0, 0]}>
         <Sawhorse position={[0.2, 0, -5.2]} length={3} />
         <Toolbox position={[0.9, 0.99, -5.2]} scale={0.7} />

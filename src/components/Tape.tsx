@@ -1,4 +1,11 @@
-const WORDS = ['Websites', 'Online Booking', 'AI Assistants', 'Automation', 'Built for Main Street', 'Hard Hat Zone']
+const WORDS = [
+  'Direct Booking',
+  'Zero Marketplace Fees',
+  'Custom Websites',
+  'Automated Deposits & Reminders',
+  'AI Front Desk',
+  'Built for US Service Pros',
+]
 
 /** Caution-tape marquee strip — two crossing tapes. */
 export default function Tape() {

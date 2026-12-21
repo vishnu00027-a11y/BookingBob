@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { anchor } from '../lib/scroll'
 import { useStage } from '../lib/store'
-import { HardHat, IconCalendar } from './Icons'
+import { HardHat, IconTools } from './Icons'
 import { Shimmer } from './magic'
 
 const LINKS = [
@@ -58,7 +58,7 @@ export default function Nav() {
           }}
         >
           <Shimmer />
-          <IconCalendar size={18} /> Free Consultation
+          <IconTools size={18} /> Free Mockup
         </a>
       </nav>
       <button className="nav__burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

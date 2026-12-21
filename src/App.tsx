@@ -9,9 +9,12 @@ import Nav from './components/Nav'
 import Sky from './components/Sky'
 import Hero from './components/Hero'
 import Tape from './components/Tape'
+import Wedge from './components/Wedge'
 import Services from './components/Services'
+import WhoFor from './components/WhoFor'
 import Process from './components/Process'
 import Builder from './components/Builder'
+import Faq from './components/Faq'
 import Contact from './components/Contact'
 import { useSpotlight } from './components/magic'
 import Footer from './components/Footer'
@@ -140,9 +143,12 @@ export default function App() {
       <main>
         <Hero />
         <Tape />
+        <Wedge />
         <Services />
+        <WhoFor />
         <Process />
         <Builder />
+        <Faq />
         <Contact />
       </main>
       <Footer />

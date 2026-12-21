@@ -137,12 +137,6 @@ button {
   max-width: 34em;
   margin: 22px 0 0;
 }
-.hand {
-  font-family: var(--hand);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--green);
-}
 
 /* ---------- buttons ---------- */
 .btn {
@@ -466,7 +460,7 @@ main,
   padding: 120px var(--pad) 90px;
 }
 .hero__copy {
-  max-width: 600px;
+  max-width: 700px;
 }
 
 /* ---------- hero intro ----------
@@ -490,7 +484,7 @@ main,
     opacity: 0;
   }
 }
-.hero__hand {
+.hero__kicker {
   animation: hero-rise 0.8s var(--ease-out-quart) 0.2s backwards;
 }
 .hero__line > span {
@@ -516,51 +510,24 @@ main,
 .hero__ctas > :nth-child(2) {
   --i: 1;
 }
-.chip {
-  animation: hero-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  animation-delay: calc(1.35s + var(--i, 0) * 0.07s);
+.trust li {
+  animation: hero-rise 0.7s var(--ease-out-quart) backwards;
+  animation-delay: calc(1.35s + var(--i, 0) * 0.08s);
 }
-.chip:nth-child(2) {
+.trust li:nth-child(2) {
   --i: 1;
 }
-.chip:nth-child(3) {
+.trust li:nth-child(3) {
   --i: 2;
-}
-.chip:nth-child(4) {
-  --i: 3;
 }
 .hero__scroll {
   animation: hero-rise 0.6s ease-out 1.8s backwards;
   --rise: 0px;
 }
-.hero__hand {
-  position: relative;
-  font-size: 30px;
-  margin: 0 0 10px 6px;
-  display: inline-block;
-}
-.hero__hand .wave {
-  display: inline-block;
-  transform-origin: 70% 70%;
-  animation: wave 2.4s ease-in-out infinite;
-}
-@keyframes wave {
-  0%, 60%, 100% { transform: rotate(0) }
-  10%, 30% { transform: rotate(16deg) }
-  20%, 40% { transform: rotate(-8deg) }
-}
-.hand__arrow {
-  position: absolute;
-  left: 100%;
-  top: 22px;
-  width: 50px;
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
 .hero__title {
-  font-size: clamp(50px, min(6.4vw, 10.2vh), 104px);
+  /* the longest line ("Keep the marketplaces") is ~9.6em: sized so each of the
+     four lines fits the copy column on one line, and the block fits the fold */
+  font-size: clamp(40px, min(5vw, 8.2vh), 72px);
 }
 .hero__line {
   display: block;
@@ -589,39 +556,29 @@ main,
   gap: 14px;
   margin-top: clamp(22px, 3.6vh, 34px);
 }
-.chips {
+/* risk-reversal strip under the buttons: three short promises */
+.trust {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 18px;
   list-style: none;
   padding: 0;
-  margin: clamp(22px, 4vh, 38px) 0 0;
+  margin: clamp(18px, 3vh, 28px) 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #e3d8ca;
 }
-.chip {
-  display: flex;
-  flex-direction: column;
+.trust li {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  width: 112px;
-  padding: 14px 8px 12px;
-  border-radius: 16px;
-  background: rgba(21, 18, 15, 0.45);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.15;
-  text-align: center;
-  transition: transform 0.4s var(--ease), border-color 0.3s, background 0.3s;
+  gap: 7px;
 }
-.chip svg {
+.trust svg {
+  flex: none;
   color: var(--green);
 }
-.chip:hover {
-  transform: translateY(-5px) rotate(-1.5deg);
-  border-color: rgba(60, 207, 134, 0.5);
-  background: rgba(21, 18, 15, 0.7);
+.hero__kicker {
+  margin-bottom: 14px;
 }
 .hero__scroll {
   position: absolute;
@@ -1006,41 +963,22 @@ main,
   /* short laptop screens: the whole hero promise fits above the fold */
   .hero {
     padding-top: calc(var(--nav-h) + 30px);
-    /* room for the scroll cue under the chips */
+    /* room for the scroll cue under the trust strip */
     padding-bottom: 92px;
   }
   .hero__title {
-    font-size: clamp(46px, min(6.4vw, 9vh), 104px);
+    font-size: clamp(40px, min(5vw, 7.4vh), 72px);
   }
   .hero__sub {
     max-width: 36em;
     margin-top: 18px;
   }
-  .chips {
-    margin-top: clamp(16px, 3vh, 30px);
-  }
   .hero__copy {
-    max-width: 660px;
-  }
-  .chips {
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .chip {
-    flex-direction: row;
-    width: auto;
-    gap: 7px;
-    padding: 10px 12px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .chip svg {
-    width: 20px;
-    height: 20px;
+    max-width: 700px;
   }
 }
 @media (min-width: 820px) and (max-height: 760px) {
-  /* very short screens: the chips already lead into the page; drop the cue */
+  /* very short screens: the trust strip already leads into the page; drop the cue */
   .hero {
     padding-bottom: 28px;
   }
@@ -1541,6 +1479,182 @@ main,
 }
 
 /* ==========================================================================
+   The wedge (marketplaces vs. your own site): copy on the left, Bob still in
+   his hero spot on the right
+   ========================================================================== */
+.wedge {
+  position: relative;
+  min-height: 86vh;
+  display: flex;
+  align-items: center;
+  padding: 110px var(--pad) 120px;
+}
+.wedge__inner {
+  max-width: 640px;
+}
+.wedge__title {
+  font-size: clamp(36px, 3.7vw, 56px);
+  line-height: 1;
+}
+.wedge__body {
+  max-width: 32em;
+}
+
+/* ==========================================================================
+   Who we build for: Bob is at his workbench on the left, so the tickets
+   are pinned up on the right
+   ========================================================================== */
+.whofor {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 120px var(--pad);
+}
+.whofor__inner {
+  width: min(600px, 100%);
+}
+.whofor__head .h2 {
+  font-size: clamp(36px, 3.7vw, 56px);
+  line-height: 1;
+}
+.trade-cards {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.trade-card {
+  position: relative;
+  padding: 20px 20px 22px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 26px 50px -30px rgba(0, 0, 0, 0.65);
+  transition: transform 0.4s var(--ease), border-color 0.3s;
+}
+.trade-card::before {
+  /* blueprint corner marks, as on the service cards */
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 12px;
+  pointer-events: none;
+  background: linear-gradient(var(--orange), var(--orange)) top left / 14px 2px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) top left / 2px 14px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom right / 14px 2px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom right / 2px 14px no-repeat;
+  opacity: 0.7;
+}
+.trade-card:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+  border-color: rgba(255, 122, 47, 0.45);
+}
+.trade-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.trade-card .card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+.trade-card__num {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.trade-card h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 16px 0 6px;
+}
+.trade-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Quick FAQ
+   ========================================================================== */
+.faq {
+  position: relative;
+  padding: 110px var(--pad) 40px;
+}
+.faq__inner {
+  width: min(600px, 100%);
+}
+.faq__list {
+  margin-top: 30px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.65);
+  padding: 4px 24px;
+}
+.faq__item + .faq__item {
+  border-top: 2px dashed rgba(255, 255, 255, 0.1);
+}
+.faq__item h3 {
+  margin: 0;
+}
+.faq__item button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.faq__item button:hover {
+  color: var(--orange-soft);
+}
+.faq__icon {
+  flex: none;
+  color: var(--orange);
+  transition: transform 0.35s var(--ease);
+}
+.faq__item.is-open .faq__icon {
+  transform: rotate(45deg);
+}
+.faq__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease);
+}
+.faq__item.is-open .faq__a {
+  grid-template-rows: 1fr;
+}
+.faq__a > div {
+  overflow: hidden;
+}
+.faq__a p {
+  margin: 0;
+  padding: 0 34px 20px 0;
+  color: var(--muted);
+}
+
+/* ==========================================================================
    Contact
    ========================================================================== */
 .contact {
@@ -1552,6 +1666,10 @@ main,
 }
 .contact__inner {
   max-width: 640px;
+}
+.contact__title {
+  /* "Want to see what your" is the widest line: it must fit the 640px column */
+  font-size: clamp(38px, 4.2vw, 60px);
 }
 .form-wrap {
   position: relative;
@@ -1582,11 +1700,6 @@ main,
   backdrop-filter: blur(16px);
   box-shadow: 0 40px 80px -36px rgba(0, 0, 0, 0.7);
 }
-.form__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
 .form label {
   display: grid;
   gap: 7px;
@@ -1597,8 +1710,7 @@ main,
   font-size: 14px;
   color: var(--muted);
 }
-.form input,
-.form select {
+.form input {
   width: 100%;
   padding: 14px 16px;
   border-radius: 12px;
@@ -1610,24 +1722,35 @@ main,
   transition: border-color 0.25s, box-shadow 0.25s;
   appearance: none;
 }
-.form select {
-  background-image: linear-gradient(45deg, transparent 50%, var(--orange) 50%), linear-gradient(135deg, var(--orange) 50%, transparent 50%);
-  background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
 .form input::placeholder {
   color: rgba(255, 255, 255, 0.3);
 }
-.form input:focus,
-.form select:focus {
+.form input:focus {
   outline: none;
   border-color: var(--orange);
   box-shadow: 0 0 0 4px rgba(255, 122, 47, 0.18);
 }
+.form label.has-error input {
+  border-color: #ff6b5b;
+}
+.form label.has-error input:focus {
+  box-shadow: 0 0 0 4px rgba(255, 107, 91, 0.2);
+}
+.form__err {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #ff9d90;
+}
 .form__submit {
   margin-top: 6px;
   width: 100%;
+}
+.form__submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+.form__fine--err {
+  color: #ff9d90;
 }
 .form__fine {
   margin: 0;
@@ -1703,9 +1826,23 @@ main,
 }
 .footer__fine {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   margin: 0;
   font-size: 13.5px;
   color: var(--muted);
+}
+.footer__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cream);
+  font-weight: 600;
+}
+.footer__mail:hover {
+  color: var(--orange);
 }
 
 /* ==========================================================================
@@ -1740,8 +1877,8 @@ main,
   .hero__title,
   .lead,
   .hero__sub,
-  .kicker,
-  .hand {
+  .trust,
+  .kicker {
     text-shadow: 0 2px 18px rgba(14, 11, 9, 0.55), 0 1px 2px rgba(14, 11, 9, 0.35);
   }
   .h2 {
@@ -1825,15 +1962,9 @@ main,
   .hero__copy {
     max-width: var(--col);
   }
-  .hero__hand {
-    font-size: 24px;
-    margin: 0 0 2px 2px;
-  }
-  .hand__arrow {
-    display: none;
-  }
   .hero__title {
-    font-size: clamp(44px, 12.6vw, 76px);
+    /* "Keep the marketplaces" wraps onto two lines on phones */
+    font-size: clamp(36px, 10.6vw, 60px);
   }
   .hero__sub {
     font-size: 16px;
@@ -1846,23 +1977,6 @@ main,
   }
   .hero__ctas .btn {
     width: 100%;
-  }
-  .chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .chip {
-    width: auto;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 12px;
-    font-size: 13.5px;
-    text-align: left;
-  }
-  .chip svg {
-    flex: none;
   }
   .hero__scroll {
     display: none;
@@ -2119,9 +2233,78 @@ main,
     width: 100%;
   }
 
-  /* ---------- contact: Bob up top, then a compact work order form ---------- */
+  /* ---------- wedge / who we build for / FAQ: Bob up top, then the copy ---------- */
+  .wedge,
+  .whofor,
+  .faq {
+    display: block;
+    min-height: 0;
+    padding: 48px var(--pad) 40px;
+  }
+  .wedge__inner,
+  .whofor__inner,
+  .faq__inner {
+    width: var(--col);
+    max-width: none;
+    margin: 0 auto;
+  }
+  .bob-zone--wedge,
+  .bob-zone--whofor,
+  .bob-zone--faq {
+    width: 60%;
+    height: clamp(170px, 25svh, 290px);
+  }
+  .bob-zone--whofor {
+    margin-top: 6px;
+  }
+  .wedge__title {
+    font-size: clamp(28px, 7.8vw, 40px);
+  }
+  .trade-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .trade-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    padding: 16px;
+  }
+  .trade-card__top {
+    grid-row: span 2;
+  }
+  .trade-card__num {
+    display: none;
+  }
+  .trade-card h3 {
+    font-size: 18px;
+    margin: 2px 0 4px;
+  }
+  .trade-card p {
+    font-size: 14.5px;
+  }
+  .faq__list {
+    margin-top: 16px;
+    padding: 2px 16px;
+  }
+  .faq__item button {
+    font-size: 17px;
+    padding: 16px 0;
+  }
+  .faq__a p {
+    padding-right: 0;
+    font-size: 15px;
+  }
+  .trust {
+    font-size: 13.5px;
+    gap: 6px 14px;
+    color: #f4ece2;
+  }
+
+  /* ---------- contact: Bob up top, then a compact mockup form ---------- */
   .contact__title {
-    font-size: clamp(42px, 12vw, 64px);
+    font-size: clamp(30px, 8.6vw, 44px);
   }
   .contact .lead {
     font-size: 15px;
@@ -2133,17 +2316,10 @@ main,
     gap: 12px;
     padding: 18px;
   }
-  /* side-by-side fields are ~145px wide on a phone: too narrow for a real
-     business name, so they stack (two columns return from 600px) */
-  .form__row {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
   .form label > span {
     font-size: 13px;
   }
-  .form input,
-  .form select {
+  .form input {
     font-size: 16px; /* no iOS zoom on focus */
     padding: 12px 13px;
   }
@@ -2221,8 +2397,14 @@ main,
 
 /* portrait tablets: more room, so let the copy breathe and centre the column */
 @media (min-width: 600px) and (max-width: 819px) {
-  .form__row {
+  .trade-cards {
     grid-template-columns: 1fr 1fr;
+  }
+  .trade-card {
+    display: block;
+  }
+  .trade-card h3 {
+    margin-top: 12px;
   }
   :root {
     --col: min(100%, 600px);
@@ -2233,13 +2415,6 @@ main,
   }
   .hero__copy {
     margin: 0 auto;
-  }
-  .chips {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .chip {
-    flex-direction: column;
-    text-align: center;
   }
   .hero__ctas {
     grid-template-columns: 1fr 1fr;
@@ -2459,9 +2634,6 @@ main,
   --mx: -9999px;
   --my: -9999px;
   background-image: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 150, 80, 0.12), transparent 70%);
-}
-.chip.magic {
-  position: relative;
 }
 .magic::after {
   content: '';

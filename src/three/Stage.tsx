@@ -91,7 +91,7 @@ const CLICK_LINES = [
 const rigRef: { current: THREE.Group | null } = { current: null }
 const _v = new THREE.Vector3()
 
-function Director({ mobile }: { mobile: boolean }) {
+function Director({ mobile, live }: { mobile: boolean; live: boolean }) {
   const { camera, size } = useThree()
   const rig = useRef<THREE.Group>(null!)
   const facing = useRef<THREE.Group>(null!)
@@ -299,7 +299,7 @@ function Director({ mobile }: { mobile: boolean }) {
         intensity={3.4}
         castShadow
         target={sunTarget}
-        shadow-mapSize={[mobile ? 1024 : 2048, mobile ? 1024 : 2048]}
+        shadow-mapSize={[mobile ? 1024 : 1536, mobile ? 1024 : 1536]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
         shadow-camera-left={-16}
@@ -318,7 +318,8 @@ function Director({ mobile }: { mobile: boolean }) {
             <Bob getMotion={getMotion} onClick={onClick} />
           </group>
         </group>
-        {!mobile && <Sparkles count={36} scale={[14, 5, 8]} position={[0, 2.5, 0]} size={2.4} speed={0.25} opacity={0.55} color="#FFD9A0" />}
+        {/* added once the site is built: its shader stays off the load path */}
+        {live && !mobile && <Sparkles count={36} scale={[14, 5, 8]} position={[0, 2.5, 0]} size={2.4} speed={0.25} opacity={0.55} color="#FFD9A0" />}
       </group>
     </>
   )
@@ -387,6 +388,14 @@ function Warmup({ onCompiled, onReady }: { onCompiled: () => void; onReady: () =
     let timer = 0
     const seen = new Set<string>()
     const queue: THREE.Object3D[] = []
+    // Instanced meshes with and without per-instance colours need different
+    // shaders. Giving every one a (white, so invisible) colour lets them all
+    // share one, a whole shader less to build.
+    const white = new THREE.Color(1, 1, 1)
+    scene.traverse((o) => {
+      const im = o as THREE.InstancedMesh
+      if (im.isInstancedMesh && !im.instanceColor) for (let i = 0; i < im.count; i++) im.setColorAt(i, white)
+    })
     scene.traverseVisible((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
       if (!m) return
@@ -396,6 +405,47 @@ function Warmup({ onCompiled, onReady }: { onCompiled: () => void; onReady: () =
       queue.push(o)
     })
     const props = gl.properties as unknown as { get(m: THREE.Material): { currentProgram?: { getUniforms(): unknown } } }
+
+    // Shadow-map depth shaders: three's compile() skips them, so they used to
+    // compile together inside the first real frame (a ~2.5 s freeze on slower
+    // GPUs). Which depth shader a caster needs depends on instancing and on the
+    // material's side / alpha-test / displacement, so one caster of each kind
+    // is enough to build them all, one hidden frame each.
+    const casters: THREE.Mesh[] = []
+    const kinds = new Map<string, THREE.Mesh>()
+    scene.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || !mesh.castShadow) return
+      casters.push(mesh)
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      const key =
+        ((mesh as THREE.InstancedMesh).isInstancedMesh ? 'i' : 'm') +
+        ((mesh as THREE.SkinnedMesh).isSkinnedMesh ? 's' : '') +
+        mats
+          .map((m) => {
+            const x = m as THREE.MeshStandardMaterial
+            return [m.shadowSide ?? m.side, m.alphaTest > 0 && !!x.map, m.alphaHash, !!x.displacementMap, m.clippingPlanes?.length ?? 0].join('.')
+          })
+          .join()
+      if (!kinds.has(key)) kinds.set(key, mesh)
+    })
+    // first a frame with no casters (buffer and texture uploads), then one per kind
+    const passes: (THREE.Mesh | null)[] = [null, ...kinds.values()]
+    const shadowPass = (only: THREE.Mesh | null) => {
+      for (const c of casters) c.castShadow = false
+      let culled = true
+      if (only) {
+        only.castShadow = true
+        // the light's shadow frustum may not reach it yet: draw it regardless
+        culled = only.frustumCulled
+        only.frustumCulled = false
+      }
+      gl.shadowMap.needsUpdate = true
+      gl.render(scene, camera)
+      if (only) only.frustumCulled = culled
+      for (const c of casters) c.castShadow = true
+    }
+
     const step = () => {
       if (!live) return
       const t0 = performance.now()
@@ -407,7 +457,9 @@ function Warmup({ onCompiled, onReady }: { onCompiled: () => void; onReady: () =
         // reading uniforms waits for this program's link, so the cost lands here
         for (const x of Array.isArray(m) ? m : [m]) props.get(x).currentProgram?.getUniforms()
       }
-      if (queue.length) timer = window.setTimeout(step, 0)
+      // the canvas is still invisible, so these frames are never seen
+      if (!queue.length && passes.length) shadowPass(passes.shift()!)
+      if (queue.length || passes.length) timer = window.setTimeout(step, 0)
       else onCompiled()
     }
     timer = window.setTimeout(step, 0)
@@ -424,7 +476,8 @@ function Warmup({ onCompiled, onReady }: { onCompiled: () => void; onReady: () =
 }
 
 export default function Stage() {
-  const [dpr, setDpr] = useState(1.75)
+  // capped at 1.5: pixel count drives the first-frame cost on slower GPUs
+  const [dpr, setDpr] = useState(1.5)
   const [ready, setReady] = useState(false)
   const onReady = useCallback(() => setReady(true), [])
   const [compiled, setCompiled] = useState(false)
@@ -439,21 +492,23 @@ export default function Stage() {
         // first shadow render, which invalidated every pre-compiled shader and
         // recompiled them all synchronously (a multi-second freeze on load)
         shadows="percentage"
-        dpr={[1, mobile ? 1.5 : dpr]}
+        dpr={[1, mobile ? 1.25 : dpr]}
         camera={{ position: [0, 2, 10], fov: FOV, near: 0.2, far: 900 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         eventSource={document.getElementById('root')!}
         eventPrefix="client"
         onCreated={({ gl }) => {
+          // the per-shader error log reads are extra GPU round trips: dev only
+          gl.debug.checkShaderErrors = import.meta.env.DEV
           gl.toneMapping = THREE.ACESFilmicToneMapping
           gl.toneMappingExposure = 1.05
         }}
       >
-        <PerformanceMonitor onDecline={() => setDpr(1.15)} onIncline={() => setDpr(1.75)} />
+        <PerformanceMonitor onDecline={() => setDpr(1.15)} onIncline={() => setDpr(1.5)} />
         <fog attach="fog" args={[FOG_COLOR, 24, 135]} />
         <Suspense fallback={null}>
           <World mobile={mobile} />
-          <Director mobile={mobile} />
+          <Director mobile={mobile} live={compiled} />
           <SpeechAnchor />
           <Warmup onCompiled={onCompiled} onReady={onReady} />
         </Suspense>

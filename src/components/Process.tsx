@@ -5,16 +5,16 @@ import BobZone from './BobZone'
 
 const STEPS = [
   {
-    title: 'Blueprint',
-    body: 'A free consultation where we map your business, your customers, and what’s slowing you down.',
+    title: 'Free Custom Mockup',
+    body: 'Before you spend a dollar, we build a clickable mockup of your new booking site using your real services and pricing.',
   },
   {
-    title: 'Build',
-    body: 'Bob’s crew builds in short, visible stages. You see real progress along the way, never a black box.',
+    title: 'Rapid Build',
+    body: 'You see live progress every few days—never a black box. Most sites and booking flows launch in 7–14 days.',
   },
   {
     title: 'Launch & Care',
-    body: 'We launch, train your team, and stick around for updates, fixes and your next big idea.',
+    body: 'We connect your domain, payments, and calendar, train your team, and stay on call for updates as you grow.',
   },
 ]
 

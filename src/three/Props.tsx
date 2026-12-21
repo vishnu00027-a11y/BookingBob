@@ -79,8 +79,10 @@ export const MAT = {
   navy: new THREE.MeshStandardMaterial({ color: '#1a1614', roughness: 0.5 }),
   red: new THREE.MeshStandardMaterial({ color: '#D8312F', roughness: 0.35, metalness: 0.2 }),
   rubber: new THREE.MeshStandardMaterial({ color: '#1E1E24', roughness: 0.9 }),
-  glowWarm: new THREE.MeshStandardMaterial({ color: '#FFD9A0', emissive: '#FFB65C', emissiveIntensity: 2.4, toneMapped: false }),
-  glowCyan: new THREE.MeshStandardMaterial({ color: '#7CF4FF', emissive: '#36D8FF', emissiveIntensity: 2.6, toneMapped: false }),
+  // glows go through tone mapping like everything else: an untonemapped
+  // material is a separate GPU shader, which costs load time on slower GPUs
+  glowWarm: new THREE.MeshStandardMaterial({ color: '#FFD9A0', emissive: '#FFB65C', emissiveIntensity: 3.4 }),
+  glowCyan: new THREE.MeshStandardMaterial({ color: '#7CF4FF', emissive: '#36D8FF', emissiveIntensity: 3.6 }),
 }
 
 /* ========================================================================== */
@@ -421,7 +423,7 @@ export function AIModule() {
     head.current.rotation.y = Math.sin(t * 0.7) * 0.25
     const waving = t % 6 < 2
     arm.current.rotation.z = waving ? 2.3 + Math.sin(t * 10) * 0.35 : 0.25 + Math.sin(t * 2) * 0.05
-    ;(ball.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.6 + Math.sin(t * 4) * 1
+    ;(ball.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.2 + Math.sin(t * 4) * 1.4
   })
   return (
     <group>
@@ -466,7 +468,7 @@ export function AIModule() {
         </mesh>
         <mesh ref={ball} position={[0, 0.65, 0]}>
           <sphereGeometry args={[0.075, 16, 12]} />
-          <meshStandardMaterial color="#FF7A2F" emissive="#FF5A1F" emissiveIntensity={2} toneMapped={false} />
+          <meshStandardMaterial color="#FF7A2F" emissive="#FF5A1F" emissiveIntensity={2.8} />
         </mesh>
       </group>
     </group>
@@ -511,7 +513,7 @@ export function AutomationModule() {
   useFrame(({ clock }, dt) => {
     a.current.rotation.z += dt * 0.9
     b.current.rotation.z -= dt * 0.9 * (12 / 8)
-    lamp.current.emissiveIntensity = Math.sin(clock.elapsedTime * 5) > 0 ? 3 : 0.4
+    lamp.current.emissiveIntensity = Math.sin(clock.elapsedTime * 5) > 0 ? 4.2 : 0.5
   })
   return (
     <group>
@@ -533,7 +535,7 @@ export function AutomationModule() {
       </mesh>
       <mesh position={[0.65, 0.68, 0.2]}>
         <sphereGeometry args={[0.08, 14, 12]} />
-        <meshStandardMaterial ref={lamp} color="#7CFFB0" emissive="#3DD68C" emissiveIntensity={2} toneMapped={false} />
+        <meshStandardMaterial ref={lamp} color="#7CFFB0" emissive="#3DD68C" emissiveIntensity={2.8} />
       </mesh>
     </group>
   )

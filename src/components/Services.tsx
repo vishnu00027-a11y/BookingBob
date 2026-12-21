@@ -2,41 +2,47 @@ import { useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { play, world } from '../lib/store'
+import { play, world, SERVICE_ORDER, type ModuleId } from '../lib/store'
 import { IconBolt, IconBot, IconBrowser, IconCalendar, IconCheck } from './Icons'
 import { BorderBeam } from './magic'
 import BobZone from './BobZone'
 
-const SERVICES = [
-  {
-    icon: IconBrowser,
+const ICONS: Record<ModuleId, typeof IconBrowser> = {
+  booking: IconCalendar,
+  website: IconBrowser,
+  ai: IconBot,
+  automation: IconBolt,
+}
+
+const COPY: Record<ModuleId, { title: string; line: string; body: string; points: string[] }> = {
+  booking: {
+    title: 'Direct Online Booking',
+    line: 'Turn repeat clients into direct revenue.',
+    body: 'A branded booking flow with your services, staff calendars, automatic SMS/email reminders, and deposits that cut no-shows—without marketplace commissions eating your margin.',
+    points: ['Live service & staff scheduling', 'Card-on-file deposits to stop no-shows', 'Automatic SMS & email reminders'],
+  },
+  website: {
     title: 'Custom Websites',
-    line: 'Fast, good-looking sites that make the phone ring.',
-    body: 'Designed around how your customers actually find you and buy from you, not around a template.',
-    points: ['Mobile-first design', 'Local SEO foundations', 'Edit it yourself, no developer needed'],
+    line: 'Built to convert local search & ad clicks.',
+    body: 'Fast, mobile-first sites designed for high-ticket service businesses—not cookie-cutter templates. Turn Google Maps and Google Ads traffic straight into booked appointments.',
+    points: ['Mobile-first, sub-second load', 'Local SEO & ad-ready landing pages', 'Edit services and prices yourself'],
   },
-  {
-    icon: IconCalendar,
-    title: 'Online Booking',
-    line: 'Customers book while you sleep.',
-    body: 'Appointments, reschedules and deposits handled 24/7, so you can stop playing phone tag.',
-    points: ['Staff & calendar scheduling', 'Automatic text & email reminders', 'Deposits that cut no-shows'],
+  ai: {
+    title: 'AI Front Desk',
+    line: 'Answer every inquiry, even after hours.',
+    body: 'Trained on your exact service menu, pricing, and policies. Answers questions over website chat and SMS, qualifies leads, and books jobs while you’re with clients.',
+    points: ['24/7 website chat & SMS', 'Knows your services, prices & policies', 'Hands off to your team anytime'],
   },
-  {
-    icon: IconBot,
-    title: 'AI Assistants',
-    line: 'A front desk that never clocks out.',
-    body: 'A friendly assistant, trained on your business, that answers questions, captures leads and books jobs.',
-    points: ['Website chat & SMS', 'Knows your services and prices', 'Hands off to a human when needed'],
-  },
-  {
-    icon: IconBolt,
+  automation: {
     title: 'Business Automation',
-    line: 'The busywork, handled.',
-    body: 'Invoices, follow-ups, review requests and reports that quietly run themselves in the background.',
-    points: ['Connects the tools you already use', 'Follow-ups & review requests', 'Fewer spreadsheets, more weekends'],
+    line: 'Less admin, more repeat visits.',
+    body: 'Automatic post-visit Google review requests, rebooking nudges, invoices, and follow-ups connected to the tools you already use.',
+    points: ['Google review & rebooking flows', 'Connects with Square, Stripe & Google Calendar', 'Zero manual follow-up'],
   },
-]
+}
+
+// the workshop behind the cards builds each piece in this same order
+const SERVICES = SERVICE_ORDER.map((id) => ({ id, icon: ICONS[id], ...COPY[id] }))
 
 export default function Services() {
   const root = useRef<HTMLElement>(null)
