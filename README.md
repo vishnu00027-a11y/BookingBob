@@ -13,10 +13,12 @@ npm run build
 
 ## Visual direction
 
-- **Palette:** navy/charcoal base (`#141743`, `#1B1D33`) for contrast; safety orange `#FF7A2F` as the primary
+- **Palette:** warm graphite base (`#171311`, `#1F1A17`) under a golden-hour sky, no blues; safety orange `#FF7A2F` as the primary
   accent (CTAs, headline highlights, active states); site green `#3CCF86` as the secondary accent (progress,
   success, selected toggles, kickers); yellow `#FFC629` only as a rare spark; cream `#FFF6E3` for paper.
-- **Type:** Cabinet Grotesk (display), Satoshi (body), from Fontshare, plus Caveat for hand-written notes.
+- **Type:** Bricolage Grotesque (display), Geist (body) and Instrument Serif italic for editorial accents, all from Google Fonts.
+- **UI effects:** plain-CSS ports of [Magic UI](https://magicui.design) (MIT) in `src/components/magic.tsx`: Shimmer
+  Button, Interactive Hover Button, Border Beam, Magic Card spotlight, Animated Shiny Text and Marquee.
 - **Motifs:** caution tape, blueprint grids and line drawings, measuring-tape progress, a site job board,
   work-order tickets, and a real 3D job site at sunset (cranes, a rising steel frame, a small town, a shop).
 - **Bob:** the friendly veteran builder, modelled on the reference art: full grey beard and handlebar

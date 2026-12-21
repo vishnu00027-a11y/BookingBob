@@ -15,7 +15,7 @@ import { MODULES, world, type ModuleId } from '../lib/store'
 export const SPOTS = { hero: 0, services: 22, process: 40, builder: 58, cta: 58 } as const
 
 export const SUN_DIR = new THREE.Vector3(0.62, 0.11, -1).normalize()
-export const FOG_COLOR = '#F0946C'
+export const FOG_COLOR = '#F2A87C'
 
 /* ========================================================================== */
 /*  Sky: gradient + sun + procedural, sun-lit cumulus + a few stars            */
@@ -58,9 +58,9 @@ void main() {
   float hh = max(h, 0.0);
   float sd = max(dot(d, uSun), 0.0);
 
-  vec3 zenith  = lin(vec3(0.09, 0.12, 0.36));
-  vec3 upper   = lin(vec3(0.24, 0.26, 0.62));
-  vec3 band    = lin(vec3(0.83, 0.47, 0.62));
+  vec3 zenith  = lin(vec3(0.2, 0.15, 0.14));
+  vec3 upper   = lin(vec3(0.5, 0.31, 0.24));
+  vec3 band    = lin(vec3(0.93, 0.56, 0.38));
   vec3 horizon = uFog;
   vec3 col = mix(horizon, band, smoothstep(0.0, 0.09, hh));
   col = mix(col, upper, smoothstep(0.07, 0.32, hh));
@@ -80,13 +80,13 @@ void main() {
     vec2 toSun = normalize(uSun.xz + 1e-4) * 0.09;
     float n2 = clouds(uv + toSun);
     float lit = clamp((n - n2) * 7.0 + 0.5, 0.0, 1.0);
-    vec3 cShade = lin(vec3(0.33, 0.25, 0.5));
+    vec3 cShade = lin(vec3(0.62, 0.43, 0.37));
     vec3 cLit   = lin(vec3(1.0, 0.74, 0.56));
     vec3 cRim   = lin(vec3(1.0, 0.88, 0.62));
     vec3 cc = mix(cShade, cLit, lit * (1.0 - core * 0.45));
     cc = mix(cc, cShade * 0.85, core * 0.35);
     cc = mix(cc, cRim, pow(sd, 5.0) * lit * 0.8);
-    cc = mix(cc, cc * lin(vec3(0.72, 0.76, 1.0)), smoothstep(0.25, 0.75, h)); // cooler higher up
+    cc = mix(cc, cc * lin(vec3(0.8, 0.72, 0.68)), smoothstep(0.25, 0.75, h)); // dimmer higher up
     float fade = smoothstep(0.0, 0.1, h);
     col = mix(col, cc, dens * fade * 0.97);
 
@@ -144,7 +144,7 @@ function Bird({ seed }: { seed: number }) {
     geo.computeVertexNormals()
     return geo
   }, [])
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#241a3c', side: THREE.DoubleSide, fog: false }), [])
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#2a1f1a', side: THREE.DoubleSide, fog: false }), [])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime + seed * 3.1
     // flap, with the odd glide
@@ -256,7 +256,7 @@ function Crane({ position, height = 24, jib = 22, speed = 0.12, phase = 0, base 
   const hook = useRef<THREE.Group>(null!)
   const mast = useMemo(() => lattice(-0.7, 0, -0.7, 1.4, height, 1.4, 'y'), [height])
   const arm = useMemo(() => [...lattice(-6, 0, -0.55, 1.1, jib + 6, 1.5, 'x', 0.06)], [jib])
-  const stripes = useMemo(() => hazardTexture('#F2B21C', '#1b1b30'), [])
+  const stripes = useMemo(() => hazardTexture('#F2B21C', '#1a1614'), [])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     top.current.rotation.y = Math.sin(t * speed + phase) * 0.4 + base
@@ -381,8 +381,8 @@ function ConstructionBuilding({ position }: { position: [number, number, number]
     return out
   }, [])
   const net = useMemo(() => nettingTexture(), [])
-  const banner = useMemo(() => signTexture('BOB BUILDS IT', '#FF7A2F', '#141743', 1024, 200), [])
-  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: '#7d8fc7', metalness: 0.9, roughness: 0.12 }), [])
+  const banner = useMemo(() => signTexture('BOB BUILDS IT', '#FF7A2F', '#1a1614', 1024, 200), [])
+  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b49a86', metalness: 0.9, roughness: 0.12 }), [])
   return (
     <group position={position}>
       <Struts segs={frame} material={MAT.steel} />
@@ -415,14 +415,14 @@ function Town() {
     const wins: BoxItem[] = []
     const trees: BoxItem[] = []
     const trunks: BoxItem[] = []
-    const cols = ['#C9B8A6', '#B7A2B4', '#D8C3A0', '#A9B4C9', '#C7A48E', '#E0D3C0']
+    const cols = ['#C9B8A6', '#C2A592', '#D8C3A0', '#B9AE98', '#C7A48E', '#E0D3C0']
     for (let x = -70; x < 150; x += 5 + r() * 4) {
       const z = -62 - r() * 30
       const w = 4 + r() * 3
       const h = 3 + r() * (r() > 0.85 ? 7 : 3)
       const d = 4 + r() * 3
       houses.push({ p: [x, h / 2, z], s: [w, h, d], c: cols[Math.floor(r() * cols.length)] })
-      if (h < 7) roofs.push({ p: [x, h + 0.7, z], s: [w * 1.05, 1.4, d * 0.72], r: 0, c: r() > 0.5 ? '#6B4B5E' : '#5A4A6E' })
+      if (h < 7) roofs.push({ p: [x, h + 0.7, z], s: [w * 1.05, 1.4, d * 0.72], r: 0, c: r() > 0.5 ? '#6E4A3C' : '#5C4636' })
       for (let k = 0; k < 3; k++)
         if (r() > 0.45) wins.push({ p: [x - w / 3 + k * (w / 3), 1.4 + (h > 6 ? r() * (h - 3) : 0), z + d / 2 + 0.05], s: [0.7, 0.8, 0.05] })
     }
@@ -430,7 +430,7 @@ function Town() {
       const x = -60 + r() * 200
       const z = -44 - r() * 40
       const s = 1.5 + r() * 2.2
-      trees.push({ p: [x, s * 1.6, z], s: [s, s * 2.4, s], c: r() > 0.5 ? '#3E4C5E' : '#4A4E6B' })
+      trees.push({ p: [x, s * 1.6, z], s: [s, s * 2.4, s], c: r() > 0.5 ? '#3D4636' : '#4A4A3A' })
       trunks.push({ p: [x, s * 0.25, z], s: [0.3, s * 0.5, 0.3] })
     }
     return { houses, roofs, wins, trees, trunks }
@@ -471,7 +471,7 @@ function InstancedCones({ items }: { items: BoxItem[] }) {
       items.forEach((it, i) => {
         m.compose(new THREE.Vector3(...it.p), new THREE.Quaternion(), new THREE.Vector3(...it.s))
         ref.current.setMatrixAt(i, m)
-        ref.current.setColorAt(i, c.set(it.c ?? '#3E4C5E'))
+        ref.current.setColorAt(i, c.set(it.c ?? '#3D4636'))
       })
       ref.current.instanceMatrix.needsUpdate = true
       if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true
@@ -498,7 +498,7 @@ function WaterTower({ position }: { position: [number, number, number] }) {
     }
     return out
   }, [])
-  const logo = useMemo(() => signTexture('MAIN ST', '#E9E1D3', '#3a3f72', 512, 160), [])
+  const logo = useMemo(() => signTexture('MAIN ST', '#E9E1D3', '#3a2e28', 512, 160), [])
   return (
     <group position={position}>
       <Struts segs={legs} material={MAT.steelDark} cast={false} />
@@ -522,7 +522,7 @@ function WaterTower({ position }: { position: [number, number, number] }) {
 /*  The finished shop — the payoff of the story                                */
 /* ========================================================================== */
 function Shop({ position }: { position: [number, number, number] }) {
-  const sign = useMemo(() => signTexture('YOUR SHOP', '#141743', '#FFF1DE', 1024, 200), [])
+  const sign = useMemo(() => signTexture('YOUR SHOP', '#1a1614', '#FFF1DE', 1024, 200), [])
   const open = useMemo(() => signTexture('OPEN', '#00000000', '#FF4D5E', 512, 200), [])
   const awning = useMemo(() => {
     const t = hazardTexture('#E8463C', '#FFF4E0').clone()

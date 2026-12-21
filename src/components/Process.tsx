@@ -67,7 +67,7 @@ export default function Process() {
       <div className="process__sticky">
         <div className="process__inner">
           <div className="process__head">
-            <p className="kicker">How we build</p>
+            <p className="kicker"><span className="shiny">How we build</span></p>
             <h2 className="h2">
               From napkin sketch <br />
               to <span className="hl">grand opening.</span>

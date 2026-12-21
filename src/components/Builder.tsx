@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { MODULES, say, world, type ModuleId } from '../lib/store'
 import { anchor } from '../lib/scroll'
 import { HardHat, IconArrow, IconBolt, IconBot, IconBrowser, IconCalendar, IconCheck } from './Icons'
+import { BorderBeam, Shimmer } from './magic'
 
 const LABELS: Record<ModuleId, { name: string; note: string; quip: string; icon: typeof IconBrowser }> = {
   website: { name: 'Website', note: 'Your storefront online', quip: 'Billboard’s up! Your website is live on site.', icon: IconBrowser },
@@ -42,7 +43,7 @@ export default function Builder() {
     <section id="builder" className="builder" data-stage="builder" ref={root}>
       <div className="builder__inner">
         <header className="builder__head">
-          <p className="kicker">Build yours</p>
+          <p className="kicker"><span className="shiny">Build yours</span></p>
           <h2 className="h2">
             Draft your <span className="hl">work order.</span>
           </h2>
@@ -50,6 +51,7 @@ export default function Builder() {
         </header>
 
         <div className="board">
+          <BorderBeam size={160} duration={11} />
           <div className="board__bar">
             <span className="board__title">
               <HardHat size={22} /> Site job board
@@ -70,7 +72,7 @@ export default function Builder() {
               const L = LABELS[id]
               const I = L.icon
               return (
-                <button key={id} className={`tile ${mods[id] ? 'is-on' : ''}`} aria-pressed={mods[id]} onClick={() => toggle(id)}>
+                <button key={id} className={`tile magic ${mods[id] ? 'is-on' : ''}`} aria-pressed={mods[id]} onClick={() => toggle(id)}>
                   <span className="tile__icon" aria-hidden>
                     <I size={22} />
                   </span>
@@ -107,6 +109,7 @@ export default function Builder() {
               </div>
             </div>
             <a className="btn btn--hat order__cta" {...anchor('contact')}>
+              <Shimmer />
               Send to Bob <IconArrow size={18} />
             </a>
           </div>

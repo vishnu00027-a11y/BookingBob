@@ -62,7 +62,7 @@ export const plaidTexture = () =>
   })
 
 /** Round badge with a letter (hard hat, mug, bib patch) */
-export function badgeTexture(bg = '#FFC629', fg = '#141743', ring = '#141743', letter = 'B') {
+export function badgeTexture(bg = '#FFC629', fg = '#1a1614', ring = '#1a1614', letter = 'B') {
   return memo(`badge${bg}${fg}${ring}${letter}`, () => {
     const [c, g] = canvas(256, 256)
     g.fillStyle = bg
@@ -208,7 +208,7 @@ export const screenTexture = () =>
     const [c, g] = canvas(768, 512)
     g.fillStyle = '#FFF8EA'
     g.fillRect(0, 0, 768, 512)
-    g.fillStyle = '#141743'
+    g.fillStyle = '#1a1614'
     g.fillRect(0, 0, 768, 48)
     ;['#FF6B5B', '#FFC629', '#3DD68C'].forEach((col, i) => {
       g.fillStyle = col
@@ -220,7 +220,7 @@ export const screenTexture = () =>
     g.beginPath()
     g.roundRect(140, 12, 420, 24, 12)
     g.fill()
-    g.fillStyle = '#141743'
+    g.fillStyle = '#1a1614'
     g.font = '900 54px "Arial Black", Arial'
     g.fillText('Your Shop', 40, 140)
     g.fillStyle = '#3CCF86'
@@ -351,5 +351,69 @@ export const labelTexture = (text: string) =>
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText(text, 128, 60)
+    return tex(c)
+  })
+
+/** Fine combed strands, used as a bump map on Bob's beard, moustache and hair.
+ *  `along` = 'v' streaks run down the texture (sphere UVs), 'u' across (tube UVs). */
+export const strandTexture = (along: 'u' | 'v' = 'v', repeat: [number, number] = [6, 1]) =>
+  memo(`strand-${along}-${repeat.join('x')}`, () => {
+    const [c, g] = canvas(256, 256)
+    g.fillStyle = '#808080'
+    g.fillRect(0, 0, 256, 256)
+    const r = rng(7)
+    for (let i = 0; i < 420; i++) {
+      const p = r() * 256
+      const w = 0.6 + r() * 1.8
+      const v = Math.floor(70 + r() * 120)
+      g.globalAlpha = 0.35 + r() * 0.5
+      g.fillStyle = `rgb(${v},${v},${v})`
+      if (along === 'v') g.fillRect(p, 0, w, 256)
+      else g.fillRect(0, p, 256, w)
+    }
+    g.globalAlpha = 1
+    const t = tex(c, 1, false)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(repeat[0], repeat[1])
+    return t
+  })
+
+/** Bob's job sheet on the clipboard: a checklist with green ticks */
+export const jobSheetTexture = () =>
+  memo('job-sheet', () => {
+    const [c, g] = canvas(384, 512)
+    g.fillStyle = '#FBF6EA'
+    g.fillRect(0, 0, 384, 512)
+    g.fillStyle = '#1B1D33'
+    g.font = '900 40px system-ui, sans-serif'
+    g.fillText('JOB SHEET', 34, 112)
+    g.fillStyle = '#E8692A'
+    g.fillRect(34, 128, 120, 7)
+    const rows = ['Website', 'Booking', 'AI helper', 'Automation']
+    rows.forEach((label, i) => {
+      const y = 196 + i * 76
+      g.strokeStyle = '#1B1D33'
+      g.lineWidth = 5
+      g.strokeRect(34, y - 30, 38, 38)
+      g.fillStyle = '#3A3D55'
+      g.font = '700 30px system-ui, sans-serif'
+      g.fillText(label, 92, y)
+      g.strokeStyle = '#C9C2B2'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(92, y + 18)
+      g.lineTo(350, y + 18)
+      g.stroke()
+      if (i < 3) {
+        g.strokeStyle = '#1F9A5E'
+        g.lineWidth = 9
+        g.lineCap = 'round'
+        g.beginPath()
+        g.moveTo(40, y - 12)
+        g.lineTo(52, y + 2)
+        g.lineTo(80, y - 40)
+        g.stroke()
+      }
+    })
     return tex(c)
   })

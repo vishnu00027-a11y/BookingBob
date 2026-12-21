@@ -1,9 +1,19 @@
 import { anchor } from '../lib/scroll'
 import { HardHat } from './Icons'
+import { Marquee } from './magic'
+
+const TRADES = ['Barbershops', 'Plumbers', 'Dental offices', 'Salons & spas', 'HVAC crews', 'Bakeries', 'Auto shops', 'Yoga studios', 'Landscapers', 'Pet groomers', 'Electricians', 'Food trucks']
 
 export default function Footer() {
   return (
     <footer className="footer">
+      <Marquee className="footer__trades" duration={42}>
+        {TRADES.map((t) => (
+          <span className="trade" key={t}>
+            {t}
+          </span>
+        ))}
+      </Marquee>
       <div className="footer__inner">
         <a className="logo" {...anchor('top')}>
           <HardHat size={34} />

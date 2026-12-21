@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
-import { labelTexture, twillTexture } from './textures'
+import { jobSheetTexture, labelTexture, strandTexture, twillTexture } from './textures'
 import type { Anim } from '../lib/store'
 
 /* ========================================================================== */
@@ -360,9 +360,9 @@ function useMaterials() {
       skinDark: std('#D99880', 0.6),
       nose: std('#E9A98F', 0.5),
       blush: new THREE.MeshStandardMaterial({ color: '#E98576', roughness: 0.8, transparent: true, opacity: 0.28, depthWrite: false }),
-      beard: std('#A3A6AC', 0.85, { sheen: 0.7, sheenColor: new THREE.Color('#eef0f3'), sheenRoughness: 0.45 }),
-      beardLight: std('#BFC2C7', 0.8, { sheen: 0.7, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.4 }),
-      hair: std('#9A9DA3', 0.85, { sheen: 0.6, sheenColor: new THREE.Color('#e8eaee') }),
+      beard: std('#A3A6AC', 0.85, { sheen: 0.7, sheenColor: new THREE.Color('#eef0f3'), sheenRoughness: 0.45, bumpMap: strandTexture('v', [16, 1]), bumpScale: 2.5 }),
+      beardLight: std('#BFC2C7', 0.8, { sheen: 0.7, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.4, bumpMap: strandTexture('u', [1, 3]), bumpScale: 2 }),
+      hair: std('#9A9DA3', 0.85, { sheen: 0.6, sheenColor: new THREE.Color('#e8eaee'), bumpMap: strandTexture('v', [10, 1]), bumpScale: 2 }),
       shirt: std('#D89A45', 0.88, { sheen: 0.4, sheenColor: new THREE.Color('#ffd9a0') }),
       shirtDark: std('#BE7F2F', 0.9),
       cuff: std('#9B5B34', 0.8),
@@ -377,6 +377,7 @@ function useMaterials() {
       sole: std('#4A2E20', 0.85),
       lace: std('#D7A35C', 0.6),
       metal: std('#CDD2D9', 0.25, { metalness: 0.9 }),
+      brass: std('#C9973F', 0.3, { metalness: 0.85 }),
       hat: std('#FAC63E', 0.42, { clearcoat: 0.5, clearcoatRoughness: 0.35 }),
       hatDark: std('#E2AC2E', 0.5),
       hatClip: std('#EDE8DE', 0.45),
@@ -395,6 +396,7 @@ function useMaterials() {
       tongue: new THREE.MeshStandardMaterial({ color: '#D96E78', roughness: 0.45 }),
       lip: std('#D38B7A', 0.5),
       clipboard: std('#F2953E', 0.55, { clearcoat: 0.3, clearcoatRoughness: 0.4 }),
+      paper: new THREE.MeshStandardMaterial({ map: jobSheetTexture(), roughness: 0.85 }),
       wood: std('#C07F45', 0.65),
       pencil: std('#F2C14E', 0.45),
       watchFace: new THREE.MeshStandardMaterial({ color: '#F7F4EC', roughness: 0.2 }),
@@ -423,8 +425,15 @@ type BobProps = { getMotion: () => BobMotion; onClick?: () => void }
 
 const HIP_Y = 1.22
 
+/** suspender path (y, z at x = 0): front bib, over the shoulder, down the back */
+const STRAP: [number, number, number][] = [
+  [0, 0.78, 0.445], [0, 0.93, 0.365], [0, 1.045, 0.245], [0, 1.13, 0.08],
+  [0, 1.13, -0.08], [0, 1.045, -0.225], [0, 0.9, -0.34], [0, 0.7, -0.385], [0, 0.42, -0.39],
+]
+
 export function Bob({ getMotion, onClick }: BobProps) {
   const m = useMaterials()
+  const strap = useMemo(() => sweep(STRAP, () => 0.016, 40, 8), [])
   const cur = useRef<Pose>(idle(0))
   const blink = useRef({ next: 1.5, t: 0, double: false })
   const sacc = useRef({ x: 0, y: 0, tx: 0, ty: 0, next: 0.5 })
@@ -586,16 +595,17 @@ export function Bob({ getMotion, onClick }: BobProps) {
           {/* brown suspender straps with metal clips */}
           {[1, -1].map((s) => (
             <group key={s}>
-              <mesh material={m.strap} position={[s * 0.27, 0.93, 0.3]} rotation={[0.62, 0, s * 0.05]}>
-                <boxGeometry args={[0.1, 0.42, 0.03]} />
+              <mesh material={m.strap} geometry={strap} position={[s * 0.27, 0, 0]} scale={[3, 1, 1]} />
+              {/* stitched edge and the metal slider on the strap */}
+              <RoundedBox args={[0.11, 0.09, 0.03]} radius={0.012} position={[s * 0.27, 0.8, 0.45]} rotation={[-0.08, 0, 0]} material={m.metal} />
+              <mesh material={m.metal} position={[s * 0.27, 0.8, 0.468]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.018, 0.018, 0.01, 12]} />
               </mesh>
-              <mesh material={m.strap} position={[s * 0.27, 0.95, -0.12]} rotation={[-0.35, 0, 0]}>
-                <boxGeometry args={[0.1, 0.32, 0.03]} />
+              <RoundedBox args={[0.1, 0.045, 0.025]} radius={0.008} position={[s * 0.27, 0.99, 0.335]} rotation={[0.85, 0, 0]} material={m.metal} />
+              {/* brass side button on the waistband */}
+              <mesh material={m.brass} position={[s * 0.42, 0.3, 0.25]} rotation={[Math.PI / 2, 0, s * -0.6]} scale={[1, 0.5, 1]}>
+                <cylinderGeometry args={[0.035, 0.035, 0.04, 16]} />
               </mesh>
-              <mesh material={m.strap} position={[s * 0.24, 0.62, -0.38]} rotation={[-0.15, 0, s * 0.12]}>
-                <boxGeometry args={[0.1, 0.42, 0.03]} />
-              </mesh>
-              <RoundedBox args={[0.1, 0.09, 0.03]} radius={0.012} position={[s * 0.26, 0.8, 0.44]} rotation={[-0.08, 0, 0]} material={m.metal} />
             </group>
           ))}
 
@@ -617,6 +627,9 @@ export function Bob({ getMotion, onClick }: BobProps) {
           {/* the clipboard */}
           <group position={[0, 0.43, 0.58]} rotation={[-0.1, 0, 0]}>
             <RoundedBox args={[0.64, 0.84, 0.035]} radius={0.025} smoothness={4} material={m.clipboard} />
+            <mesh material={m.paper} position={[0, -0.03, 0.019]} userData={{ noShadow: true }}>
+              <planeGeometry args={[0.54, 0.72]} />
+            </mesh>
             <group position={[0, 0.39, 0.03]}>
               <RoundedBox args={[0.26, 0.1, 0.035]} radius={0.02} material={m.metal} />
               <mesh material={m.metal} position={[0, -0.02, 0.025]} rotation={[0, 0, Math.PI / 2]}>
@@ -734,9 +747,11 @@ function Arm({ m, side, sh, el, finger, thumb, watch, children }: { m: M; side: 
           <mesh material={m.skin} scale={[1, 1.05, 0.8]}>
             <sphereGeometry args={[0.135, 22, 16]} />
           </mesh>
-          <mesh material={m.skin} position={[0, -0.09, 0.05]} rotation={[0.5, 0, 0]} scale={[1, 0.75, 0.7]}>
-            <capsuleGeometry args={[0.09, 0.1, 8, 14]} />
-          </mesh>
+          {[-0.066, -0.022, 0.022, 0.066].map((x, i) => (
+            <mesh key={x} material={m.skin} position={[x * side, -0.11 + Math.abs(x) * 0.25, 0.045]} rotation={[0.75, 0, -x * side * 1.2]}>
+              <capsuleGeometry args={[0.034, 0.06 + (i === 1 || i === 2 ? 0.015 : 0), 6, 10]} />
+            </mesh>
+          ))}
           <mesh material={m.skin} position={[-side * 0.11, 0.0, 0.06]} rotation={[0.3, 0, side * 0.6]}>
             <capsuleGeometry args={[0.045, 0.08, 6, 10]} />
           </mesh>
@@ -788,8 +803,8 @@ const MOUSTACHE: [number, number, number][] = [
   [0.165, -0.12, 0.38],
   [0.245, -0.125, 0.33],
   [0.3, -0.09, 0.29],
-  [0.31, -0.035, 0.275],
-  [0.275, -0.012, 0.28],
+  [0.315, -0.05, 0.27],
+  [0.29, -0.036, 0.275],
 ]
 const BROW: [number, number, number][] = [
   [0.045, 0.21, 0.37],
@@ -811,7 +826,7 @@ function Head({ m, rigRef }: { m: M; rigRef: React.RefObject<FaceRig> }) {
     () => ({
       beard: beardGeometry(),
       // handlebar: full in the middle, tapering into upturned curls
-      moustache: sweep(MOUSTACHE, (u) => 0.012 + 0.05 * Math.sin(Math.PI * Math.min(1, u * 1.25 + 0.12)) * (1 - u * 0.35)),
+      moustache: sweep(MOUSTACHE, (u) => 0.02 + 0.046 * Math.sin(Math.PI * Math.min(1, u * 1.2 + 0.12)) * (1 - u * 0.3)),
       brow: sweep(BROW, (u) => 0.016 + 0.026 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.12)), 28, 10),
       hair: new THREE.SphereGeometry(1, 40, 24, Math.PI * 0.95, Math.PI * 1.1, Math.PI * 0.3, Math.PI * 0.42),
     }),
@@ -921,7 +936,12 @@ function Head({ m, rigRef }: { m: M; rigRef: React.RefObject<FaceRig> }) {
 
       {/* handlebar moustache, two mirrored halves */}
       {[1, -1].map((s) => (
-        <mesh key={s} material={m.beardLight} geometry={geo.moustache} scale={[s, 1, 1]} />
+        <group key={s} scale={[s, 1, 1]}>
+          <mesh material={m.beardLight} geometry={geo.moustache} />
+          <mesh material={m.beardLight} position={MOUSTACHE[MOUSTACHE.length - 1]}>
+            <sphereGeometry args={[0.021, 12, 10]} />
+          </mesh>
+        </group>
       ))}
     </group>
   )
@@ -939,9 +959,10 @@ function Glasses({ m }: { m: M }) {
           <mesh material={m.lens} position={[s * 0.14, 0.1, z - 0.004]} userData={{ noShadow: true }}>
             <circleGeometry args={[0.1, 32]} />
           </mesh>
-          {/* arm back to the ear */}
-          <mesh material={m.frame} position={[s * 0.27, 0.11, 0.2]} rotation={[0, s * -0.38, 0]}>
-            <boxGeometry args={[0.018, 0.018, 0.4]} />
+          {/* hinge on the rim, arm back to the ear */}
+          <RoundedBox args={[0.04, 0.03, 0.03]} radius={0.008} position={[s * 0.245, 0.11, z - 0.01]} material={m.frame} />
+          <mesh material={m.frame} position={[s * 0.293, 0.11, 0.19]} rotation={[0, -s * 0.25, 0]}>
+            <boxGeometry args={[0.016, 0.02, 0.38]} />
           </mesh>
         </group>
       ))}
@@ -955,7 +976,7 @@ function Glasses({ m }: { m: M }) {
 
 type EyeHandles = { set: (close: number, squint: number, gx: number, gy: number) => void }
 
-const LID_OPEN = -0.95
+const LID_OPEN = -1.28
 const LID_CLOSED = 1.45
 
 function Eye({ m, handles, at }: { m: M; handles: React.RefObject<EyeHandles>; at: { pos: THREE.Vector3; rot: THREE.Euler } }) {
@@ -966,7 +987,7 @@ function Eye({ m, handles, at }: { m: M; handles: React.RefObject<EyeHandles>; a
     handles.current = {
       set(close, squint, gx, gy) {
         upper.current.rotation.x = THREE.MathUtils.lerp(LID_OPEN, LID_CLOSED, Math.min(1, close))
-        lower.current.rotation.x = THREE.MathUtils.lerp(0.8, -0.1, Math.min(1, squint))
+        lower.current.rotation.x = THREE.MathUtils.lerp(0.95, -0.1, Math.min(1, squint))
         iris.current.position.set(gx * 0.02, gy * 0.016, 0)
       },
     }
@@ -997,7 +1018,7 @@ function Eye({ m, handles, at }: { m: M; handles: React.RefObject<EyeHandles>; a
             <torusGeometry args={[R * 1.1, 0.008, 6, 28]} />
           </mesh>
         </group>
-        <group ref={lower} rotation={[0.8, 0, 0]}>
+        <group ref={lower} rotation={[0.95, 0, 0]}>
           <mesh material={m.skin} userData={{ noShadow: true }}>
             <sphereGeometry args={[R * 1.07, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
           </mesh>
@@ -1014,10 +1035,12 @@ function HardHat({ m }: { m: M }) {
       <mesh material={m.hat} scale={[1, 0.95, 1.08]}>
         <sphereGeometry args={[0.4, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
       </mesh>
-      {/* centre ridge, front to back */}
-      <mesh material={m.hat} rotation={[0, Math.PI / 2, 0]} scale={[1.08, 0.95, 1]}>
-        <torusGeometry args={[0.39, 0.05, 12, 40, Math.PI]} />
-      </mesh>
+      {/* twin ridges, front to back, leaving the front clear for the label */}
+      {[1, -1].map((s) => (
+        <mesh key={s} material={m.hat} position={[s * 0.1, 0, 0]} rotation={[0, Math.PI / 2, 0]} scale={[1.08, 0.95, 1]}>
+          <torusGeometry args={[0.377, 0.026, 10, 40, Math.PI]} />
+        </mesh>
+      ))}
       {/* brim with a longer peak at the front */}
       <mesh material={m.hat} position={[0, 0.0, 0.05]} scale={[1, 1, 1.16]}>
         <cylinderGeometry args={[0.46, 0.48, 0.045, 48]} />
@@ -1026,7 +1049,7 @@ function HardHat({ m }: { m: M }) {
         <torusGeometry args={[0.47, 0.016, 8, 48]} />
       </mesh>
       {/* front label */}
-      <mesh material={m.hatLabel} position={[0, 0.2, 0.39]} rotation={[-0.55, 0, 0]} userData={{ noShadow: true }}>
+      <mesh material={m.hatLabel} position={[0, 0.17, 0.388]} rotation={[-0.5, 0, 0]} userData={{ noShadow: true }}>
         <planeGeometry args={[0.17, 0.075]} />
       </mesh>
       {/* side clips */}

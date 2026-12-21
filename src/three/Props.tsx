@@ -76,7 +76,7 @@ export const MAT = {
   cream: new THREE.MeshStandardMaterial({ color: '#F4EBDC', roughness: 0.7 }),
   orange: new THREE.MeshStandardMaterial({ color: '#FF6A1F', roughness: 0.45 }),
   white: new THREE.MeshStandardMaterial({ color: '#F7F4EE', roughness: 0.4 }),
-  navy: new THREE.MeshStandardMaterial({ color: '#141743', roughness: 0.5 }),
+  navy: new THREE.MeshStandardMaterial({ color: '#1a1614', roughness: 0.5 }),
   red: new THREE.MeshStandardMaterial({ color: '#D8312F', roughness: 0.35, metalness: 0.2 }),
   rubber: new THREE.MeshStandardMaterial({ color: '#1E1E24', roughness: 0.9 }),
   glowWarm: new THREE.MeshStandardMaterial({ color: '#FFD9A0', emissive: '#FFB65C', emissiveIntensity: 2.4, toneMapped: false }),

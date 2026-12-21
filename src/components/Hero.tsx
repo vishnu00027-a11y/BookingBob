@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { anchor } from '../lib/scroll'
 import { IconBolt, IconBot, IconBrowser, IconCalendar, IconPlay, IconTools } from './Icons'
+import { HoverLabel, Shimmer } from './magic'
 
 const CHIPS = [
   { icon: IconBrowser, label: 'Custom Websites' },
@@ -61,15 +62,16 @@ export default function Hero() {
         </p>
         <div className="hero__ctas">
           <a className="btn btn--hat btn--lg" {...anchor('contact')}>
+            <Shimmer />
             <IconTools size={20} /> Start Your Project
           </a>
           <a className="btn btn--ghost btn--lg" {...anchor('process')}>
-            <IconPlay size={18} /> See How It Works
+            <HoverLabel icon={<IconPlay size={18} />}>See How It Works</HoverLabel>
           </a>
         </div>
         <ul className="chips" aria-label="What Bob builds">
           {CHIPS.map(({ icon: I, label }) => (
-            <li className="chip" key={label}>
+            <li className="chip magic" key={label}>
               <I size={24} />
               <span>{label}</span>
             </li>

@@ -202,7 +202,7 @@ function Director({ mobile }: { mobile: boolean }) {
 
   return (
     <>
-      <hemisphereLight args={['#A7B4FF', '#8A5A40', 1.0]} />
+      <hemisphereLight args={['#FFD9BE', '#8A5A40', 1.0]} />
       <directionalLight
         ref={sun}
         color="#FFB27A"

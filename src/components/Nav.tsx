@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { anchor } from '../lib/scroll'
 import { useStage } from '../lib/store'
 import { HardHat, IconCalendar } from './Icons'
+import { Shimmer } from './magic'
 
 const LINKS = [
   { id: 'services', label: 'Services', stage: 'services' },
@@ -56,6 +57,7 @@ export default function Nav() {
             close()
           }}
         >
+          <Shimmer />
           <IconCalendar size={18} /> Free Consultation
         </a>
       </nav>

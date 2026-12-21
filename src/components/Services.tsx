@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { play, world } from '../lib/store'
 import { IconBolt, IconBot, IconBrowser, IconCalendar, IconCheck } from './Icons'
+import { BorderBeam } from './magic'
 
 const SERVICES = [
   {
@@ -77,7 +78,7 @@ export default function Services() {
       <div className="services__sticky">
         <div className="services__inner">
           <div className="services__head">
-            <p className="kicker">On the job site</p>
+            <p className="kicker"><span className="shiny">On the job site</span></p>
             <h2 className="h2">
               Four things Bob builds.{' '}
               <br />
@@ -90,7 +91,8 @@ export default function Services() {
               const I = s.icon
               const state = i === active ? 'is-active' : i < active ? 'is-past' : 'is-next'
               return (
-                <article className={`card ${state}`} key={s.title} aria-hidden={i !== active}>
+                <article className={`card magic ${state}`} key={s.title} aria-hidden={i !== active}>
+                  <BorderBeam size={150} duration={9} delay={i * 2} />
                   <div className="card__top">
                     <span className="card__icon">
                       <I size={28} />

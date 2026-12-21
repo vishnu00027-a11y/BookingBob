@@ -13,6 +13,7 @@ import Services from './components/Services'
 import Process from './components/Process'
 import Builder from './components/Builder'
 import Contact from './components/Contact'
+import { useSpotlight } from './components/magic'
 import Footer from './components/Footer'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
@@ -28,6 +29,7 @@ const STAGE_LINES: Partial<Record<StageId, string>> = {
 }
 
 export default function App() {
+  useSpotlight()
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     world.reducedMotion = reduce

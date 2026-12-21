@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { play, say, world } from '../lib/store'
 import { IconArrow, IconCalendar } from './Icons'
+import { BorderBeam, HoverLabel, Shimmer } from './magic'
 
 const COLORS = ['#FF7A2F', '#3CCF86', '#FFA66B', '#FFFFFF', '#8EE8B8', '#FFC629']
 
@@ -69,7 +70,7 @@ export default function Contact() {
   return (
     <section id="contact" className="contact" data-stage="cta" ref={root}>
       <div className="contact__inner">
-        <p className="kicker">Free consultation</p>
+        <p className="kicker"><span className="shiny">Free consultation</span></p>
         <h2 className="h1 contact__title">
           <span className="hero__line"><span>Ready to</span></span>
           <span className="hero__line"><span className="hl">break ground?</span></span>
@@ -87,7 +88,7 @@ export default function Contact() {
               <h3>Work order received!</h3>
               <p>Thanks for reaching out. Bob’s crew will be in touch shortly to schedule your free consultation.</p>
               <button className="btn btn--ghost" onClick={() => setSent(false)}>
-                Send another
+                <HoverLabel>Send another</HoverLabel>
               </button>
             </div>
           ) : (
@@ -98,6 +99,8 @@ export default function Contact() {
               onBlur={() => (world.formFocus = false)}
               onInput={() => (world.nod = 1)}
             >
+              <BorderBeam size={180} duration={10} />
+              <BorderBeam size={180} duration={10} delay={5} from="var(--green)" to="var(--orange-soft)" />
               <div className="form__row">
                 <label>
                   <span>Your name</span>
@@ -126,6 +129,7 @@ export default function Contact() {
                 </select>
               </label>
               <button className="btn btn--hat btn--lg form__submit" type="submit">
+                <Shimmer />
                 <IconCalendar size={20} /> Get a Free Consultation <IconArrow size={18} />
               </button>
               <p className="form__fine">Exclusively serving small businesses in the United States.</p>
