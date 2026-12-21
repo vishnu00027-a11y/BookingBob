@@ -13,13 +13,15 @@ npm run build
 
 ## Visual direction
 
-- **Palette:** night indigo → warm horizon dusk, hard-hat yellow `#FFC629`, safety orange `#FF7A2F`,
-  blueprint blue `#2F62D9`, cream `#FFF6E3`.
+- **Palette:** navy/charcoal base (`#141743`, `#1B1D33`) for contrast; safety orange `#FF7A2F` as the primary
+  accent (CTAs, headline highlights, active states); site green `#3CCF86` as the secondary accent (progress,
+  success, selected toggles, kickers); yellow `#FFC629` only as a rare spark; cream `#FFF6E3` for paper.
 - **Type:** Cabinet Grotesk (display), Satoshi (body), from Fontshare, plus Caveat for hand-written notes.
 - **Motifs:** caution tape, blueprint grids and line drawings, measuring-tape progress, a site job board,
   work-order tickets, and a real 3D job site at sunset (cranes, a rising steel frame, a small town, a shop).
-- **Bob:** clean-shaven, youthful and cheerful. Big expressive eyes with lids, brows that act, a smile
-  mouth that is reshaped every frame, freckles, hard hat with the "B" badge, red plaid, yellow overalls.
+- **Bob:** clean-shaven, youthful, confident and a little mischievous. A sculpted head (wider forehead,
+  soft cheeks, tapered jaw, small chin), natural hazel eyes with relaxed lids, slim brows (one a touch higher),
+  a subtle lopsided smile that only opens for big moments. Orange hard hat, green flannel, navy overalls.
 
 ## Architecture
 
