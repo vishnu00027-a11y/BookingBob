@@ -26,6 +26,10 @@ npm run build
   label and side clips, a mustard short-sleeve shirt with brown cuffs, brown suspenders with metal clips,
   charcoal twill overalls with knee patches and rolled cream cuffs, brown work boots, a leather tool pouch
   and an orange clipboard he holds in both hands (actions use one hand, the other keeps the board).
+- **Small screens:** each section reserves an invisible `.bob-zone` slot (`src/components/BobZone.tsx`), and
+  on viewports under 820px the 3D director frames Bob into the visible slot every frame. Phone layouts are
+  composed around Bob instead of shrinking the desktop layout. The speech bubble is placed beside Bob and
+  clamped inside the viewport.
 
 ## Architecture
 

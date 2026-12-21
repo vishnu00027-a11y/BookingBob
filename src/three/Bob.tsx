@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
 import { jobSheetTexture, labelTexture, strandTexture, twillTexture } from './textures'
-import type { Anim } from '../lib/store'
+import { actionActive, isSpeaking, type Anim } from '../lib/store'
 
 /* ========================================================================== */
 /*  Bob — the friendly veteran builder.                                        */
@@ -50,9 +50,9 @@ const holdB = (p: Pose, t = 0) => {
 const face = (): Pose => {
   const p = Object.fromEntries(KEYS.map((k) => [k, 0])) as Pose
   p.squash = 1
-  p.brow = 0.25
+  p.brow = 0.1
   p.mouth = 0.6
-  p.squint = 0.15
+  p.squint = 0.1
   return p
 }
 
@@ -60,20 +60,19 @@ function idle(t: number): Pose {
   const p = face()
   const ws = Math.sin(t * 1.15) // weight shift
   const br = Math.sin(t * 1.8) // breathing
-  p.rootY = br * 0.01 + Math.abs(Math.sin(t * 2.3)) * 0.01
+  p.rootY = br * 0.008
   p.shiftX = ws * 0.035
   p.lean = -ws * 0.03
   p.squash = 1 + br * 0.012
   p.twist = Math.sin(t * 0.45) * 0.06
-  p.headZ = Math.sin(t * 1.15 + 0.6) * 0.06
-  p.headX = Math.sin(t * 2.3) * 0.025 - 0.02
+  p.headZ = Math.sin(t * 1.15 + 0.9) * 0.035
+  p.headX = Math.sin(t * 0.9) * 0.02 - 0.02
   holdA(p, t)
   holdB(p, t)
   p.aKnee = Math.max(0, ws) * 0.12 + 0.03
   p.bKnee = Math.max(0, -ws) * 0.12 + 0.03
   p.aHipX = -p.aKnee * 0.45
   p.bHipX = -p.bKnee * 0.45
-  p.mouth = 0.6 + Math.sin(t * 0.7) * 0.08
   return p
 }
 
@@ -104,11 +103,10 @@ function wave(t: number): Pose {
   p.aShZ = 2.55 + Math.sin(t * 3) * 0.06
   p.aShX = -0.3
   p.aElX = 0
-  p.aElZ = 0.35 + Math.sin(t * 10.5) * 0.55
+  p.aElZ = 0.35 + Math.sin(t * 8) * 0.42
   p.headZ = 0.12
   p.headY = 0.12
   p.lean = 0.05
-  p.rootY += Math.abs(Math.sin(t * 5.25)) * 0.03
   p.brow = 0.75
   p.mouth = 0.95
   p.squint = 0.4
@@ -352,8 +350,13 @@ function sweep(points: [number, number, number][], radius: (u: number) => number
 /* ========================================================================== */
 function useMaterials() {
   return useMemo(() => {
+    // The physical shader is several times costlier to compile than the standard
+    // one, and every feature combination is its own program. Keep it only where
+    // sheen (skin, beard, hair) or clearcoat (hat, eyes, lenses) actually reads.
     const std = (color: string, roughness = 0.6, extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}) =>
-      new THREE.MeshPhysicalMaterial({ color, roughness, ...extra })
+      'sheen' in extra || 'clearcoat' in extra
+        ? new THREE.MeshPhysicalMaterial({ color, roughness, ...extra })
+        : new THREE.MeshStandardMaterial({ color, roughness, ...(extra as THREE.MeshStandardMaterialParameters) })
     const twill = twillTexture()
     return {
       skin: std('#EDBF9F', 0.55, { sheen: 0.3, sheenColor: new THREE.Color('#ffb59a'), sheenRoughness: 0.6 }),
@@ -363,17 +366,17 @@ function useMaterials() {
       beard: std('#A3A6AC', 0.85, { sheen: 0.7, sheenColor: new THREE.Color('#eef0f3'), sheenRoughness: 0.45, bumpMap: strandTexture('v', [16, 1]), bumpScale: 2.5 }),
       beardLight: std('#BFC2C7', 0.8, { sheen: 0.7, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.4, bumpMap: strandTexture('u', [1, 3]), bumpScale: 2 }),
       hair: std('#9A9DA3', 0.85, { sheen: 0.6, sheenColor: new THREE.Color('#e8eaee'), bumpMap: strandTexture('v', [10, 1]), bumpScale: 2 }),
-      shirt: std('#D89A45', 0.88, { sheen: 0.4, sheenColor: new THREE.Color('#ffd9a0') }),
+      shirt: std('#D89A45', 0.86),
       shirtDark: std('#BE7F2F', 0.9),
       cuff: std('#9B5B34', 0.8),
-      overalls: std('#48494D', 0.92, { map: twill, sheen: 0.3, sheenColor: new THREE.Color('#9aa0aa') }),
+      overalls: std('#48494D', 0.9, { map: twill }),
       overallsDark: std('#38393D', 0.92, { map: twill }),
       stitch: std('#C9A578', 0.8),
       strap: std('#8E5534', 0.6),
       pantCuff: std('#E3D4BD', 0.85),
       leather: std('#8A5230', 0.55),
       leatherDark: std('#5E3620', 0.65),
-      boot: std('#9C5D31', 0.5, { clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+      boot: std('#9C5D31', 0.45),
       sole: std('#4A2E20', 0.85),
       lace: std('#D7A35C', 0.6),
       metal: std('#CDD2D9', 0.25, { metalness: 0.9 }),
@@ -382,20 +385,20 @@ function useMaterials() {
       hatDark: std('#E2AC2E', 0.5),
       hatClip: std('#EDE8DE', 0.45),
       hatLabel: new THREE.MeshStandardMaterial({ map: labelTexture('BOB'), roughness: 0.5 }),
-      frame: std('#1E1C20', 0.32, { clearcoat: 0.8 }),
+      frame: std('#1E1C20', 0.25),
       lens: new THREE.MeshPhysicalMaterial({
         color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, clearcoat: 1, depthWrite: false,
       }),
       eyeWhite: std('#FBFAF7', 0.15, { clearcoat: 1, clearcoatRoughness: 0.05 }),
-      iris: std('#4A2E1B', 0.3, { clearcoat: 1 }),
-      pupil: std('#0B0908', 0.2, { clearcoat: 1 }),
+      iris: std('#4A2E1B', 0.2),
+      pupil: std('#0B0908', 0.15),
       glint: new THREE.MeshBasicMaterial({ color: '#ffffff' }),
       lash: std('#3A2A22', 0.7),
       mouth: new THREE.MeshStandardMaterial({ color: '#4B191D', roughness: 0.6 }),
       teeth: new THREE.MeshStandardMaterial({ color: '#FBF7EE', roughness: 0.3 }),
       tongue: new THREE.MeshStandardMaterial({ color: '#D96E78', roughness: 0.45 }),
       lip: std('#D38B7A', 0.5),
-      clipboard: std('#F2953E', 0.55, { clearcoat: 0.3, clearcoatRoughness: 0.4 }),
+      clipboard: std('#F2953E', 0.5),
       paper: new THREE.MeshStandardMaterial({ map: jobSheetTexture(), roughness: 0.85 }),
       wood: std('#C07F45', 0.65),
       pencil: std('#F2C14E', 0.45),
@@ -435,8 +438,14 @@ export function Bob({ getMotion, onClick }: BobProps) {
   const m = useMaterials()
   const strap = useMemo(() => sweep(STRAP, () => 0.016, 40, 8), [])
   const cur = useRef<Pose>(idle(0))
+  const vel = useRef<Record<string, number>>({})
+  const lookSm = useRef({ x: 0, y: 0 })
+  const talk = useRef({ v: 0, next: 0 })
+  const act = useRef<{ anim: Anim | null; start: number }>({ anim: null, start: 0 })
   const blink = useRef({ next: 1.5, t: 0, double: false })
   const sacc = useRef({ x: 0, y: 0, tx: 0, ty: 0, next: 0.5 })
+  /** smoothed mouth opening: closed at rest, opens to talk or for big moments */
+  const mouthSm = useRef(0)
   const root = useRef<THREE.Group>(null!)
 
   const r = {
@@ -475,24 +484,42 @@ export function Bob({ getMotion, onClick }: BobProps) {
     if (mo.side === -1 && mo.anim !== 'walk') target = mirror(target)
     const c = cur.current
     const fast = mo.anim === 'walk' || mo.anim === 'celebrate' || mo.anim === 'work' || mo.anim === 'wave'
-    const lambda = fast ? 14 : 7
-    for (const k of KEYS) c[k] = THREE.MathUtils.damp(c[k], target[k], k === 'gazeX' || k === 'gazeY' ? 12 : lambda, dt)
+    // critically damped springs: joints ease in and out of every pose instead of
+    // jumping off at full speed (which is what made the motion look robotic)
+    const w = fast ? 12 : 7.5
+    const v = vel.current
+    for (const k of KEYS) {
+      if (k === 'gazeX' || k === 'gazeY') {
+        c[k] = THREE.MathUtils.damp(c[k], target[k], 10, dt)
+        continue
+      }
+      const vk = v[k] ?? 0
+      const a = w * w * (target[k] - c[k]) - 2 * w * vk
+      v[k] = vk + a * dt
+      c[k] += v[k] * dt
+    }
+    // pointer-look is smoothed here too, so it never snaps (e.g. when a walk starts)
+    lookSm.current.x = THREE.MathUtils.damp(lookSm.current.x, mo.look.x, 4, dt)
+    lookSm.current.y = THREE.MathUtils.damp(lookSm.current.y, mo.look.y, 4, dt)
+    const look = lookSm.current
 
     /* --- additive layers ------------------------------------------------- */
     const s = sacc.current
     s.next -= dt
     if (s.next <= 0) {
-      s.tx = (Math.random() - 0.5) * 0.7
-      s.ty = (Math.random() - 0.5) * 0.4
-      s.next = 0.6 + Math.random() * 2.2
+      // small, calm glances that keep coming back to the visitor
+      const home = Math.random() < 0.6
+      s.tx = home ? 0 : (Math.random() - 0.5) * 0.24
+      s.ty = home ? 0 : (Math.random() - 0.5) * 0.12
+      s.next = 1.4 + Math.random() * 3
     }
     s.x = THREE.MathUtils.damp(s.x, s.tx, 30, dt)
     s.y = THREE.MathUtils.damp(s.y, s.ty, 30, dt)
 
     const lookAmt = mo.anim === 'walk' || mo.anim === 'work' ? 0.25 : 1
-    const nod = Math.sin(t * 13) * 0.08 * mo.nod
-    const hx = c.headX - mo.look.y * 0.28 * lookAmt + nod
-    const hy = c.headY + mo.look.x * 0.5 * lookAmt
+    const nod = Math.sin(t * 7) * 0.05 * mo.nod
+    const hx = c.headX - look.y * 0.24 * lookAmt + nod
+    const hy = c.headY + look.x * 0.42 * lookAmt
 
     r.body.current.position.set(c.shiftX, HIP_Y + c.rootY, 0)
     r.body.current.rotation.set(c.tilt, 0, c.lean)
@@ -526,8 +553,8 @@ export function Bob({ getMotion, onClick }: BobProps) {
     b.t += dt
     let close = 0
     if (b.t > b.next) {
-      const k = (b.t - b.next) / 0.16
-      close = k < 1 ? Math.sin(k * Math.PI) : 0
+      const k = (b.t - b.next) / 0.2
+      close = k < 1 ? (k < 0.35 ? k / 0.35 : 1 - smooth(0.35, 1, k)) : 0
       if (k >= 1) {
         b.t = 0
         b.double = !b.double && Math.random() < 0.2
@@ -536,14 +563,38 @@ export function Bob({ getMotion, onClick }: BobProps) {
     }
     const surprise = mo.surprise
     const delight = mo.delight
+    // mouth stays closed in a smile at rest; it opens while Bob is talking
+    // (chattering), during an action, or when startled, then closes again
+    let mouthT = 0
+    // talking: a new "syllable" every ~0.1-0.18 s, with real closures between words
+    const tk = talk.current
+    if (isSpeaking()) {
+      tk.next -= dt
+      if (tk.next <= 0) {
+        tk.v = Math.random() < 0.22 ? 0 : 0.2 + Math.random() * 0.5
+        tk.next = 0.1 + Math.random() * 0.08
+      }
+      mouthT = tk.v
+    } else tk.v = 0
+    // actions: open for the moment itself, then settle back to a closed smile
+    // (a cheer keeps it open)
+    const actNow = actionActive()
+    if (actNow !== act.current.anim) act.current = { anim: actNow, start: t }
+    if (actNow) {
+      const since = t - act.current.start
+      const env = actNow === 'celebrate' ? 1 : 1 - smooth(0.5, 1.1, since)
+      mouthT = Math.max(mouthT, target.mouth * env)
+    }
+    if (surprise > 0.4) mouthT = Math.max(mouthT, (surprise - 0.4) * 0.6)
+    mouthSm.current = THREE.MathUtils.damp(mouthSm.current, mouthT, mouthT > mouthSm.current ? 24 : 14, dt)
     faceRig.current?.update({
       blink: close,
       squint: Math.min(1, c.squint + delight * 0.25) * (1 - surprise * 0.8),
       wink: c.wink,
-      brow: c.brow + surprise * 0.7 + delight * 0.2,
-      mouth: Math.min(1.1, c.mouth + surprise * 0.3 + delight * 0.2),
-      gazeX: THREE.MathUtils.clamp(c.gazeX + s.x + mo.look.x * 0.5, -1, 1),
-      gazeY: THREE.MathUtils.clamp(c.gazeY + s.y + mo.look.y * 0.4, -1, 1),
+      brow: c.brow + surprise * 0.35 + delight * 0.15,
+      mouth: Math.min(1.1, mouthSm.current),
+      gazeX: THREE.MathUtils.clamp(c.gazeX + s.x + look.x * 0.3, -1, 1),
+      gazeY: THREE.MathUtils.clamp(c.gazeY + s.y + look.y * 0.25, -1, 1),
     })
   })
 
@@ -624,8 +675,10 @@ export function Bob({ getMotion, onClick }: BobProps) {
             </mesh>
           </group>
 
-          {/* the clipboard */}
-          <group position={[0, 0.43, 0.58]} rotation={[-0.1, 0, 0]}>
+          {/* the clipboard: the job sheet faces Bob (visitors see the orange back),
+              top tipped away from him as if he's reading it */}
+          <group position={[0, 0.43, 0.62]} rotation={[0.22, 0, 0]}>
+          <group rotation={[0, Math.PI, 0]}>
             <RoundedBox args={[0.64, 0.84, 0.035]} radius={0.025} smoothness={4} material={m.clipboard} />
             <mesh material={m.paper} position={[0, -0.03, 0.019]} userData={{ noShadow: true }}>
               <planeGeometry args={[0.54, 0.72]} />
@@ -639,6 +692,7 @@ export function Bob({ getMotion, onClick }: BobProps) {
                 <torusGeometry args={[0.03, 0.009, 6, 16]} />
               </mesh>
             </group>
+          </group>
           </group>
 
           <Arm m={m} side={1} sh={r.aSh} el={r.aEl} finger={r.fingerA} thumb={r.thumbA} watch>
@@ -821,6 +875,7 @@ function Head({ m, rigRef }: { m: M; rigRef: React.RefObject<FaceRig> }) {
   const mouth = useRef<THREE.Group>(null!)
   const teeth = useRef<THREE.Mesh>(null!)
   const tongue = useRef<THREE.Mesh>(null!)
+  const lip = useRef<THREE.Group>(null!)
 
   const geo = useMemo(
     () => ({
@@ -847,14 +902,24 @@ function Head({ m, rigRef }: { m: M; rigRef: React.RefObject<FaceRig> }) {
           const s = i === 0 ? 1 : -1
           const b = Math.max(-0.5, Math.min(1.2, f.brow))
           g.position.y = b * 0.03
-          g.rotation.z = s * (-0.18 * Math.max(-b, 0) + 0.06 * Math.max(b, 0))
+          // lifting keeps the brows level (a tilt reads as worried); only a frown knits them
+          g.rotation.z = s * -0.18 * Math.max(-b, 0)
         })
-        // open, happy mouth under the moustache
-        const open = Math.min(1, Math.max(0.15, 0.2 + f.mouth * 0.75))
-        const wide = 0.85 + Math.min(1, f.mouth) * 0.25
-        mouth.current.scale.set(wide, open, 1)
+        // closed = nothing drawn: the moustache sits on plain beard
+        const o = Math.min(1, Math.max(0, f.mouth))
+        const shown = o > 0.06
+        mouth.current.visible = shown
+        lip.current.visible = shown
+        if (!shown) return
+        const open = Math.min(1, o * 1.1)
+        mouth.current.scale.set(0.8 + o * 0.3, open, 1)
+        // the jaw drops a little as it opens, so speech shows below the moustache
+        mouth.current.position.y = -o * 0.022
+        lip.current.position.y = -o * 0.022
+        teeth.current.visible = open > 0.25
         teeth.current.scale.y = 1 / Math.max(open, 0.4)
-        tongue.current.visible = open > 0.45
+        tongue.current.visible = open > 0.5
+        lip.current.scale.set(0.8 + o * 0.3, open, 1)
       },
     }
   }, [rigRef])
@@ -928,7 +993,10 @@ function Head({ m, rigRef }: { m: M; rigRef: React.RefObject<FaceRig> }) {
           <mesh ref={tongue} material={m.tongue} position={[0, -0.055, 0.01]} scale={[0.055, 0.022, 0.016]} userData={{ noShadow: true }}>
             <sphereGeometry args={[1, 16, 10]} />
           </mesh>
-          <mesh material={m.lip} position={[0, -0.005, 0.006]} rotation={[0, 0, Math.PI]} scale={[1, 0.85, 0.6]} userData={{ noShadow: true }}>
+        </group>
+        {/* lower lip keeps its smile curve whether the mouth is open or closed */}
+        <group ref={lip}>
+          <mesh material={m.lip} position={[0, -0.005, 0.006]} rotation={[0, 0, Math.PI]} scale={[1, 0.5, 0.6]} userData={{ noShadow: true }}>
             <torusGeometry args={[0.096, 0.012, 8, 24, Math.PI]} />
           </mesh>
         </group>
@@ -993,9 +1061,10 @@ function Eye({ m, handles, at }: { m: M; handles: React.RefObject<EyeHandles>; a
     }
   }, [handles])
   const R = 0.07
+  const S = 0.82 // overall eye size (iris, pupil and lids scale together)
   return (
     <group position={at.pos} rotation={at.rot}>
-      <group scale={[1.05, 1, 0.85]}>
+      <group scale={[1.05 * S, S, 0.85 * S]}>
         <mesh material={m.eyeWhite} userData={{ noShadow: true }}>
           <sphereGeometry args={[R, 28, 20]} />
         </mesh>

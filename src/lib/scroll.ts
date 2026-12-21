@@ -20,3 +20,9 @@ export function anchor(id: string) {
     },
   }
 }
+
+/** Smooth-scroll an element into view, leaving room for the fixed nav. */
+export function scrollToEl(el: Element, offset = -72, duration = 0.9) {
+  if (lenis) lenis.scrollTo(el as HTMLElement, { offset, duration })
+  else window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + offset, behavior: 'smooth' })
+}

@@ -1,12 +1,15 @@
 import { anchor } from '../lib/scroll'
 import { HardHat } from './Icons'
 import { Marquee } from './magic'
+import BobZone from './BobZone'
 
 const TRADES = ['Barbershops', 'Plumbers', 'Dental offices', 'Salons & spas', 'HVAC crews', 'Bakeries', 'Auto shops', 'Yoga studios', 'Landscapers', 'Pet groomers', 'Electricians', 'Food trucks']
 
 export default function Footer() {
   return (
     <footer className="footer">
+      {/* the closing shot: Bob steps aside to present the finished shop */}
+      <BobZone stage="cta" className="bob-zone--footer" fill={0.32} x={0.28} dx={-1.4} face={0.5} />
       <Marquee className="footer__trades" duration={42}>
         {TRADES.map((t) => (
           <span className="trade" key={t}>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -18,8 +18,32 @@ import Footer from './components/Footer'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-// three.js is the heaviest chunk — load it after the page paints
-const Stage = lazy(() => import('./three/Stage'))
+// three.js is the heaviest chunk: start downloading it at once, but only build
+// the scene once the hero intro has played (building it blocks the main thread
+// for a moment, and must never land on top of the headline animation)
+const loadStage = () => import('./three/Stage')
+const Stage = lazy(loadStage)
+// The hero intro is pure transform/opacity CSS, which runs on the compositor and
+// cannot be frozen by the scene build, so the stage only waits for first paint.
+const INTRO_MS = 250
+
+function useDeferredStage() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    loadStage()
+    let idle = 0
+    const t = window.setTimeout(() => {
+      const go = () => setReady(true)
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(go, { timeout: 500 })
+      else go()
+    }, INTRO_MS)
+    return () => {
+      window.clearTimeout(t)
+      if (idle) window.cancelIdleCallback(idle)
+    }
+  }, [])
+  return ready
+}
 
 const STAGE_LINES: Partial<Record<StageId, string>> = {
   services: 'Grab a hard hat — let’s build! 🔨',
@@ -30,6 +54,7 @@ const STAGE_LINES: Partial<Record<StageId, string>> = {
 
 export default function App() {
   useSpotlight()
+  const showStage = useDeferredStage()
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     world.reducedMotion = reduce
@@ -80,17 +105,24 @@ export default function App() {
   useGSAP(() => {
     const ids: StageId[] = ['hero', 'services', 'process', 'builder', 'cta']
     ids.forEach((id) => {
+      const enter = () => {
+        const changed = world.stage !== id
+        setStage(id)
+        const line = STAGE_LINES[id]
+        if (changed && line) say(line)
+      }
+      const last = id === 'cta'
       ScrollTrigger.create({
         trigger: `[data-stage="${id}"]`,
         start: 'top 55%',
-        end: 'bottom 55%',
+        // the last chapter runs to the end of the page, so the footer still
+        // belongs to it, and landing exactly on the end (a fast jump or the
+        // End key) counts as being in it rather than having left it
+        end: last ? 'max' : 'bottom 55%',
         onToggle: (self) => {
-          if (!self.isActive) return
-          const changed = world.stage !== id
-          setStage(id)
-          const line = STAGE_LINES[id]
-          if (changed && line) say(line)
+          if (self.isActive) enter()
         },
+        onLeave: last ? enter : undefined,
       })
     })
   })
@@ -98,9 +130,11 @@ export default function App() {
   return (
     <>
       <Sky />
-      <Suspense fallback={null}>
-        <Stage />
-      </Suspense>
+      {showStage && (
+        <Suspense fallback={null}>
+          <Stage />
+        </Suspense>
+      )}
       <SpeechBubble />
       <Nav />
       <main>

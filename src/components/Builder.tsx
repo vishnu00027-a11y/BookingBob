@@ -5,6 +5,7 @@ import { MODULES, say, world, type ModuleId } from '../lib/store'
 import { anchor } from '../lib/scroll'
 import { HardHat, IconArrow, IconBolt, IconBot, IconBrowser, IconCalendar, IconCheck } from './Icons'
 import { BorderBeam, Shimmer } from './magic'
+import BobZone from './BobZone'
 
 const LABELS: Record<ModuleId, { name: string; note: string; quip: string; icon: typeof IconBrowser }> = {
   website: { name: 'Website', note: 'Your storefront online', quip: 'Billboard’s up! Your website is live on site.', icon: IconBrowser },
@@ -42,6 +43,7 @@ export default function Builder() {
   return (
     <section id="builder" className="builder" data-stage="builder" ref={root}>
       <div className="builder__inner">
+        <BobZone stage="builder" />
         <header className="builder__head">
           <p className="kicker"><span className="shiny">Build yours</span></p>
           <h2 className="h2">

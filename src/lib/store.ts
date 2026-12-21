@@ -73,6 +73,11 @@ export function say(text: string, ms = 3400) {
   }, ms)
 }
 
+/** true while a speech bubble is showing (drives Bob's talking mouth) */
+export function isSpeaking() {
+  return speech !== ''
+}
+
 export function useSpeech() {
   return useSyncExternalStore(
     (cb) => {

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
+import BobZone from './BobZone'
 
 const STEPS = [
   {
@@ -74,13 +75,15 @@ export default function Process() {
             </h2>
           </div>
 
+          {/* the wrapper is a size container: the sheet scales to fit both its width and height */}
+          <div className="blueprint-wrap">
           <div className="blueprint">
             <div className="blueprint__meta">
               <span>SHEET A-01</span>
               <span>PROJECT: YOUR BUSINESS, USA</span>
               <span>DRAWN BY: BOB</span>
             </div>
-            <svg viewBox="0 0 600 400" className="blueprint__svg" role="img" aria-label="Blueprint of a storefront being drawn">
+            <svg viewBox="-80 0 760 410" className="blueprint__svg" role="img" aria-label="Blueprint of a storefront being drawn">
               {/* Phase 1 — structure */}
               <g className="ink">
                 <path className="bp-1" d="M20 350H580" />
@@ -107,20 +110,21 @@ export default function Process() {
 
               {/* Phase 3 — the tech Bob adds, as hand annotations */}
               <g className="ink ink--accent">
-                <path className="bp-3" d="M460 236C520 220 540 190 548 160" />
-                <path className="bp-3" d="M140 236C80 220 60 190 52 160" />
-                <path className="bp-3" d="M462 296C492 296 512 306 522 318" />
+                <path className="bp-3" d="M460 236C520 222 556 200 566 168" />
+                <path className="bp-3" d="M140 236C80 222 44 200 34 168" />
+                <path className="bp-3" d="M462 296C496 296 516 308 526 322" />
                 <path className="bp-3" d="M300 60C300 40 340 30 360 22" />
               </g>
-              <text className="bp-label bp-label-3 note" x="560" y="150" textAnchor="end">online booking</text>
-              <text className="bp-label bp-label-3 note" x="40" y="150">AI chat, 24/7</text>
+              <text className="bp-label bp-label-3 note" x="672" y="150" textAnchor="end">online booking</text>
+              <text className="bp-label bp-label-3 note" x="-72" y="150">AI chat, 24/7</text>
               <text className="bp-label bp-label-3 note" x="372" y="26">fast website</text>
-              <text className="bp-label bp-label-3 note" x="596" y="340" textAnchor="end">auto follow-ups</text>
+              <text className="bp-label bp-label-3 note" x="512" y="348">auto follow-ups</text>
               <g className="bp-open" transform="translate(300 268)">
                 <rect x="-34" y="-14" width="68" height="28" rx="6" />
                 <text x="0" y="6" textAnchor="middle">OPEN</text>
               </g>
             </svg>
+          </div>
           </div>
 
           <ol className="steps">
@@ -129,11 +133,15 @@ export default function Process() {
                 <span className="step__num">0{i + 1}</span>
                 <div>
                   <h3>{s.title}</h3>
-                  <p>{s.body}</p>
+                  {/* only the active step opens its description */}
+                  <div className="step__body">
+                    <p>{s.body}</p>
+                  </div>
                 </div>
               </li>
             ))}
           </ol>
+          <BobZone stage="process" />
         </div>
       </div>
     </section>

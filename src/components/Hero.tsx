@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { anchor } from '../lib/scroll'
 import { IconBolt, IconBot, IconBrowser, IconCalendar, IconPlay, IconTools } from './Icons'
 import { HoverLabel, Shimmer } from './magic'
+import BobZone from './BobZone'
 
 const CHIPS = [
   { icon: IconBrowser, label: 'Custom Websites' },
@@ -17,25 +18,18 @@ export default function Hero() {
 
   useGSAP(
     () => {
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 0.25 })
-      tl.from('.hero__hand', { y: 20, opacity: 0, rotate: -6, duration: 0.8 })
-        .from('.hero__line > span', { yPercent: 110, rotate: 3, duration: 1.1, stagger: 0.09 }, '-=0.5')
-        .from('.hero__sub', { y: 24, opacity: 0, duration: 0.9 }, '-=0.7')
-        .fromTo('.hero__ctas > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.6')
-        .fromTo(
-          '.chip',
-          { y: 26, opacity: 0, scale: 0.9 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.07, ease: 'back.out(2)', clearProps: 'transform,opacity' },
-          '-=0.5',
-        )
-        .from('.hero__scroll', { opacity: 0, duration: 0.6 }, '-=0.2')
-
-      // parallax the copy slightly as you scroll away
-      gsap.to('.hero__copy', {
-        yPercent: -14,
-        opacity: 0.2,
-        ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+      // the intro itself is CSS (see .hero in styles.css): CSS transform/opacity
+      // animations run off the main thread, so they finish smoothly even while
+      // the 3D scene is being built
+      // parallax the copy slightly as you scroll away (desktop only: on phones the
+      // copy sits below Bob and the buttons are reached by scrolling, so it must stay solid)
+      gsap.matchMedia().add('(min-width: 820px)', () => {
+        gsap.to('.hero__copy', {
+          yPercent: -14,
+          opacity: 0.2,
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        })
       })
     },
     { scope: root },
@@ -43,6 +37,7 @@ export default function Hero() {
 
   return (
     <section id="top" className="hero" data-stage="hero" ref={root}>
+      <BobZone stage="hero" />
       <div className="hero__copy">
         <p className="hand hero__hand">
           Meet Bob <span className="wave">👋</span>

@@ -4,6 +4,8 @@ import { useGSAP } from '@gsap/react'
 import { play, say, world } from '../lib/store'
 import { IconArrow, IconCalendar } from './Icons'
 import { BorderBeam, HoverLabel, Shimmer } from './magic'
+import BobZone from './BobZone'
+import { scrollToEl } from '../lib/scroll'
 
 const COLORS = ['#FF7A2F', '#3CCF86', '#FFA66B', '#FFFFFF', '#8EE8B8', '#FFC629']
 
@@ -15,7 +17,7 @@ export default function Contact() {
   useGSAP(
     () => {
       gsap.from('.contact__title .hero__line > span', {
-        yPercent: 110,
+        yPercent: 130,
         duration: 1.1,
         stagger: 0.1,
         ease: 'power4.out',
@@ -62,6 +64,9 @@ export default function Contact() {
     setSent(true)
     world.opened = true
     world.formFocus = false
+    // on phones Bob stands above the form: bring him back into view to celebrate
+    const zone = root.current?.querySelector('.bob-zone')
+    if (zone && zone.getBoundingClientRect().height && zone.getBoundingClientRect().top < 60) scrollToEl(zone)
     confetti()
     play('celebrate', 2.6)
     say('Work order received! I’ll grab my hard hat. 🎉', 4200)
@@ -70,6 +75,7 @@ export default function Contact() {
   return (
     <section id="contact" className="contact" data-stage="cta" ref={root}>
       <div className="contact__inner">
+        <BobZone stage="cta" />
         <p className="kicker"><span className="shiny">Free consultation</span></p>
         <h2 className="h1 contact__title">
           <span className="hero__line"><span>Ready to</span></span>

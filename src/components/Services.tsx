@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react'
 import { play, world } from '../lib/store'
 import { IconBolt, IconBot, IconBrowser, IconCalendar, IconCheck } from './Icons'
 import { BorderBeam } from './magic'
+import BobZone from './BobZone'
 
 const SERVICES = [
   {
@@ -85,6 +86,8 @@ export default function Services() {
               <span className="hl">Really, really well.</span>
             </h2>
           </div>
+
+          <BobZone stage="services" />
 
           <div className="cards">
             {SERVICES.map((s, i) => {

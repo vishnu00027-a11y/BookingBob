@@ -5,6 +5,8 @@
    ========================================================================== */
 
 :root {
+  /* height of the fixed nav bar (desktop); phones override it */
+  --nav-h: 88px;
   --ink: #13100e;
   --night: #171311;
   --dusk: #2b2420;
@@ -33,6 +35,7 @@
   --pad: clamp(20px, 5.5vw, 96px);
   --radius: 22px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 *,
@@ -43,6 +46,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* clip (not hidden): no stray element may widen the mobile layout viewport,
+     and no scroll container is created, so sticky/pinned sections keep working */
+  overflow-x: clip;
 }
 html.lenis,
 html.lenis body {
@@ -60,7 +66,7 @@ body {
   font-size: 17px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -200,6 +206,12 @@ button {
 }
 .stage canvas {
   pointer-events: none;
+  /* hidden until its shaders are compiled, then it fades in over the sky */
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.stage.is-ready canvas {
+  opacity: 1;
 }
 .shade {
   z-index: 2;
@@ -232,7 +244,24 @@ main,
   background: linear-gradient(270deg, rgba(19, 16, 14, 0.78) 0%, rgba(19, 16, 14, 0.45) 36%, rgba(19, 16, 14, 0) 60%);
 }
 .shade--process .shade__side {
-  background: linear-gradient(90deg, rgba(19, 16, 14, 0.74) 0%, rgba(19, 16, 14, 0.62) 58%, rgba(19, 16, 14, 0) 82%);
+  background: linear-gradient(90deg, rgba(19, 16, 14, 0.8) 0%, rgba(19, 16, 14, 0.7) 50%, rgba(19, 16, 14, 0.25) 70%, rgba(19, 16, 14, 0) 84%);
+}
+/* "How we build" is a drafting table, not the job site: the scene behind the
+   sheet and steps drops out of focus so nothing competes with the drawing */
+.shade__blur {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 78%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 78%);
+  transition: opacity 1s var(--ease), backdrop-filter 1s var(--ease), -webkit-backdrop-filter 1s var(--ease);
+}
+.shade--process .shade__blur {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(10px) saturate(0.75);
+  backdrop-filter: blur(10px) saturate(0.75);
 }
 .shade__top {
   background: linear-gradient(180deg, rgba(19, 16, 14, 0.55) 0%, rgba(19, 16, 14, 0) 18%),
@@ -244,25 +273,28 @@ main,
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- speech bubble (positioned each frame by the 3D rig) ---------- */
+/* ---------- speech bubble (positioned each frame by the 3D rig) ----------
+   The anchor's transform is the bubble's top-left corner; `data-place` says
+   whether it sits above Bob's head or beside it, and --tail aims the tail. */
 .bubble-anchor {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 4;
-  width: 0;
-  height: 0;
   pointer-events: none;
   will-change: transform;
+  transition: opacity 0.3s;
+}
+.bubble-anchor[data-off='1'],
+/* not yet placed next to Bob (the 3D stage is still loading) */
+.bubble-anchor:not([data-place]) {
+  opacity: 0;
 }
 .bubble {
-  position: absolute;
-  left: 0;
-  bottom: 14px;
-  translate: -50% 0;
+  --tail: 50%;
   position: relative;
   width: max-content;
-  max-width: 290px;
+  max-width: min(290px, calc(100vw - 24px));
   padding: 12px 16px;
   border-radius: 18px;
   background: var(--cream);
@@ -271,17 +303,18 @@ main,
   font-weight: 700;
   font-size: 16px;
   line-height: 1.25;
+  overflow-wrap: break-word;
   box-shadow: 0 4px 0 #e5d6b4, 0 20px 40px -12px rgba(0, 0, 0, 0.45);
   transform: translateY(10px) scale(0.6);
   opacity: 0;
-  transform-origin: 50% 120%;
+  transform-origin: var(--tail) 120%;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
   user-select: none;
 }
 .bubble::after {
   content: '';
   position: absolute;
-  left: 50%;
+  left: var(--tail);
   bottom: -9px;
   width: 18px;
   height: 18px;
@@ -290,9 +323,36 @@ main,
   border-radius: 3px;
   box-shadow: 4px 4px 0 #e5d6b4;
 }
+.bubble-anchor[data-place='right'] .bubble {
+  transform-origin: -10% var(--tail);
+}
+.bubble-anchor[data-place='right'] .bubble::after {
+  left: -7px;
+  top: var(--tail);
+  bottom: auto;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: -2px 2px 0 rgba(0, 0, 0, 0.04);
+}
+.bubble-anchor[data-place='left'] .bubble {
+  transform-origin: 110% var(--tail);
+}
+.bubble-anchor[data-place='left'] .bubble::after {
+  left: auto;
+  right: -7px;
+  top: var(--tail);
+  bottom: auto;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 2px -2px 0 rgba(0, 0, 0, 0.04);
+}
 .bubble--on {
   transform: none;
   opacity: 1;
+}
+
+/* Bob's layout slots only exist on small screens (see BobZone.tsx) */
+.bob-zone {
+  display: none;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -408,6 +468,71 @@ main,
 .hero__copy {
   max-width: 600px;
 }
+
+/* ---------- hero intro ----------
+   Pure CSS so it runs on the compositor: it can't stall half-way while the
+   3D scene is being built. `backwards` applies the start state during each
+   delay and lets go at the end (so hover transforms still work). */
+@keyframes hero-rise {
+  from {
+    transform: translateY(var(--rise, 22px));
+    opacity: 0;
+  }
+}
+@keyframes hero-line {
+  from {
+    transform: translateY(130%) rotate(3deg);
+  }
+}
+@keyframes hero-pop {
+  from {
+    transform: translateY(26px) scale(0.9);
+    opacity: 0;
+  }
+}
+.hero__hand {
+  animation: hero-rise 0.8s var(--ease-out-quart) 0.2s backwards;
+}
+.hero__line > span {
+  animation: hero-line 1.05s var(--ease-out-quart) backwards;
+  animation-delay: calc(0.45s + var(--i, 0) * 0.09s);
+}
+.hero__line:nth-child(2) > span {
+  --i: 1;
+}
+.hero__line:nth-child(3) > span {
+  --i: 2;
+}
+.hero__line:nth-child(4) > span {
+  --i: 3;
+}
+.hero__sub {
+  animation: hero-rise 0.9s var(--ease-out-quart) 0.95s backwards;
+}
+.hero__ctas > * {
+  animation: hero-rise 0.7s var(--ease-out-quart) backwards;
+  animation-delay: calc(1.15s + var(--i, 0) * 0.08s);
+}
+.hero__ctas > :nth-child(2) {
+  --i: 1;
+}
+.chip {
+  animation: hero-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(1.35s + var(--i, 0) * 0.07s);
+}
+.chip:nth-child(2) {
+  --i: 1;
+}
+.chip:nth-child(3) {
+  --i: 2;
+}
+.chip:nth-child(4) {
+  --i: 3;
+}
+.hero__scroll {
+  animation: hero-rise 0.6s ease-out 1.8s backwards;
+  --rise: 0px;
+}
 .hero__hand {
   position: relative;
   font-size: 30px;
@@ -440,8 +565,11 @@ main,
 .hero__line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
+  /* the reveal mask must hold the whole glyph box (ascenders, "?" and
+     descenders overshoot the tight 0.95 line-height); the negative margins
+     cancel the padding so the lines keep their spacing */
+  padding: 0.16em 0 0.16em;
+  margin: -0.16em 0 -0.16em;
 }
 .hero__line > span {
   display: inline-block;
@@ -633,18 +761,23 @@ main,
 .services__inner {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr minmax(380px, 520px);
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: 40px;
-  padding: clamp(84px, 12vh, 110px) var(--pad) clamp(20px, 4vh, 40px);
+  grid-template-columns: 1fr minmax(380px, 540px);
+  /* title, then everything left of the screen (never more) */
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(28px, 3vw, 48px);
+  padding: calc(var(--nav-h, 72px) + clamp(14px, 4vh, 40px)) var(--pad) clamp(22px, 5vh, 48px);
 }
 .services__head {
   grid-column: 2;
+  grid-row: 1;
 }
 .cards {
   grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  min-height: 0;
   display: grid;
-  margin-top: clamp(16px, 3vh, 28px);
+  margin-top: clamp(14px, 3vh, 28px);
 }
 .card {
   grid-area: 1 / 1;
@@ -752,9 +885,12 @@ main,
 
 /* measuring tape progress */
 .mtape {
-  grid-column: 1 / -1;
-  grid-row: 4;
+  /* the progress tape runs along the ground of Bob's side of the shot,
+     so it never stacks under the card */
+  grid-column: 1;
+  grid-row: 2;
   align-self: end;
+  width: min(100%, 760px);
   margin-top: 18px;
   --p: 0;
   display: grid;
@@ -819,12 +955,14 @@ main,
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 13px;
+  font-size: clamp(11px, 0.85vw, 13px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.35);
 }
 .mtape__labels li {
+  padding-right: 12px;
+  line-height: 1.25;
   transition: color 0.4s;
 }
 .mtape__labels li.on {
@@ -841,18 +979,122 @@ main,
 .process__inner {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.75fr) minmax(160px, 0.45fr);
-  grid-template-rows: auto 1fr;
-  gap: 26px 44px;
-  padding: 110px var(--pad) 50px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.72fr) minmax(200px, 0.55fr);
+  /* the second row takes exactly what's left of the screen, never more */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(14px, 3vh, 28px) clamp(28px, 3vw, 44px);
+  padding: calc(var(--nav-h, 72px) + clamp(14px, 4vh, 40px)) var(--pad) clamp(22px, 5vh, 56px);
 }
 .process__head {
   grid-column: 1 / 3;
 }
-.blueprint {
+.process__head .kicker {
+  margin-bottom: clamp(8px, 1.6vh, 18px);
+}
+@media (min-width: 820px) {
+  /* pinned chapters scale their titles with the screen height too, so short
+     laptop screens keep room for the sheet / card */
+  .process__head .h2,
+  .services__head .h2 {
+    font-size: clamp(34px, min(5vw, 7.4vh), 72px);
+  }
+  .services__head .kicker {
+    margin-bottom: clamp(8px, 1.6vh, 18px);
+  }
+}
+@media (min-width: 820px) and (max-height: 940px) {
+  /* short laptop screens: the whole hero promise fits above the fold */
+  .hero {
+    padding-top: calc(var(--nav-h) + 30px);
+    /* room for the scroll cue under the chips */
+    padding-bottom: 92px;
+  }
+  .hero__title {
+    font-size: clamp(46px, min(6.4vw, 9vh), 104px);
+  }
+  .hero__sub {
+    max-width: 36em;
+    margin-top: 18px;
+  }
+  .chips {
+    margin-top: clamp(16px, 3vh, 30px);
+  }
+  .hero__copy {
+    max-width: 660px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .chip {
+    flex-direction: row;
+    width: auto;
+    gap: 7px;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .chip svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (min-width: 820px) and (max-height: 760px) {
+  /* very short screens: the chips already lead into the page; drop the cue */
+  .hero {
+    padding-bottom: 28px;
+  }
+  .hero__scroll {
+    display: none;
+  }
+}
+@media (min-width: 820px) and (max-height: 820px) {
+  .card__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .card__icon svg {
+    width: 23px;
+    height: 23px;
+  }
+  .card__num {
+    font-size: 36px;
+  }
+  .card h3 {
+    margin: 12px 0 2px;
+  }
+  .card__line {
+    font-size: 22px;
+  }
+  .card__body {
+    margin: 8px 0 12px;
+  }
+  .card ul {
+    gap: 6px;
+  }
+  .mtape__case {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+  }
+  .mtape {
+    grid-template-columns: 52px 1fr;
+  }
+}
+/* a size container: the sheet is fitted to BOTH the width and the height left */
+.blueprint-wrap {
   grid-column: 1;
   grid-row: 2;
-  align-self: center;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.blueprint {
+  /* card = 36px padding + ~34px meta row + the drawing (760:410); the slack
+     covers the slight rotation */
+  width: min(calc(100cqw - 16px), calc((100cqh - 96px) * 1.853 + 36px));
   position: relative;
   padding: 18px;
   border-radius: var(--radius);
@@ -865,11 +1107,13 @@ main,
 }
 .blueprint__meta {
   display: flex;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 6px 14px;
   flex-wrap: wrap;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  /* the title block stays on one line on smaller sheets */
+  font-size: clamp(9px, 0.72vw, 11px);
+  letter-spacing: 0.1em;
   color: var(--paper-ink);
   opacity: 0.8;
   padding: 2px 4px 10px;
@@ -938,6 +1182,7 @@ main,
   grid-column: 2;
   grid-row: 2;
   align-self: center;
+  min-height: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -947,8 +1192,9 @@ main,
 .step {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-items: center;
   gap: 16px;
-  padding: 18px 20px;
+  padding: clamp(10px, 1.8vh, 18px) 20px;
   border-radius: 18px;
   border: 1px solid transparent;
   opacity: 0.45;
@@ -958,13 +1204,30 @@ main,
   font-family: var(--display);
   font-weight: 800;
   font-size: 24px;
-  margin: 0 0 4px;
+  margin: 0;
+  transition: margin 0.6s var(--ease);
   letter-spacing: -0.02em;
 }
 .step p {
   margin: 0;
   color: var(--muted);
   font-size: 15.5px;
+}
+/* accordion: the description opens only on the active step */
+.step__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease);
+}
+.step__body > p {
+  min-height: 0;
+  overflow: hidden;
+}
+.step.is-active .step__body {
+  grid-template-rows: 1fr;
+}
+.step.is-active h3 {
+  margin-bottom: 6px;
 }
 .step__num {
   display: grid;
@@ -1454,9 +1717,62 @@ main,
   }
 }
 
+/* ==========================================================================
+   Small screens (phones, portrait tablets): deliberate compositions, not a
+   shrunken desktop. Every section reserves a `.bob-zone` slot that the 3D
+   camera frames Bob into, and the copy is arranged around it.
+   ========================================================================== */
 @media (max-width: 819px) {
+  :root {
+    --nav-h: 64px;
+    --pad: clamp(18px, 5vw, 40px);
+    --col: min(100%, 560px);
+  }
   body {
     font-size: 16px;
+  }
+  .bob-zone {
+    display: block;
+  }
+  /* copy sits straight on the live scene: give it a soft lift for legibility */
+  .h1,
+  .h2,
+  .hero__title,
+  .lead,
+  .hero__sub,
+  .kicker,
+  .hand {
+    text-shadow: 0 2px 18px rgba(14, 11, 9, 0.55), 0 1px 2px rgba(14, 11, 9, 0.35);
+  }
+  .h2 {
+    font-size: clamp(30px, 8.6vw, 44px);
+  }
+  .lead {
+    font-size: 15.5px;
+    margin-top: 12px;
+  }
+  /* section labels sit straight on the moving scene: a small dark glass pill
+     keeps them legible over banners, scaffolding or bright sky alike */
+  .kicker {
+    font-size: 12px;
+    margin-bottom: 10px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    background: rgba(21, 18, 15, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    text-shadow: none;
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    padding: 12px var(--pad);
+    min-height: var(--nav-h);
+  }
+  .nav--scrolled {
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
   .nav__burger {
     display: block;
@@ -1486,201 +1802,452 @@ main,
     font-size: 22px;
   }
 
-  /* Hero: Bob stands up top, the copy sits below him */
+  /* ---------- shade: only the nav band and the very bottom ---------- */
+  .shade__side,
+  .shade--services .shade__side,
+  .shade--process .shade__side {
+    background: linear-gradient(180deg, rgba(19, 16, 14, 0.55) 0%, rgba(19, 16, 14, 0) 14%, rgba(19, 16, 14, 0) 72%, rgba(19, 16, 14, 0.4) 100%);
+  }
+  .shade__top {
+    background: none;
+  }
+
+  /* ---------- hero: Bob big up top, the promise underneath ---------- */
   .hero {
-    align-items: flex-end;
-    padding-top: 50svh;
-    padding-bottom: 70px;
+    display: block;
+    min-height: 0;
+    padding: var(--nav-h) var(--pad) 48px;
+  }
+  .bob-zone--hero {
+    width: 66%;
+    height: calc(56svh - var(--nav-h));
+  }
+  .hero__copy {
+    max-width: var(--col);
   }
   .hero__hand {
-    font-size: 26px;
-    margin-bottom: 4px;
+    font-size: 24px;
+    margin: 0 0 2px 2px;
   }
   .hand__arrow {
     display: none;
   }
+  .hero__title {
+    font-size: clamp(44px, 12.6vw, 76px);
+  }
+  .hero__sub {
+    font-size: 16px;
+    margin-top: 16px;
+  }
+  .hero__ctas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .hero__ctas .btn {
+    width: 100%;
+  }
   .chips {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .chip {
     width: auto;
-    font-size: 11.5px;
-    padding: 10px 4px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px;
+    font-size: 13.5px;
+    text-align: left;
   }
-  .hero__ctas .btn {
-    flex: 1 1 auto;
+  .chip svg {
+    flex: none;
   }
   .hero__scroll {
     display: none;
   }
   .tapes {
-    height: 130px;
+    height: 120px;
   }
   .tape {
-    height: 44px;
+    height: 42px;
   }
   .tape__row > span {
-    font-size: 17px;
+    font-size: 16px;
   }
 
-  /* Services: head on top, Bob center, card at the bottom */
+  /* ---------- services: title, Bob at work, then the service card ---------- */
   .services__inner {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto auto;
-    padding: 92px var(--pad) 22px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    row-gap: 10px;
+    padding: calc(var(--nav-h) + 12px) var(--pad) 14px;
   }
   .services__head,
-  .cards {
+  .cards,
+  .mtape {
     grid-column: 1;
-  }
-  .services__head .h2 {
-    font-size: 34px;
+    width: var(--col);
+    justify-self: center;
   }
   .services__head .h2 br {
     display: none;
   }
-  .services__inner {
-    grid-template-rows: auto 1fr auto auto;
+  .bob-zone--services {
+    grid-row: 2;
+    width: 62%;
+    min-height: 0;
+    justify-self: start;
   }
   .cards {
     grid-row: 3;
     margin-top: 0;
-    align-self: end;
   }
   .card {
-    padding: 20px 20px 22px;
+    padding: 16px 18px 18px;
   }
   .card__icon {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .card__icon svg {
+    width: 22px;
+    height: 22px;
   }
   .card__num {
-    font-size: 32px;
+    font-size: 30px;
   }
   .card h3 {
-    margin-top: 10px;
+    margin-top: 8px;
+    font-size: 24px;
+  }
+  .card__line {
+    font-size: 19px;
+    margin-bottom: 8px;
   }
   .card__body {
     display: none;
   }
-  .card__line {
-    margin-bottom: 12px;
+  .card ul {
+    gap: 4px;
+  }
+  .card li {
+    font-size: 14.5px;
   }
   .mtape {
-    margin-top: 14px;
-    grid-template-columns: 44px 1fr;
+    grid-row: 4;
+    margin-top: 2px;
+    grid-template-columns: 40px 1fr;
   }
   .mtape__case {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
   }
   .mtape__case span {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     font-size: 10px;
   }
   .mtape__blade {
-    height: 20px;
+    height: 18px;
   }
   .mtape__labels {
     display: none;
   }
 
-  /* Process */
+  /* ---------- process: title, blueprint, the current step, Bob presenting ---------- */
   .process__inner {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    align-content: center;
-    gap: 22px;
-    padding: 84px var(--pad) 80px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-content: stretch;
+    gap: 12px;
+    padding: calc(var(--nav-h) + 12px) var(--pad) 10px;
   }
   .process__head,
-  .blueprint,
+  .blueprint-wrap,
   .steps {
     grid-column: 1;
     grid-row: auto;
+    width: var(--col);
+    justify-self: center;
+  }
+  /* phones size the sheet by its max-height below, not by a size container */
+  .blueprint-wrap {
+    container-type: normal;
+    display: block;
+    /* a little air so the tilted sheet never reads as touching the step */
+    margin-bottom: 6px;
   }
   .blueprint {
-    padding: 10px;
+    width: auto;
+  }
+  .shade__blur {
+    display: none;
+  }
+  .process__head .h2 br {
+    display: none;
+  }
+  .blueprint {
+    padding: 8px;
+    transform: rotate(-0.8deg);
+  }
+  .blueprint__svg {
+    max-height: 23svh;
+    margin: 0 auto;
   }
   .blueprint__meta {
     display: none;
   }
   .steps {
-    gap: 6px;
+    gap: 0;
   }
   .step {
     display: none;
-    padding: 14px 16px;
+    padding: 12px 14px;
   }
   .step.is-active {
     display: grid;
     transform: none;
   }
+  .step p {
+    font-size: 14.5px;
+  }
+  .bob-zone--process {
+    grid-row: 4;
+    width: 58%;
+    min-height: 0;
+    justify-self: start;
+  }
 
+  /* ---------- build yours: Bob up top watching his board ---------- */
   .builder,
   .contact {
-    padding-top: 110px;
-    padding-bottom: 150px;
+    display: block;
+    min-height: 100svh;
+    padding: var(--nav-h) var(--pad) 40px;
   }
-  .builder {
-    padding-top: 44vh;
+  .builder__inner,
+  .contact__inner {
+    width: var(--col);
+    max-width: none;
+    margin: 0 auto;
+  }
+  .bob-zone--builder,
+  .bob-zone--cta:not(.bob-zone--footer) {
+    width: 60%;
+    height: clamp(170px, 25svh, 300px);
+  }
+  .builder__head .lead {
+    margin-top: 8px;
+    font-size: 15px;
   }
   .board {
+    margin-top: 16px;
     padding: 0 12px 12px;
   }
   .board::before {
     margin: 0 -12px;
   }
-  .tiles {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  .board__bar {
+    padding: 12px 2px 10px;
   }
   .board__title {
-    font-size: 13px;
+    font-size: 12.5px;
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
   .board__track {
-    width: 56px;
+    width: 52px;
+  }
+  /* 2 × 2 grid of big, thumb-friendly switches */
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .tile {
-    padding: 10px 12px 10px 10px;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 8px 8px;
+    min-height: 92px;
+    padding: 12px;
+    touch-action: manipulation;
+  }
+  .tile:hover {
+    transform: none;
   }
   .tile__icon {
     width: 36px;
     height: 36px;
+    border-radius: 11px;
+  }
+  .tile .switch {
+    justify-self: end;
+  }
+  .tile__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
   .tile__text small {
     display: none;
   }
+  .tile__text b {
+    font-size: 15.5px;
+    margin: 0;
+  }
+  .tile__text em {
+    font-size: 12px;
+  }
   .order {
     grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .order__body {
+    min-height: 56px;
+  }
+  .order ul {
+    font-size: 20px;
+  }
+  .stamp {
+    font-size: 10.5px;
   }
   .order__cta {
     width: 100%;
   }
-  /* mobile shade: darken the lower half where the copy sits */
-  .shade__side,
-  .shade--services .shade__side,
-  .shade--process .shade__side {
-    background: linear-gradient(180deg, rgba(19, 16, 14, 0) 30%, rgba(19, 16, 14, 0.7) 60%, rgba(19, 16, 14, 0.85) 100%);
+
+  /* ---------- contact: Bob up top, then a compact work order form ---------- */
+  .contact__title {
+    font-size: clamp(42px, 12vw, 64px);
   }
-  .form__row {
-    grid-template-columns: 1fr;
+  .contact .lead {
+    font-size: 15px;
+  }
+  .form-wrap {
+    margin-top: 16px;
   }
   .form {
-    padding: 20px;
+    gap: 12px;
+    padding: 18px;
+  }
+  /* side-by-side fields are ~145px wide on a phone: too narrow for a real
+     business name, so they stack (two columns return from 600px) */
+  .form__row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .form label > span {
+    font-size: 13px;
+  }
+  .form input,
+  .form select {
+    font-size: 16px; /* no iOS zoom on focus */
+    padding: 12px 13px;
+  }
+  .form__fine {
+    font-size: 12.5px;
+  }
+
+  /* ---------- footer: the closing shot ----------
+     A full-width, tall window onto the finished shop: Bob stands aside on the
+     left and turns to present it (see the slot's props in Footer.tsx), with the
+     sign, awning and OPEN neon all in frame. The ink fade starts only below it. */
+  .footer {
+    --shot: clamp(340px, 60svh, 560px);
+    padding: 0 0 28px;
+    background: linear-gradient(180deg, rgba(21, 18, 15, 0) 0, rgba(21, 18, 15, 0) calc(var(--shot) - 40px), var(--ink) calc(var(--shot) + 40px));
+  }
+  .bob-zone--footer {
+    width: 100%;
+    height: var(--shot);
+    /* clear the contact card above, so nothing of the shot hides behind it */
+    margin-top: 24px;
+  }
+  .marquee.footer__trades {
+    padding: 16px 0;
+    /* a longer edge fade on narrow screens: names drift in and out instead of
+       being sliced at the glass */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  }
+  .trade {
+    font-size: 22px;
   }
   .footer__inner {
     grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 0 var(--pad);
+    padding-top: 22px;
+    border-top: 0;
+  }
+  .footer__tag {
+    font-size: 21px;
+    line-height: 1.25;
   }
   .footer__links {
-    flex-wrap: wrap;
-    gap: 16px 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+  .footer__links a {
+    padding: 6px 0;
+  }
+  .footer__fine {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  /* ---------- speech bubble: a touch smaller on phones ---------- */
+  .bubble {
+    max-width: min(190px, calc(100vw - 24px));
+    padding: 10px 13px;
+    font-size: 14.5px;
+    border-radius: 16px;
+  }
+}
+
+/* very short phones (e.g. landscape or 667px-tall): tighten the pinned chapters */
+@media (max-width: 819px) and (max-height: 700px) {
+  .card ul {
+    display: none;
+  }
+  .blueprint__svg {
+    max-height: 20svh;
+  }
+}
+
+/* portrait tablets: more room, so let the copy breathe and centre the column */
+@media (min-width: 600px) and (max-width: 819px) {
+  .form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  :root {
+    --col: min(100%, 600px);
+  }
+  .bob-zone--hero {
+    width: 56%;
+    height: calc(52svh - var(--nav-h));
+  }
+  .hero__copy {
+    margin: 0 auto;
+  }
+  .chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chip {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero__ctas {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bob-zone--builder,
+  .bob-zone--cta:not(.bob-zone--footer),
+  .bob-zone--footer {
+    width: 50%;
   }
 }
 
@@ -1690,6 +2257,7 @@ main,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
   }
 }
@@ -1864,6 +2432,7 @@ main,
 .beam {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   z-index: 2;
   padding: var(--beam-w);
   border-radius: inherit;
@@ -1948,7 +2517,7 @@ main,
   flex-shrink: 0;
   align-items: center;
   gap: var(--gap);
-  animation: marquee var(--marquee-d) linear infinite;
+  animation: mui-marquee var(--marquee-d) linear infinite;
 }
 .marquee--reverse .marquee__track {
   animation-direction: reverse;
@@ -1956,7 +2525,7 @@ main,
 .marquee:hover .marquee__track {
   animation-play-state: paused;
 }
-@keyframes marquee {
+@keyframes mui-marquee {
   to {
     transform: translateX(calc(-100% - var(--gap)));
   }

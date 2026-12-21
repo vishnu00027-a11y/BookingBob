@@ -15,6 +15,7 @@ export default function Sky() {
         <div className="sky__grad" />
       </div>
       <div className={`shade shade--${stage}`} aria-hidden="true">
+        <div className="shade__blur" />
         <div className="shade__side" />
         <div className="shade__top" />
         <div className="shade__grain" />
