@@ -1,62 +1,61 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Tiny shared "director" state between the DOM story and the 3D scene.
- * The 3D side reads the mutable `world` object every frame (no React re-renders);
- * the DOM side writes to it from scroll triggers and UI events.
+ * Tiny shared state between the page and Bob's 3D frame. The 3D side reads the
+ * mutable `world` object every frame, so nothing here re-renders React.
  */
 
 export type Anim =
-  | 'idle' | 'walk' | 'wave' | 'work' | 'point' | 'celebrate'
+  | 'idle' | 'walk' | 'jump' | 'wave' | 'type' | 'point' | 'celebrate'
   | 'thumbsUp' | 'think' | 'checkWatch' | 'adjustHat' | 'stretch' | 'lookAround'
-export type StageId = 'hero' | 'services' | 'process' | 'builder' | 'cta'
-export type ModuleId = 'website' | 'booking' | 'ai' | 'automation'
+export type ServiceId = 'website' | 'ai' | 'marketing'
 
-export const MODULES: ModuleId[] = ['website', 'booking', 'ai', 'automation']
-/** the order the services chapter presents (and the workshop builds) them in */
-export const SERVICE_ORDER: ModuleId[] = ['booking', 'website', 'ai', 'automation']
+/** the services, in the order they are presented (`short` is for the form) */
+export const SERVICES: { id: ServiceId; name: string; short: string }[] = [
+  { id: 'website', name: 'Website Design & Development', short: 'Website' },
+  { id: 'ai', name: 'AI Customer Service Automation', short: 'AI automation' },
+  { id: 'marketing', name: 'Digital Marketing', short: 'Digital marketing' },
+]
+
+/** every place on the page where Bob stops to work (see BobMark.tsx) */
+export type SpotId = 'hero' | 'value' | 'website' | 'ai' | 'marketing' | 'why' | 'pricing' | 'contact'
 
 export const world = {
-  stage: 'hero' as StageId,
-  /** 0..4 — how far the services build sequence has progressed */
-  build: 0,
-  modules: { website: true, booking: true, ai: false, automation: false } as Record<ModuleId, boolean>,
-  action: null as null | { anim: Anim; until: number },
-  pointer: { x: 0, y: 0 },
-  /** last time the pointer moved (s) */
-  pointerAt: 0,
-  /** a UI element Bob should glance at (NDC), until a time */
-  lookAt: null as null | { x: number; y: number; until: number },
-  /** Lenis scroll velocity (px/frame) */
-  scrollVel: 0,
-  /** visitor is focused in the contact form */
+  /** a one-off action asked of the Bob in one spot */
+  action: null as null | { spot: SpotId; anim: Anim; until: number },
+  /** visitor is in the contact form: Bob types along */
   formFocus: false,
-  /** 0..1, pulses when the visitor types — Bob nods along */
+  /** 0..1, pulses when the visitor types: Bob nods along */
   nod: 0,
-  /** the work order was sent: the shop's OPEN sign lights up */
-  opened: false,
-  reducedMotion: false,
+  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 
 export const now = () => performance.now() / 1000
 
-/** Ask Bob to glance at a DOM element for a moment */
-export function glanceAt(el: Element, seconds = 1.6) {
-  const r = el.getBoundingClientRect()
-  world.lookAt = {
-    x: ((r.left + r.width / 2) / window.innerWidth) * 2 - 1,
-    y: -((r.top + r.height / 2) / window.innerHeight) * 2 + 1,
-    until: now() + seconds,
-  }
+export function play(spot: SpotId, anim: Anim, seconds = 1.6) {
+  if (!world.reducedMotion) world.action = { spot, anim, until: now() + seconds }
 }
 
-export function play(anim: Anim, seconds = 1.6) {
-  world.action = { anim, until: now() + seconds }
+export function actionActive(spot: SpotId): Anim | null {
+  const a = world.action
+  return a && a.spot === spot && a.until > now() ? a.anim : null
 }
 
-export function actionActive(): Anim | null {
-  if (world.action && world.action.until > now()) return world.action.anim
-  return null
+/* ---------- services ticked in the contact form (the service buttons preselect one) ---------- */
+let interest: ServiceId[] = []
+const interestListeners = new Set<() => void>()
+export function setInterest(ids: ServiceId[]) {
+  interest = ids
+  interestListeners.forEach((l) => l())
+}
+export function useInterest() {
+  return useSyncExternalStore(
+    (cb) => {
+      interestListeners.add(cb)
+      return () => interestListeners.delete(cb)
+    },
+    () => interest,
+  )
 }
 
 /* ---------- speech bubble (React-subscribed) ---------- */
@@ -75,7 +74,7 @@ export function say(text: string, ms = 3400) {
   }, ms)
 }
 
-/** true while a speech bubble is showing (drives Bob's talking mouth) */
+/** true while the speech bubble is showing (drives Bob's talking mouth) */
 export function isSpeaking() {
   return speech !== ''
 }
@@ -87,22 +86,5 @@ export function useSpeech() {
       return () => listeners.delete(cb)
     },
     () => speech,
-  )
-}
-
-/* ---------- stage (React-subscribed, for UI like nav highlight) ---------- */
-const stageListeners = new Set<() => void>()
-export function setStage(s: StageId) {
-  if (world.stage === s) return
-  world.stage = s
-  stageListeners.forEach((l) => l())
-}
-export function useStage() {
-  return useSyncExternalStore(
-    (cb) => {
-      stageListeners.add(cb)
-      return () => stageListeners.delete(cb)
-    },
-    () => world.stage,
   )
 }

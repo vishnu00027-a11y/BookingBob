@@ -75,7 +75,7 @@ export function badgeTexture(bg = '#FFC629', fg = '#1a1614', ring = '#1a1614', l
     g.arc(128, 128, 106, 0, Math.PI * 2)
     g.stroke()
     g.fillStyle = fg
-    g.font = '900 160px "Arial Black", "Helvetica Neue", Arial, sans-serif'
+    g.font = '900 160px Geist, "Helvetica Neue", Arial, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText(letter, 130, 136)
@@ -194,62 +194,13 @@ export function signTexture(text: string, bg: string, fg: string, w = 1024, h = 
     g.fillStyle = bg
     g.fillRect(0, 0, w, h)
     g.fillStyle = fg
-    g.font = `${font} ${Math.round(h * 0.5)}px "Arial Black", "Helvetica Neue", Arial, sans-serif`
+    g.font = `${font} ${Math.round(h * 0.5)}px Geist, "Helvetica Neue", Arial, sans-serif`
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText(text, w / 2, h / 2 + h * 0.03)
     return tex(c)
   })
 }
-
-/** The "website" shown on the billboard module */
-export const screenTexture = () =>
-  memo('screen', () => {
-    const [c, g] = canvas(768, 512)
-    g.fillStyle = '#FFF8EA'
-    g.fillRect(0, 0, 768, 512)
-    g.fillStyle = '#1a1614'
-    g.fillRect(0, 0, 768, 48)
-    ;['#FF6B5B', '#FFC629', '#3DD68C'].forEach((col, i) => {
-      g.fillStyle = col
-      g.beginPath()
-      g.arc(30 + i * 30, 24, 9, 0, Math.PI * 2)
-      g.fill()
-    })
-    g.fillStyle = 'rgba(255,255,255,.25)'
-    g.beginPath()
-    g.roundRect(140, 12, 420, 24, 12)
-    g.fill()
-    g.fillStyle = '#1a1614'
-    g.font = '900 54px "Arial Black", Arial'
-    g.fillText('Your Shop', 40, 140)
-    g.fillStyle = '#3CCF86'
-    g.fillRect(40, 160, 290, 12)
-    g.fillStyle = '#5b5f86'
-    g.fillRect(40, 196, 330, 14)
-    g.fillRect(40, 222, 280, 14)
-    g.fillStyle = '#FF7A2F'
-    g.beginPath()
-    g.roundRect(40, 262, 200, 56, 28)
-    g.fill()
-    g.fillStyle = '#fff'
-    g.font = '800 26px Arial'
-    g.fillText('Book now', 80, 299)
-    const gr = g.createLinearGradient(420, 80, 720, 330)
-    gr.addColorStop(0, '#7aa2ff')
-    gr.addColorStop(1, '#ffb27a')
-    g.fillStyle = gr
-    g.beginPath()
-    g.roundRect(420, 80, 300, 240, 20)
-    g.fill()
-    for (let i = 0; i < 3; i++) {
-      g.fillStyle = '#ebe4d6'
-      g.beginPath()
-      g.roundRect(40 + i * 236, 360, 216, 120, 14)
-      g.fill()
-    }
-    return tex(c)
-  })
 
 /** Painted pad marker: dashed outline + label, shown on empty build pads */
 export function padTexture(label: string, n: number) {

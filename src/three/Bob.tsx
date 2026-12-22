@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
 import { jobSheetTexture, labelTexture, strandTexture, twillTexture } from './textures'
-import { actionActive, isSpeaking, type Anim } from '../lib/store'
+import type { Anim } from '../lib/store'
 
 /* ========================================================================== */
 /*  Bob — the friendly veteran builder.                                        */
@@ -27,7 +26,7 @@ const KEYS = [
   'bShX', 'bShZ', 'bElX', 'bElZ',
   'aHipX', 'aKnee', 'bHipX', 'bKnee',
   'aGrip', 'bGrip',
-  'hammer', 'finger', 'thumb', 'hatX', 'hatY',
+  'board', 'finger', 'open', 'thumb', 'hatX', 'hatY',
   'brow', 'mouth', 'squint', 'wink', 'gazeX', 'gazeY',
 ] as const
 type Key = (typeof KEYS)[number]
@@ -61,6 +60,7 @@ const holdB = (p: Pose) => {
 const face = (): Pose => {
   const p = Object.fromEntries(KEYS.map((k) => [k, 0])) as Pose
   p.squash = 1
+  p.board = 1
   p.brow = 0.1
   p.mouth = 0.6
   p.squint = 0.1
@@ -115,6 +115,7 @@ function wave(t: number): Pose {
   p.aShX = -0.3
   p.aElX = 0
   p.aElZ = 0.35 + Math.sin(t * 8) * 0.42
+  p.open = 1
   p.headZ = 0.12
   p.headY = 0.12
   p.lean = 0.05
@@ -124,25 +125,32 @@ function wave(t: number): Pose {
   return p
 }
 
-function work(t: number): Pose {
+/** Typing on the laptop; every few seconds he looks up to check the big screen. */
+function type(t: number): Pose {
   const p = idle(t)
-  const raw = (Math.sin(t * 6.5) + 1) / 2
-  const s = Math.pow(raw, 0.55) // slow lift, fast strike
-  p.aShX = -0.5 - s * 1.7
-  p.aShZ = 0.15
-  p.aElX = -0.35 - s * 1.0
-  p.aElZ = 0
-  p.hammer = 1
-  p.tilt = 0.12 + (1 - s) * 0.06
-  p.headX = 0.28
+  const up = smooth(5, 5.5, t % 7.5) * (1 - smooth(7, 7.5, t % 7.5))
+  const keys = 1 - up
+  // quick, uneven taps, the two hands out of step
+  const tapA = Math.max(0, Math.sin(t * 13) * Math.sin(t * 3.1 + 1)) * keys
+  const tapB = Math.max(0, Math.sin(t * 11.5 + 2) * Math.sin(t * 2.7)) * keys
+  p.aShX = -0.5
+  p.bShX = -0.5
+  p.aShZ = -0.1 + Math.sin(t * 1.9) * 0.03 * keys
+  p.bShZ = 0.1 + Math.sin(t * 1.6) * 0.03 * keys
+  p.aElX = -0.72 - tapA * 0.14
+  p.bElX = -0.72 - tapB * 0.14
+  p.aElZ = -0.5
+  p.bElZ = 0.5
+  p.aGrip = p.bGrip = 0
+  p.board = 0
+  p.tilt = 0.05 * keys
+  p.twist = 0.12 * up
+  p.headX = 0.3 * keys - 0.04
+  p.headY = 0.78 * up
   p.headZ = 0
-  p.rootY = (1 - s) * 0.02
-  p.aKnee = p.bKnee = 0.12
-  p.aHipX = p.bHipX = -0.08
-  p.brow = -0.4
-  p.mouth = 0.3
-  p.squint = 0.3
-  p.gazeY = -0.6
+  p.gazeY = -0.55 * keys
+  p.gazeX = Math.sin(t * 2.3) * 0.25 * keys + 0.4 * up
+  p.brow = -0.1 + 0.5 * up
   return p
 }
 
@@ -162,6 +170,25 @@ function point(t: number): Pose {
   return p
 }
 
+/** Hopping from one part of the page to the next: legs tucked, free arm up for balance */
+function jump(t: number): Pose {
+  const p = idle(t)
+  p.aShZ = 1.75
+  p.aShX = -0.2
+  p.aElX = 0
+  p.aElZ = 0.5
+  p.open = 1
+  p.aHipX = -0.85
+  p.aKnee = 1.15
+  p.bHipX = -0.3
+  p.bKnee = 0.85
+  p.tilt = 0.06
+  p.headX = -0.08
+  p.brow = 0.85
+  p.mouth = 0.8
+  return p
+}
+
 function celebrate(t: number): Pose {
   const p = idle(t)
   const j = Math.abs(Math.sin(t * 6.2))
@@ -171,6 +198,7 @@ function celebrate(t: number): Pose {
   p.aShX = 0
   p.aElX = 0
   p.aElZ = 0.4
+  p.open = 1
   const crouch = 1 - j
   p.aHipX = p.bHipX = -crouch * 0.42
   p.aKnee = p.bKnee = crouch * 0.9
@@ -273,7 +301,7 @@ function lookAround(t: number): Pose {
 }
 
 const POSES: Record<Anim, (t: number, phase: number) => Pose> = {
-  idle, walk, wave, work, point, celebrate, thumbsUp, think, checkWatch, adjustHat, stretch, lookAround,
+  idle, walk, jump, wave, type, point, celebrate, thumbsUp, think, checkWatch, adjustHat, stretch, lookAround,
 }
 
 /** Mirror a pose so the other arm leads (e.g. point to screen-left). */
@@ -360,8 +388,7 @@ function sweep(points: [number, number, number][], radius: (u: number) => number
 /* ========================================================================== */
 /*  Materials                                                                  */
 /* ========================================================================== */
-function useMaterials() {
-  return useMemo(() => {
+const makeMaterials = () => {
     // Every distinct material setup is its own GPU program, and on some GPUs
     // each one costs ~0.2-0.4 s to compile before Bob can appear. So Bob reuses
     // the programs the world already needs (plain standard, transparent
@@ -418,9 +445,11 @@ function useMaterials() {
       pencil: std('#F2C14E', 0.45),
       watchFace: new THREE.MeshStandardMaterial({ color: '#F7F4EC', roughness: 0.2 }),
     }
-  }, [])
 }
-type M = ReturnType<typeof useMaterials>
+let materials: ReturnType<typeof makeMaterials> | undefined
+/** every Bob on the page shares one set, so their shaders are built once */
+const sharedMaterials = () => (materials ??= makeMaterials())
+type M = ReturnType<typeof makeMaterials>
 
 /* ========================================================================== */
 /*  Bob                                                                        */
@@ -436,9 +465,19 @@ export type BobMotion = {
   nod: number
   /** 0..1 — pointer is right on Bob: bigger smile */
   delight: number
+  /** a one-off action is playing (opens his mouth for the moment) */
+  action: Anim | null
+  speaking: boolean
+  /** his notes are put away (he is at his desk) */
+  handsFree: boolean
 }
 
-type BobProps = { getMotion: () => BobMotion; onClick?: () => void }
+/**
+ * There is one Bob for the whole page. He is re-posed for each section right
+ * before it is drawn, so everything that carries over from frame to frame
+ * (springs, blinks, glances) is kept per section, under a key.
+ */
+export type BobHandle = { pose: (key: string, mo: BobMotion, t: number, dt: number, camera: THREE.Camera) => void }
 
 const HIP_Y = 1.22
 
@@ -448,21 +487,25 @@ const STRAP: [number, number, number][] = [
   [0, 1.13, -0.08], [0, 1.045, -0.225], [0, 0.9, -0.34], [0, 0.7, -0.385], [0, 0.42, -0.39],
 ]
 
-export function Bob({ getMotion, onClick }: BobProps) {
-  const m = useMaterials()
-  const strap = useMemo(() => sweep(STRAP, () => 0.016, 40, 8), [])
-  const cur = useRef<Pose>(idle(0))
-  const vel = useRef<Record<string, number>>({})
-  const lookSm = useRef({ x: 0, y: 0 })
+const newState = () => ({
+  cur: { current: idle(0) },
+  vel: { current: {} as Record<string, number> },
+  lookSm: { current: { x: 0, y: 0 } },
   /** 0..1: how much Bob is reading his clipboard (vs. looking at the visitor) */
-  const read = useRef(1)
-  const camLocal = useMemo(() => new THREE.Vector3(), [])
-  const talk = useRef({ v: 0, next: 0 })
-  const act = useRef<{ anim: Anim | null; start: number }>({ anim: null, start: 0 })
-  const blink = useRef({ next: 1.5, t: 0, double: false })
-  const sacc = useRef({ x: 0, y: 0, tx: 0, ty: 0, next: 0.5 })
+  read: { current: 1 },
+  talk: { current: { v: 0, next: 0 } },
+  act: { current: { anim: null as Anim | null, start: 0 } },
+  blink: { current: { next: 1.5, t: 0, double: false } },
+  sacc: { current: { x: 0, y: 0, tx: 0, ty: 0, next: 0.5 } },
   /** smoothed mouth opening: closed at rest, opens to talk or for big moments */
-  const mouthSm = useRef(0)
+  mouthSm: { current: 0 },
+})
+
+export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
+  const m = sharedMaterials()
+  const strap = useMemo(() => sweep(STRAP, () => 0.016, 40, 8), [])
+  const states = useRef(new Map<string, ReturnType<typeof newState>>())
+  const camLocal = useMemo(() => new THREE.Vector3(), [])
   const root = useRef<THREE.Group>(null!)
 
   const r = {
@@ -478,10 +521,12 @@ export function Bob({ getMotion, onClick }: BobProps) {
     aKnee: useRef<THREE.Group>(null!),
     bHip: useRef<THREE.Group>(null!),
     bKnee: useRef<THREE.Group>(null!),
-    hammer: useRef<THREE.Group>(null!),
+    board: useRef<THREE.Group>(null!),
     fingerA: useRef<THREE.Group>(null!),
     fingerB: useRef<THREE.Group>(null!),
     thumbA: useRef<THREE.Group>(null!),
+    openA: useRef<THREE.Group>(null!),
+    openB: useRef<THREE.Group>(null!),
     aWrist: useRef<THREE.Group>(null!),
     bWrist: useRef<THREE.Group>(null!),
     aNubs: useRef<THREE.Group>(null!),
@@ -499,14 +544,21 @@ export function Bob({ getMotion, onClick }: BobProps) {
     })
   }, [])
 
-  useFrame((state, dt) => {
-    dt = Math.min(dt, 1 / 20)
-    const t = state.clock.elapsedTime
-    const mo = getMotion()
+  useImperativeHandle(handle, () => ({ pose: (key, mo, t, dt, camera) => {
+    let st = states.current.get(key)
+    if (!st) states.current.set(key, (st = newState()))
+    const { cur, vel, lookSm, read, talk, act, blink, sacc, mouthSm } = st
     let target = POSES[mo.anim](t, mo.phase)
+    if (mo.handsFree) {
+      // no clipboard: arms that would hold it hang relaxed (or swing, walking)
+      const swing = mo.anim === 'walk' ? Math.sin(mo.phase) * 0.6 : 0
+      if (target.aGrip) Object.assign(target, { aShX: -0.08 - swing, aShZ: 0.14, aElX: -0.3, aElZ: 0, aGrip: 0 })
+      if (target.bGrip) Object.assign(target, { bShX: -0.08 + swing, bShZ: -0.14, bElX: -0.3, bElZ: 0, bGrip: 0 })
+      target.board = 0
+    }
     if (mo.side === -1 && mo.anim !== 'walk') target = mirror(target)
     const c = cur.current
-    const fast = mo.anim === 'walk' || mo.anim === 'celebrate' || mo.anim === 'work' || mo.anim === 'wave'
+    const fast = mo.anim === 'walk' || mo.anim === 'jump' || mo.anim === 'celebrate' || mo.anim === 'type' || mo.anim === 'wave'
     // critically damped springs: joints ease in and out of every pose instead of
     // jumping off at full speed (which is what made the motion look robotic)
     const w = fast ? 12 : 7.5
@@ -514,6 +566,15 @@ export function Bob({ getMotion, onClick }: BobProps) {
     for (const k of KEYS) {
       if (k === 'gazeX' || k === 'gazeY') {
         c[k] = THREE.MathUtils.damp(c[k], target[k], 10, dt)
+        continue
+      }
+      if (k === 'aGrip' || k === 'bGrip') {
+        // the fingers let go of the clipboard at once, and only close on it
+        // again when the hand is really back at its edge
+        const a = k === 'aGrip'
+        const off = Math.abs((a ? c.aShX : c.bShX) - HOLD.shX) + Math.abs((a ? c.aShZ : -c.bShZ) - HOLD.shZ) + Math.abs((a ? c.aElZ : -c.bElZ) - HOLD.elZ)
+        const close = target[k] > 0.5 && off < 0.3
+        c[k] = THREE.MathUtils.damp(c[k], close ? 1 : 0, close ? 14 : 40, dt)
         continue
       }
       const vk = v[k] ?? 0
@@ -541,10 +602,10 @@ export function Bob({ getMotion, onClick }: BobProps) {
 
     // Bob reads his job sheet by default. He looks up at the visitor to wave
     // hello and while he walks or jogs between sections; a few actions keep
-    // their own target (his watch, the blueprint he points at, the nail).
-    const atCamera = mo.anim === 'wave' || mo.anim === 'walk'
-    const own = mo.anim === 'checkWatch' || mo.anim === 'point' || mo.anim === 'work'
-    const readT = atCamera || own ? 0 : 1
+    // their own target (his watch, the blueprint he points at, his laptop).
+    const atCamera = mo.anim === 'wave' || mo.anim === 'walk' || mo.anim === 'jump'
+    const own = mo.anim === 'checkWatch' || mo.anim === 'point' || mo.anim === 'type'
+    const readT = atCamera || own || mo.handsFree ? 0 : 1
     // looking up is immediate (it has to land with the wave); settling back
     // down to the sheet is unhurried
     read.current = THREE.MathUtils.damp(read.current, readT, readT > read.current ? 2.5 : 14, dt)
@@ -558,11 +619,11 @@ export function Bob({ getMotion, onClick }: BobProps) {
 
     // where the camera is, seen from Bob (he may be side-on while walking):
     // turn the head toward it within a natural neck range, eyes do the rest
-    root.current.worldToLocal(camLocal.copy(state.camera.position))
+    root.current.worldToLocal(camLocal.copy(camera.position))
     const camYaw = Math.atan2(camLocal.x, camLocal.z)
     const neckYaw = THREE.MathUtils.clamp(camYaw, -0.8, 0.8)
     const toCam = atCamera ? 1 - rd : 0
-    const lookAmt = (mo.anim === 'walk' || mo.anim === 'work' ? 0.25 : 1) * (1 - rd)
+    const lookAmt = (mo.anim === 'walk' || mo.anim === 'type' ? 0.25 : 1) * (1 - rd)
     const nod = Math.sin(t * 7) * 0.05 * mo.nod
     const hx = c.headX - look.y * 0.24 * lookAmt + nod + rd * 0.4
     const hy = c.headY + look.x * 0.42 * lookAmt + (neckYaw - c.headY) * toCam
@@ -589,10 +650,13 @@ export function Bob({ getMotion, onClick }: BobProps) {
     r.bHip.current.position.set(-0.24 + c.shiftX, HIP_Y + c.rootY, 0)
 
     const vis = (g: THREE.Group, v: number) => g.scale.setScalar(Math.max(0.0001, v))
-    vis(r.hammer.current, c.hammer > 0.5 ? Math.min(1, (c.hammer - 0.5) * 3) : 0)
+    vis(r.board.current, THREE.MathUtils.smoothstep(c.board, 0.3, 0.8))
     vis(r.fingerA.current, mo.side === 1 ? c.finger : 0)
     vis(r.fingerB.current, mo.side === -1 ? c.finger : 0)
     vis(r.thumbA.current, c.thumb)
+    const open = THREE.MathUtils.clamp(c.open, 0, 1)
+    vis(r.openA.current, mo.side === 1 ? open : 0)
+    vis(r.openB.current, mo.side === -1 ? open : 0)
     // clipboard grip: bend the wrist onto the board edge and swap the mitten
     // nubs for fingers wrapped round the edge (they retract as the hand leaves)
     const ga = THREE.MathUtils.clamp(c.aGrip, 0, 1)
@@ -600,8 +664,8 @@ export function Bob({ getMotion, onClick }: BobProps) {
     r.aWrist.current.rotation.set(GRIP_WRIST[0] * ga, GRIP_WRIST[1] * ga, GRIP_WRIST[2] * ga)
     r.bWrist.current.rotation.set(GRIP_WRIST[0] * gb, -GRIP_WRIST[1] * gb, -GRIP_WRIST[2] * gb)
     const grow = (g: number) => THREE.MathUtils.smoothstep(g, 0.55, 0.95)
-    vis(r.aNubs.current, 1 - grow(ga))
-    vis(r.bNubs.current, 1 - grow(gb))
+    vis(r.aNubs.current, Math.min(1 - grow(ga), mo.side === 1 ? 1 - open : 1))
+    vis(r.bNubs.current, Math.min(1 - grow(gb), mo.side === -1 ? 1 - open : 1))
     vis(r.aGripF.current, grow(ga))
     vis(r.bGripF.current, grow(gb))
 
@@ -625,7 +689,7 @@ export function Bob({ getMotion, onClick }: BobProps) {
     let mouthT = 0
     // talking: a new "syllable" every ~0.1-0.18 s, with real closures between words
     const tk = talk.current
-    if (isSpeaking()) {
+    if (mo.speaking) {
       tk.next -= dt
       if (tk.next <= 0) {
         tk.v = Math.random() < 0.22 ? 0 : 0.2 + Math.random() * 0.5
@@ -635,7 +699,7 @@ export function Bob({ getMotion, onClick }: BobProps) {
     } else tk.v = 0
     // actions: open for the moment itself, then settle back to a closed smile
     // (a cheer keeps it open)
-    const actNow = actionActive()
+    const actNow = mo.action
     if (actNow !== act.current.anim) act.current = { anim: actNow, start: t }
     if (actNow) {
       const since = t - act.current.start
@@ -653,21 +717,12 @@ export function Bob({ getMotion, onClick }: BobProps) {
       gazeX: THREE.MathUtils.clamp(THREE.MathUtils.lerp((atCamera ? THREE.MathUtils.clamp((camYaw - neckYaw) * 1.6, -0.8, 0.8) : c.gazeX) + (s.x + look.x * 0.3) * eye, scanX, rd), -1, 1),
       gazeY: THREE.MathUtils.clamp(THREE.MathUtils.lerp((atCamera ? 0.05 : c.gazeY) + (s.y + look.y * 0.25) * eye, scanY, rd), -1, 1),
     })
-  })
+  } }))
 
   return (
     <group
       ref={root}
       name="bob"
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick?.()
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation()
-        document.body.style.cursor = 'pointer'
-      }}
-      onPointerOut={() => (document.body.style.cursor = '')}
     >
       <Leg m={m} side={1} hip={r.aHip} knee={r.aKnee} />
       <Leg m={m} side={-1} hip={r.bHip} knee={r.bKnee} />
@@ -735,7 +790,7 @@ export function Bob({ getMotion, onClick }: BobProps) {
 
           {/* the clipboard: the job sheet faces Bob (visitors see the orange back),
               top tipped away from him as if he's reading it */}
-          <group position={[0, 0.43, 0.62]} rotation={[0.22, 0, 0]}>
+          <group ref={r.board} position={[0, 0.43, 0.62]} rotation={[0.22, 0, 0]}>
           <group rotation={[0, Math.PI, 0]}>
             <RoundedBox args={[0.64, 0.84, 0.035]} radius={0.025} smoothness={4} material={m.clipboard} />
             <mesh material={m.paper} position={[0, -0.03, 0.019]} userData={{ noShadow: true }}>
@@ -755,10 +810,8 @@ export function Bob({ getMotion, onClick }: BobProps) {
             <GripFingers m={m} side={-1} innerRef={r.bGripF} />
           </group>
 
-          <Arm m={m} side={1} sh={r.aSh} el={r.aEl} wrist={r.aWrist} nubs={r.aNubs} finger={r.fingerA} thumb={r.thumbA} watch>
-            <Hammer m={m} innerRef={r.hammer} />
-          </Arm>
-          <Arm m={m} side={-1} sh={r.bSh} el={r.bEl} wrist={r.bWrist} nubs={r.bNubs} finger={r.fingerB} />
+          <Arm m={m} side={1} sh={r.aSh} el={r.aEl} wrist={r.aWrist} nubs={r.aNubs} finger={r.fingerA} open={r.openA} thumb={r.thumbA} watch />
+          <Arm m={m} side={-1} sh={r.bSh} el={r.bEl} wrist={r.bWrist} nubs={r.bNubs} finger={r.fingerB} open={r.openB} />
 
           {/* neck */}
           <mesh material={m.skin} position={[0, 1.05, 0]}>
@@ -823,7 +876,7 @@ function Leg({ m, side, hip, knee }: { m: M; side: 1 | -1; hip: R; knee: R }) {
   )
 }
 
-function Arm({ m, side, sh, el, wrist, nubs, finger, thumb, watch, children }: { m: M; side: 1 | -1; sh: R; el: R; wrist: R; nubs: R; finger: R; thumb?: R; watch?: boolean; children?: React.ReactNode }) {
+function Arm({ m, side, sh, el, wrist, nubs, finger, open, thumb, watch, children }: { m: M; side: 1 | -1; sh: R; el: R; wrist: R; nubs: R; finger: R; open: R; thumb?: R; watch?: boolean; children?: React.ReactNode }) {
   return (
     <group ref={sh} position={[side * 0.56, 0.86, 0]}>
       {/* short sleeve */}
@@ -874,6 +927,17 @@ function Arm({ m, side, sh, el, wrist, nubs, finger, thumb, watch, children }: {
           <group ref={finger} scale={0.0001}>
             <mesh material={m.skin} position={[0, -0.19, 0.02]}>
               <capsuleGeometry args={[0.042, 0.13, 6, 10]} />
+            </mesh>
+          </group>
+          {/* open hand for a proper wave: four spread fingers and a thumb */}
+          <group ref={open} scale={0.0001}>
+            {[-0.084, -0.029, 0.029, 0.084].map((x, i) => (
+              <mesh key={x} material={m.skin} position={[x * 1.18 * side, i === 0 || i === 3 ? -0.17 : -0.195, 0.01]} rotation={[0, 0, x * side * 2.6]}>
+                <capsuleGeometry args={[0.034, i === 0 || i === 3 ? 0.1 : 0.13, 6, 12]} />
+              </mesh>
+            ))}
+            <mesh material={m.skin} position={[-side * 0.15, -0.05, 0.02]} rotation={[0, 0, -side * 0.95]}>
+              <capsuleGeometry args={[0.04, 0.09, 6, 12]} />
             </mesh>
           </group>
           {thumb && (
@@ -933,24 +997,6 @@ function GripFingers({ m, side, innerRef }: { m: M; side: 1 | -1; innerRef: R })
           ))}
           <Segment a={flip(GRIP_THUMB.a)} b={flip(GRIP_THUMB.b)} r={0.04} material={m.skin} />
         </group>
-      </group>
-    </group>
-  )
-}
-
-function Hammer({ m, innerRef }: { m: M; innerRef: R }) {
-  return (
-    <group ref={innerRef} scale={0.0001}>
-      <mesh material={m.wood} position={[0, 0, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.032, 0.038, 0.58, 10]} />
-      </mesh>
-      <group position={[0, 0, 0.5]}>
-        <mesh material={m.metal} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.065, 0.065, 0.28, 14]} />
-        </mesh>
-        <mesh material={m.metal} position={[0.16, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.08, 0.065, 0.05, 14]} />
-        </mesh>
       </group>
     </group>
   )

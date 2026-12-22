@@ -1,76 +1,36 @@
-import { useRef } from 'react'
-import { gsap } from 'gsap'
-import { useGSAP } from '@gsap/react'
-import { anchor, callLink } from '../lib/scroll'
-import { IconCalendar, IconCheck, IconTools } from './Icons'
-import { HoverLabel, Shimmer } from './magic'
-import BobZone from './BobZone'
-
-const TRUST = [
-  'Free custom mockup first',
-  'Works alongside Fresha, Vagaro & Square',
-  'You own 100% of your site & client list',
-]
+import { anchor } from '../lib/scroll'
+import { useProgress } from '../lib/fx'
+import BobMark from './BobMark'
+import Clip from './Clip'
 
 export default function Hero() {
-  const root = useRef<HTMLElement>(null)
-
-  useGSAP(
-    () => {
-      // the intro itself is CSS (see .hero in styles.css): CSS transform/opacity
-      // animations run off the main thread, so they finish smoothly even while
-      // the 3D scene is being built
-      // parallax the copy slightly as you scroll away (desktop only: on phones the
-      // copy sits below Bob and the buttons are reached by scrolling, so it must stay solid)
-      gsap.matchMedia().add('(min-width: 820px)', () => {
-        gsap.to('.hero__copy', {
-          yPercent: -14,
-          opacity: 0.2,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
-        })
-      })
-    },
-    { scope: root },
-  )
-
+  const wall = useProgress<HTMLDivElement>()
   return (
-    <section id="top" className="hero" data-stage="hero" ref={root}>
-      <BobZone stage="hero" />
-      <div className="hero__copy">
-        <p className="kicker hero__kicker"><span className="shiny">Built for US service businesses</span></p>
-        <h1 className="hero__title">
-          <span className="hero__line"><span>Keep the marketplaces</span></span>
-          <span className="hero__line"><span>for discovery.</span></span>
-          <span className="hero__line"><span className="hl">Own every</span></span>
-          <span className="hero__line"><span className="hl">repeat booking.</span></span>
-        </h1>
+    <section id="top" className="hero">
+      <div className="hero__copy wrap">
+        <h1 className="hero__title">Your business is better than your website makes it look.</h1>
         <p className="hero__sub">
-          Custom websites, direct online booking, AI front-desk assistants, and automation for US salons, med
-          spas, clinics, and local pros—so your regulars <strong>book with you, not next to your competitors.</strong>
+          Make sure your online presence reflects the quality of your work. We build modern websites, automate customer
+          interactions with AI, and help businesses grow through digital marketing.
         </p>
+        <p className="hero__price">Websites starting at $699.</p>
         <div className="hero__ctas">
-          <a className="btn btn--hat btn--lg" {...anchor('contact')}>
-            <Shimmer />
-            <IconTools size={20} /> Get a Free Mockup
+          <a className="btn btn--main" {...anchor('contact')}>
+            Get Started
           </a>
-          <a className="btn btn--ghost btn--lg" {...callLink()}>
-            <HoverLabel icon={<IconCalendar size={18} />}>Book a 15-Min Call</HoverLabel>
+          <a className="btn btn--line" {...anchor('services')}>
+            Explore Services
           </a>
         </div>
-        <ul className="trust" aria-label="Why it’s risk-free">
-          {TRUST.map((t) => (
-            <li key={t}>
-              <IconCheck size={15} />
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
       </div>
-      <p className="hero__scroll" aria-hidden>
-        <span>Scroll to tour the job site</span>
-        <i />
-      </p>
+      {/* a wall of finished websites, all moving; the rows slide apart as you scroll */}
+      <div className="wall" ref={wall}>
+        <div className="wall__tilt">
+          <Clip name="row-1" className="wall__row" eager />
+          <Clip name="row-2" className="wall__row wall__row--back" eager />
+        </div>
+      </div>
+      <BobMark id="hero" />
     </section>
   )
 }
