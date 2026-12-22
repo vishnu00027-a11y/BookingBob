@@ -1,0 +1,6 @@
+# Everyone is welcome, AI crawlers included (GPTBot, OAI-SearchBot, ClaudeBot,
+# PerplexityBot, Google-Extended…): the rule below covers them all.
+User-agent: *
+Allow: /
+
+Sitemap: https://bookingbob.store/sitemap.xml

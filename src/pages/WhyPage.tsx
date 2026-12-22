@@ -78,6 +78,7 @@ export default function WhyPage() {
       </div>
       <Faq
         items={[
+          { q: 'What is BookingBob?', a: 'BookingBob is a team that builds websites, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $699. AI and marketing are quoted around your business.' },
           { q: 'What kind of businesses do you work with?', a: 'Small and growing ones: shops, restaurants, trades, studios, clinics, online stores. If customers look you up before they buy, we can help.' },
           { q: 'Do I have to take all three services?', a: 'No. Most people start with one. The others are there when they make sense.' },
           { q: 'I’m not good with technology. Is that a problem?', a: 'Not at all. You explain your business, we handle the technical part and tell you in plain words what you need to know.' },

@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import Lenis from 'lenis'
 import { world } from './lib/store'
 import { jumpTo, setLenis } from './lib/scroll'
 import { watchReveals } from './lib/fx'
+import { loadBob } from './lib/loading'
 import { arrival, usePath } from './lib/route'
-import { PAGES, type Path } from './pages/meta'
+import { PAGES, SITE, type Path } from './pages/meta'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -15,7 +16,18 @@ import PricingPage from './pages/PricingPage'
 import WhyPage from './pages/WhyPage'
 
 // the page never waits for Bob: his 3D arrives after the first paint
-const BobStage = lazy(() => import('./three/BobStage'))
+const BobStage = lazy(loadBob)
+
+/** if Bob cannot load or draw, the page simply carries on without him */
+class WithoutBob extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 const VIEWS: Record<Path, ComponentType> = {
   '/': Home,
@@ -31,10 +43,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   const [showBob, setShowBob] = useState(false)
-  useEffect(() => {
-    const t = window.setTimeout(() => setShowBob(true), 120)
-    return () => window.clearTimeout(t)
-  }, [])
+  useEffect(() => setShowBob(true), [])
 
   useEffect(() => {
     if (world.reducedMotion) return
@@ -49,7 +58,10 @@ export default function App() {
   // a new page: right title, right place, and Bob looks for his new marks
   useLayoutEffect(() => {
     document.title = PAGES[path].title
-    jumpTo(arrival.y)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', PAGES[path].description)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE + path)
+    // on the first load the visitor may already be scrolling: leave them where they are
+    if (!first.current || arrival.y) jumpTo(arrival.y)
     window.dispatchEvent(new Event('bob:measure'))
     if (!first.current) main.current?.focus({ preventScroll: true })
     first.current = false
@@ -66,9 +78,11 @@ export default function App() {
       <Footer />
       {/* one Bob for the whole site: he stays while the pages change */}
       {showBob && (
-        <Suspense fallback={null}>
-          <BobStage />
-        </Suspense>
+        <WithoutBob>
+          <Suspense fallback={null}>
+            <BobStage />
+          </Suspense>
+        </WithoutBob>
       )}
     </div>
   )

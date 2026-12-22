@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Bob, type BobHandle, type BobMotion } from './Bob'
 import { AIModule, Desk } from './Modules'
+import { FLOOR, stageFor, VIEW } from './stage'
 import { actionActive, isSpeaking, now, play, say, useSpeech, world, type Anim, type JobId } from '../lib/store'
 
 /**
@@ -16,12 +17,8 @@ import { actionActive, isSpeaking, now, play, say, useSpeech, world, type Anim, 
  * him with the page and nothing can lag.
  */
 
-/** Bob's height, and the square the canvas shows, in world units */
+/** Bob's height, in world units */
 const TALL = 3.3
-const VIEW = 4.6
-/** how far his boots are above the canvas's bottom edge */
-const FLOOR = 0.42
-const FOV = 24
 
 type Job = {
   /** the way he turns while he works */
@@ -302,44 +299,91 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
 }
 
 /**
- * Builds the shaders one material at a time, in short slices, before anything is
- * drawn: on some GPU drivers doing it all at once freezes the page.
+ * Builds the shaders before anything is drawn. They are all asked for first, in
+ * short slices; the graphics driver then works on them in the background, and
+ * each is only touched once it is finished, so the page never waits for one.
  */
 function Warmup({ onReady }: { onReady: () => void }) {
   const { gl, scene, camera } = useThree()
   useEffect(() => {
     // messages, not timers: timers slow to one a second in a background tab
     const next = new MessageChannel()
+    let timer = 0
     const seen = new Set<THREE.Material>()
-    const queue: THREE.Mesh[] = []
+    const toBuild: THREE.Mesh[] = []
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       const mat = mesh.material as THREE.Material | undefined
       if (!mat || seen.has(mat)) return
       seen.add(mat)
-      queue.push(mesh)
+      toBuild.push(mesh)
     })
-    const props = gl.properties as unknown as { get(m: THREE.Material): { currentProgram?: { getUniforms(): unknown } } }
+    type Program = { isReady(): boolean; getUniforms(): unknown }
+    const props = gl.properties as unknown as { get(m: THREE.Material): { currentProgram?: Program } }
+    const program = (m: THREE.Mesh) => props.get(m.material as THREE.Material).currentProgram
+    const toFinish = [...toBuild]
     next.port1.onmessage = () => {
       const t0 = performance.now()
-      while (queue.length && performance.now() - t0 < 8) {
-        const mesh = queue.shift()!
-        gl.compile(mesh, camera, scene)
-        // reading uniforms waits for this program's link, so the cost lands here
-        props.get(mesh.material as THREE.Material).currentProgram?.getUniforms()
+      while (toBuild.length && performance.now() - t0 < 8) gl.compile(toBuild.shift()!, camera, scene)
+      if (toBuild.length) return next.port2.postMessage(0)
+      while (toFinish.length && performance.now() - t0 < 8) {
+        const p = program(toFinish[0])
+        if (p && !p.isReady()) {
+          timer = window.setTimeout(() => next.port2.postMessage(0), 8)
+          return
+        }
+        p?.getUniforms()
+        toFinish.shift()
       }
-      if (queue.length) next.port2.postMessage(0)
+      if (toFinish.length) next.port2.postMessage(0)
       else onReady()
     }
     next.port2.postMessage(0)
-    return () => next.port1.close()
+    return () => {
+      window.clearTimeout(timer)
+      next.port1.close()
+    }
   }, [gl, scene, camera, onReady])
   return null
+}
+
+function Scene({ layer, bubble, onReady }: Parameters<typeof Troupe>[0] & { onReady: () => void }) {
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#c9ced6', 1.5]} />
+      {/* high and near the front, so his shadow stays close to his feet */}
+      <directionalLight
+        color="#ffffff"
+        intensity={2.6}
+        position={[-2, 8, 4.6]}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-radius={5}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-3.2}
+        shadow-camera-right={3.2}
+        shadow-camera-top={3.6}
+        shadow-camera-bottom={-2.6}
+        shadow-camera-near={1}
+        shadow-camera-far={16}
+      />
+      {/* edge light: separates him from dark backgrounds */}
+      <directionalLight color="#dfe8f5" intensity={1.5} position={[4, 4, -4]} />
+      <Troupe layer={layer} bubble={bubble} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12, 12]} />
+        <shadowMaterial transparent opacity={0.22} color="#1b2430" />
+      </mesh>
+      <Warmup onReady={onReady} />
+    </>
+  )
 }
 
 export default function BobStage() {
   const layer = useRef<HTMLDivElement>(null)
   const bubble = useRef<HTMLParagraphElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)
   // drawn once at about the largest size he is shown at, then scaled
   const [box] = useState(() => (window.innerWidth < 700 ? 330 : 600))
@@ -347,6 +391,11 @@ export default function BobStage() {
     measure()
     setReady(true)
   }, [])
+
+  useLayoutEffect(() => {
+    // still until everything is prepared, then drawn on every frame
+    void stageFor(canvas.current!, box, ready, <Scene layer={layer} bubble={bubble} onReady={onReady} />)
+  }, [box, ready, onReady])
 
   useEffect(() => {
     measure()
@@ -374,54 +423,7 @@ export default function BobStage() {
   return (
     <div className={`bob ${ready ? 'is-ready' : ''}`} aria-hidden>
       <div className="bob__layer" ref={layer} style={{ width: box, height: box }}>
-        <Canvas
-          frameloop={ready ? 'always' : 'never'}
-          // PCF, not R3F's default: see three r18x, which would otherwise swap the
-          // shadow type at the first render and recompile every shader
-          shadows="percentage"
-          dpr={[1, 2]}
-          resize={{ scroll: false, offsetSize: true }}
-          camera={{
-            fov: FOV,
-            near: 1,
-            far: 40,
-            position: [0, VIEW / 2 - FLOOR, VIEW / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))],
-          }}
-          gl={{ antialias: true, alpha: true }}
-          onCreated={({ gl, camera }) => {
-            camera.rotation.set(0, 0, 0)
-            gl.debug.checkShaderErrors = import.meta.env.DEV
-            gl.toneMapping = THREE.NeutralToneMapping // keeps the hat and shirt true to colour
-            gl.toneMappingExposure = 0.95
-          }}
-        >
-          <hemisphereLight args={['#ffffff', '#c9ced6', 1.5]} />
-          {/* high and near the front, so his shadow stays close to his feet */}
-          <directionalLight
-            color="#ffffff"
-            intensity={2.6}
-            position={[-2, 8, 4.6]}
-            castShadow
-            shadow-mapSize={[1024, 1024]}
-            shadow-radius={5}
-            shadow-bias={-0.0004}
-            shadow-normalBias={0.03}
-            shadow-camera-left={-3.2}
-            shadow-camera-right={3.2}
-            shadow-camera-top={3.6}
-            shadow-camera-bottom={-2.6}
-            shadow-camera-near={1}
-            shadow-camera-far={16}
-          />
-          {/* edge light: separates him from dark backgrounds */}
-          <directionalLight color="#dfe8f5" intensity={1.5} position={[4, 4, -4]} />
-          <Troupe layer={layer} bubble={bubble} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-            <planeGeometry args={[12, 12]} />
-            <shadowMaterial transparent opacity={0.22} color="#1b2430" />
-          </mesh>
-          <Warmup onReady={onReady} />
-        </Canvas>
+        <canvas ref={canvas} style={{ display: 'block', width: box, height: box }} />
       </div>
       <Bubble innerRef={bubble} />
     </div>

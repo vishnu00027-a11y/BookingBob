@@ -12,7 +12,7 @@ export default function Footer() {
             <HardHat size={26} />
             <span>BookingBob</span>
           </a>
-          <p className="footer__tag">Websites, AI customer service and digital marketing.</p>
+          <p className="footer__tag">BookingBob builds websites, sets up AI customer service and runs digital marketing for small businesses.</p>
         </div>
         <nav className="footer__links" aria-label="Footer">
           <a {...to('/websites')}>Websites</a>

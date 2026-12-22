@@ -62,15 +62,17 @@ export function useInView<T extends Element>(onChange: (inView: boolean) => void
  * last step, then starts over. `beats` are the milliseconds each step lasts.
  */
 export function useSteps<T extends Element>(beats: number[]) {
+  // the pre-built page always holds step 0, so the last step is set after it loads
   const [step, setStep] = useState(0)
   const [on, setOn] = useState(false)
   const ref = useInView<T>(setOn, '-15% 0px')
   useEffect(() => {
+    if (world.reducedMotion) setStep(beats.length - 1)
     if (!on || world.reducedMotion) return
     const t = window.setTimeout(() => setStep((s) => (s + 1) % beats.length), beats[step])
     return () => window.clearTimeout(t)
   }, [on, step, beats])
-  return [ref, world.reducedMotion ? beats.length - 1 : step] as const
+  return [ref, step] as const
 }
 
 /** Fades sections in as they arrive: put data-in on anything that should */

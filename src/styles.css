@@ -229,6 +229,14 @@ h3 {
   position: relative;
   overflow: hidden;
 }
+.clip img {
+  position: absolute;
+  inset: 0;
+}
+.clip video {
+  position: relative;
+}
+.clip img,
 .clip video {
   display: block;
   width: 100%;

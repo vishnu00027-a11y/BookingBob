@@ -56,6 +56,23 @@ Bob loads after the page, so the copy never waits for him. He is on a single tra
 page: positions are in page pixels, so while he stands still the browser scrolls him along. To give him a new stop,
 add a `<BobMark>` with one of the `JOBS`.
 
+## Speed
+
+What loads when, in order: the page itself with its styles inside (finished HTML, so it shows before any script), the stills,
+Bob, and only then the videos (`src/lib/loading.ts`). `speed.ts` puts the styles in the page and announces Bob's file up front.
+
+- Every clip in `public/work` and `public/work/small` needs four files: `.mp4`, `.hevc.mp4` (half the size, used where the
+  browser can play it), `.jpg` and `.avif`. If you replace a clip, use a new name: browsers keep the old one for a month.
+- `src/three/stage.ts` lists the parts of three.js used in JSX. A new kind of `<somethingGeometry>` has to be added there.
+
+## Search engines and AI assistants
+
+`seo.ts` runs at the end of `npm run build`. It writes every page as finished HTML (most AI crawlers don't run JavaScript)
+with its own title, description, canonical address and structured data, plus `sitemap.xml`, `llms.txt` and
+`llms-full.txt`. The questions in the structured data are read from the page's own FAQ, so there is nothing to keep in sync.
+Components are therefore also rendered without a browser: use `window` only in effects or behind a check.
+Directory listing copy and status: `docs/directory-listings.md`.
+
 To add a page: add it to `pages/meta.ts`, write it in `pages/`, and list it in `App.tsx`. The build gives every page
 its own HTML file with its own title and description, so direct links work on any static host.
 

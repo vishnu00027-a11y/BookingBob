@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { RoundedBox } from '@react-three/drei'
+import { RoundedBox } from './RoundedBox'
 import { jobSheetTexture, labelTexture, strandTexture, twillTexture } from './textures'
 import type { Anim } from '../lib/store'
 

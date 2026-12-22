@@ -29,7 +29,7 @@ export const world = {
   formFocus: false,
   /** 0..1, pulses when the visitor types: Bob nods along */
   nod: 0,
-  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reducedMotion: typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 
 export const now = () => performance.now() / 1000
@@ -59,6 +59,7 @@ export function useInterest() {
       interestListeners.add(cb)
       return () => interestListeners.delete(cb)
     },
+    () => interest,
     () => interest,
   )
 }
@@ -90,6 +91,7 @@ export function useSpeech() {
       listeners.add(cb)
       return () => listeners.delete(cb)
     },
+    () => speech,
     () => speech,
   )
 }

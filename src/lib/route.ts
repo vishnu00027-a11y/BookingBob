@@ -5,7 +5,9 @@ import { PAGES, type Path } from '../pages/meta'
  * A very small router. Pages change without a reload, so Bob is never rebuilt:
  * he simply walks on to the next page.
  */
+const inBrowser = typeof window !== 'undefined'
 const read = (): Path => {
+  if (!inBrowser) return '/'
   const p = window.location.pathname.replace(/\/+$/, '') || '/'
   return p in PAGES ? (p as Path) : '/'
 }
@@ -15,16 +17,20 @@ export const arrival = { y: 0 }
 const listeners = new Set<() => void>()
 
 const keepPlace = () => window.history.replaceState({ y: window.scrollY }, '')
-window.history.scrollRestoration = 'manual'
-window.addEventListener('pagehide', keepPlace)
-arrival.y = window.history.state?.y ?? 0
+if (inBrowser) {
+  window.history.scrollRestoration = 'manual'
+  window.addEventListener('pagehide', keepPlace)
+  window.addEventListener('popstate', (e) => change(e.state?.y ?? 0))
+  arrival.y = window.history.state?.y ?? 0
+}
 
 const change = (y: number) => {
   arrival.y = y
   path = read()
   listeners.forEach((l) => l())
 }
-window.addEventListener('popstate', (e) => change(e.state?.y ?? 0))
+/** Only for the build, which writes every page to HTML (prerender.tsx) */
+export const setBuildPath = (p: Path) => (path = p)
 
 export function go(to: Path) {
   keepPlace()
@@ -38,6 +44,7 @@ export function usePath() {
       listeners.add(cb)
       return () => listeners.delete(cb)
     },
+    () => path,
     () => path,
   )
 }
