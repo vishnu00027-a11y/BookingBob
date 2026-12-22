@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { play, say, SERVICES, setInterest, useInterest, world } from '../lib/store'
 import BobMark from './BobMark'
 import { IconCheck } from './Icons'
-import { submitRequest, type ContactRequest, type SendResult } from '../config'
+import { CONTACT_EMAIL, submitRequest, type ContactRequest } from '../config'
 
 type Values = Pick<ContactRequest, 'business' | 'link' | 'email'>
 type Field = keyof Values
@@ -33,7 +33,7 @@ export default function Contact({
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle')
-  const [sent, setSent] = useState<SendResult | null>(null)
+  const [sent, setSent] = useState(false)
   const interest = useInterest()
 
   const onChange = (field: Field) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,9 +61,8 @@ export default function Contact({
       return
     }
     setStatus('sending')
-    let result: SendResult
     try {
-      result = await submitRequest({
+      await submitRequest({
         business: values.business.trim(),
         link: values.link.trim(),
         email: values.email.trim(),
@@ -75,7 +74,7 @@ export default function Contact({
       return
     }
     setStatus('idle')
-    setSent(result)
+    setSent(true)
     world.formFocus = false
     play('contact', 'celebrate', 2.6)
   }
@@ -118,24 +117,15 @@ export default function Contact({
           {sent ? (
             <div className="form form--sent" role="status">
               <span className="form__badge"><IconCheck size={24} /></span>
-              {sent === 'sent' ? (
-                <>
-                  <h3>Message received!</h3>
-                  <p>
-                    Thanks{values.business ? `, ${values.business.trim()}` : ''}. We’ll reply to{' '}
-                    <strong>{values.email.trim()}</strong>.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3>Almost there: hit send</h3>
-                  <p>Your email app just opened with your details filled in. Send it and we’ll reply.</p>
-                </>
-              )}
+              <h3>Message received!</h3>
+              <p>
+                Thanks{values.business ? `, ${values.business.trim()}` : ''}. We’ll reply to{' '}
+                <strong>{values.email.trim()}</strong>.
+              </p>
               <button
                 className="btn btn--line"
                 onClick={() => {
-                  setSent(null)
+                  setSent(false)
                   setValues(EMPTY)
                   setTouched({})
                   setErrors({})
@@ -192,7 +182,7 @@ export default function Contact({
               </button>
               {status === 'failed' ? (
                 <p className="form__fine form__fine--err" role="alert">
-                  That didn’t go through. Please try again in a moment.
+                  That didn’t go through. Please try again, or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
                 </p>
               ) : (
                 <p className="form__fine">Websites starting at $699.</p>

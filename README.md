@@ -15,8 +15,8 @@ npm run dev      # http://localhost:5173
 npm run build
 ```
 
-**Before launch:** set `FORM_ENDPOINT` or `CONTACT_EMAIL` in `src/config.ts`. While both are empty the contact form
-shows an error instead of sending.
+The contact form is delivered by FormSubmit to `CONTACT_EMAIL` in `src/config.ts`. After changing that address, send the
+form once and click the activation link that arrives there; until then the form shows an error.
 
 ## Visual direction
 

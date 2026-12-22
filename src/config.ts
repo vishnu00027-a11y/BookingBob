@@ -5,47 +5,38 @@
    ========================================================================== */
 
 /**
- * The address shown in the footer and used as the form's mailto fallback.
- * Empty → the footer link is hidden.
+ * Shown in the footer, and where the contact form's enquiries arrive.
+ * Empty → the footer link is hidden and the form shows an error.
  */
 export const CONTACT_EMAIL = 'vishnu00027@gmail.com'
 
 /**
- * Where the contact form posts its JSON (Formspree, Basin, Getform, a
- * Zapier/Make webhook, your own API…). It receives:
- *   { business, link, email, services, source: 'website', page }
- * Empty → the form opens a pre-filled email to CONTACT_EMAIL instead.
- * Both empty → the form shows an error instead of a fake "received".
+ * Delivers the form as an email to CONTACT_EMAIL, without the visitor's own
+ * email app. FormSubmit needs no account, but sends an activation link to a new
+ * address the first time; until it is clicked, the form shows an error.
  */
-export const FORM_ENDPOINT = ''
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
 
 export type ContactRequest = { business: string; link: string; email: string; services: string[] }
-/** how the request left: posted to the endpoint, or handed to the email app */
-export type SendResult = 'sent' | 'email'
 
-/** Sends the contact form. Throw to show the error state. */
-export async function submitRequest(req: ContactRequest): Promise<SendResult> {
-  if (FORM_ENDPOINT) {
-    const res = await fetch(FORM_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ ...req, source: 'website', page: window.location.href }),
-    })
-    if (!res.ok) throw new Error(`Form endpoint answered ${res.status}`)
-    return 'sent'
-  }
-  if (CONTACT_EMAIL) {
-    const subject = `Website enquiry: ${req.business}`
-    const body = [
-      `Business: ${req.business}`,
-      `Current website: ${req.link || 'none given'}`,
-      `Interested in: ${req.services.join(', ') || 'not specified'}`,
-      `Email: ${req.email}`,
-    ].join('\n')
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    return 'email'
-  }
-  // Nothing configured: never pretend a lead was captured. The form shows an
-  // error until FORM_ENDPOINT or CONTACT_EMAIL above is set.
-  throw new Error('No form endpoint or contact email configured (src/config.ts)')
+/** Sends the contact form. Throws unless the service confirms it, so a lost enquiry never looks received. */
+export async function submitRequest(req: ContactRequest) {
+  if (!CONTACT_EMAIL) throw new Error('No contact email configured (src/config.ts)')
+  const res = await fetch(FORM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({
+      _subject: `Website enquiry: ${req.business}`,
+      _template: 'table',
+      business: req.business,
+      email: req.email, // also the reply-to address
+      website: req.link || 'none given',
+      services: req.services.join(', ') || 'not specified',
+      page: window.location.href,
+    }),
+  })
+  // it answers 200 even when it refuses, with success: "false"
+  const answer = (await res.json()) as { success?: string | boolean; message?: string }
+  if (!res.ok || String(answer.success) !== 'true') throw new Error(`Form not delivered: ${answer.message ?? res.status}`)
 }
