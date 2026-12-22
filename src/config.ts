@@ -8,7 +8,7 @@
  * The address shown in the footer and used as the form's mailto fallback.
  * Empty → the footer link is hidden.
  */
-export const CONTACT_EMAIL = ''
+export const CONTACT_EMAIL = 'vishnu00027@gmail.com'
 
 /**
  * Where the contact form posts its JSON (Formspree, Basin, Getform, a
