@@ -22,7 +22,13 @@ function validate(v: Values): Partial<Record<Field, string>> {
   return e
 }
 
-export default function Contact() {
+export default function Contact({
+  title = 'Your business has grown. Has your website?',
+  lead = 'Let’s bring your online presence up to the standard your business deserves.',
+}: {
+  title?: string
+  lead?: string
+}) {
   const [values, setValues] = useState<Values>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
@@ -100,8 +106,8 @@ export default function Contact() {
   return (
     <section id="contact" className="contact">
       <div className="wrap head" data-in>
-        <h2 className="h2">Your business has grown. Has your website?</h2>
-        <p className="lead">Let’s bring your online presence up to the standard your business deserves.</p>
+        <h2 className="h2">{title}</h2>
+        <p className="lead">{lead}</p>
       </div>
       <div className="wrap contact__grid">
         <div className="contact__bob">

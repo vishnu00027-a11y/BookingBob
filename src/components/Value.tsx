@@ -1,13 +1,12 @@
 import { useProgress } from '../lib/fx'
 import BobMark from './BobMark'
 import Clip from './Clip'
+import { Line } from './Visuals'
 
 const LINE = 'Your work might be exceptional. Your online presence needs to show it.'
 
 export default function Value() {
   const film = useProgress<HTMLDivElement>()
-  const line = useProgress<HTMLParagraphElement>()
-  const words = LINE.split(' ')
   return (
     <section id="value" className="value">
       <div className="wrap head" data-in>
@@ -23,14 +22,7 @@ export default function Value() {
       </div>
       <div className="wrap value__end">
         <BobMark id="value" />
-        {/* lights up word by word */}
-        <p className="value__line" ref={line} aria-label={LINE}>
-          {words.map((w, i) => (
-            <span key={i} style={{ '--i': i / words.length } as React.CSSProperties} aria-hidden>
-              {w}{' '}
-            </span>
-          ))}
-        </p>
+        <Line>{LINE}</Line>
       </div>
     </section>
   )

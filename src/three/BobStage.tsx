@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Bob, type BobHandle, type BobMotion } from './Bob'
 import { AIModule, Desk } from './Modules'
-import { actionActive, isSpeaking, now, play, say, useSpeech, world, type Anim, type SpotId } from '../lib/store'
+import { actionActive, isSpeaking, now, play, say, useSpeech, world, type Anim, type JobId } from '../lib/store'
 
 /**
  * One Bob for the whole page. He lives on a single transparent canvas, just big
@@ -31,25 +31,35 @@ type Job = {
   job?: { anim: Anim; on: number; off: number }
   idles?: [Anim, number][]
 }
-const JOBS: Record<SpotId, Job> = {
+const DESK: Job = { face: 0.72, prop: 'desk', job: { anim: 'type', on: 1, off: 0 } }
+const ROBOT: Job = { face: 0.15, prop: 'robot', idles: [['thumbsUp', 2.2], ['checkWatch', 1.9]] }
+const POINT: Job = { face: 0.35, job: { anim: 'point', on: 4.5, off: 3 } }
+const THINK: Job = { face: 0.25, job: { anim: 'think', on: 3, off: 5 }, idles: [['thumbsUp', 2]] }
+const JOBS: Record<JobId, Job> = {
+  desk: DESK,
+  robot: ROBOT,
+  point: POINT,
+  think: THINK,
   hero: { face: 0.15, idles: [['checkWatch', 1.9], ['adjustHat', 1.6]] },
   value: { face: 0.2, idles: [['thumbsUp', 2], ['adjustHat', 1.6]] },
-  website: { face: 0.72, prop: 'desk', job: { anim: 'type', on: 1, off: 0 } },
-  ai: { face: 0.15, prop: 'robot', idles: [['thumbsUp', 2.2], ['checkWatch', 1.9]] },
-  marketing: { face: 0.35, job: { anim: 'point', on: 4.5, off: 3 } },
-  why: { face: 0.35, job: { anim: 'point', on: 4.5, off: 3 } },
-  pricing: { face: 0.25, job: { anim: 'think', on: 3, off: 5 }, idles: [['thumbsUp', 2]] },
-  contact: { face: 0.72, prop: 'desk', job: { anim: 'type', on: 1, off: 0 } },
+  website: DESK,
+  ai: ROBOT,
+  marketing: POINT,
+  why: POINT,
+  pricing: THINK,
+  contact: DESK,
 }
 
 /* ---------- the marks on the page ---------- */
-type Mark = { id: SpotId; x: number; y: number; h: number; point: 1 | -1 }
+type Mark = { id: string; job: JobId; hello?: string; x: number; y: number; h: number; point: 1 | -1 }
 let marks: Mark[] = []
 function measure() {
   marks = [...document.querySelectorAll<HTMLElement>('[data-bob]')].map((el) => {
     const b = el.getBoundingClientRect()
     return {
-      id: el.dataset.bob as SpotId,
+      id: el.dataset.bob!,
+      job: el.dataset.job as JobId,
+      hello: el.dataset.hello,
       x: b.left + b.width / 2 + window.scrollX,
       y: b.bottom + window.scrollY,
       h: b.height,
@@ -60,7 +70,8 @@ function measure() {
 
 /* ---------- where Bob is ---------- */
 const me = {
-  id: 'hero' as SpotId,
+  id: '',
+  job: 'hero' as JobId,
   x: NaN,
   y: 0,
   /** his height in px right now */
@@ -99,14 +110,17 @@ function travel(dt: number) {
       mark = m
     }
   }
+  // at the very top of a page he always welcomes you, even if more is showing
+  if (top < 60) mark = marks[0]
   if (!mark) return
   if (mark.id !== me.id) {
     me.id = mark.id
     me.here = false
   }
+  me.job = mark.job
 
   if (world.reducedMotion) {
-    Object.assign(me, { x: mark.x, y: mark.y, h: mark.h, face: JOBS[me.id].face * mark.point, here: true })
+    Object.assign(me, { x: mark.x, y: mark.y, h: mark.h, face: JOBS[me.job].face * mark.point, here: true })
     return
   }
 
@@ -159,13 +173,13 @@ function travel(dt: number) {
   const here = !me.walking && me.hop < 0 && roam < 0.05
   if (here && !me.here) me.t = 0
   me.here = here
-  const face = far > 0.3 ? Math.sign(dx) * 1.1 : here ? JOBS[me.id].face * mark.point : 0.12 * mark.point
+  const face = far > 0.3 ? Math.sign(dx) * 1.1 : here ? JOBS[me.job].face * mark.point : 0.12 * mark.point
   me.face = damp(me.face, face, 9, dt)
 }
 
 /** What he is doing right now */
 function motion(dt: number): BobMotion {
-  const def = JOBS[me.id]
+  const def = JOBS[me.job]
   const mark = marks.find((m) => m.id === me.id)
   me.t += dt
   const action = me.hop < 0 && !me.walking ? actionActive(me.id) : null
@@ -201,7 +215,7 @@ function Prop({ kind, children }: { kind: Job['prop']; children: ReactNode }) {
   const s = useRef({ v: 0, x: 0 })
   useFrame((_, dt) => {
     dt = Math.min(dt, 1 / 30)
-    const on = me.here && JOBS[me.id].prop === kind
+    const on = me.here && JOBS[me.job].prop === kind
     const c = s.current
     if (world.reducedMotion) c.x = on ? 1 : 0
     else if (on) {
@@ -224,7 +238,7 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
   const stand = useRef<THREE.Group>(null!)
   const desk = useRef<THREE.Group>(null!)
   const robot = useRef<THREE.Group>(null!)
-  const greeted = useRef(false)
+  const greeted = useRef(new Set<string>())
   const last = useRef(0)
   const camera = useThree((s) => s.camera)
   const width = useThree((s) => s.size.width)
@@ -238,11 +252,12 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
     if (Number.isNaN(me.x)) return
     const dt = Math.min(gap, 1 / 20)
 
-    const point = marks.find((m) => m.id === me.id)?.point ?? 1
+    const mark = marks.find((m) => m.id === me.id)
+    const point = mark?.point ?? 1
     stand.current.position.y = me.lift
     stand.current.rotation.y = me.face
     stand.current.updateMatrixWorld()
-    desk.current.rotation.y = JOBS[me.id].face * point
+    desk.current.rotation.y = JOBS[me.job].face * point
     robot.current.position.x = 1.45 * point
     robot.current.rotation.y = -0.35 * point
     bob.current?.pose('bob', motion(dt), t, dt, camera)
@@ -256,10 +271,10 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
     b.dataset.side = right ? 'right' : 'left'
     b.style.transform = `translate3d(${me.x + (right ? 0.75 : -0.75) * unit}px, ${me.y - (TALL * 0.93 + me.lift) * unit}px, 0) translate(${right ? '0' : '-100%'}, -50%)`
 
-    if (me.id === 'hero' && me.here && !greeted.current) {
-      greeted.current = true
-      play('hero', 'wave', 2.8)
-      say('Hi, I’m Bob!', 3200)
+    if (mark?.hello && me.here && !greeted.current.has(mark.hello)) {
+      greeted.current.add(mark.hello)
+      play(me.id, 'wave', 2.8)
+      say(mark.hello, 3200)
     }
   })
 
@@ -338,6 +353,7 @@ export default function BobStage() {
     const ro = new ResizeObserver(measure)
     ro.observe(document.body)
     window.addEventListener('resize', measure)
+    window.addEventListener('bob:measure', measure) // a new page is in place
     // late fonts and images move things a little
     const timer = window.setInterval(measure, 1000)
     // a click on Bob (not on a link behind him) gets a wave
@@ -349,6 +365,7 @@ export default function BobStage() {
     return () => {
       ro.disconnect()
       window.removeEventListener('resize', measure)
+      window.removeEventListener('bob:measure', measure)
       window.clearInterval(timer)
       window.removeEventListener('click', onClick)
     }

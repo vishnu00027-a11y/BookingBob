@@ -30,7 +30,7 @@ export default function Hero() {
           <Clip name="row-2" className="wall__row wall__row--back" eager />
         </div>
       </div>
-      <BobMark id="hero" />
+      <BobMark id="hero" hello="Hi, I’m Bob!" />
     </section>
   )
 }

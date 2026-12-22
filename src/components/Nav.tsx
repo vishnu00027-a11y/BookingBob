@@ -1,38 +1,20 @@
 import { useEffect, useState } from 'react'
-import { anchor } from '../lib/scroll'
+import { anchor, scrollToId } from '../lib/scroll'
+import { to, usePath } from '../lib/route'
+import type { Path } from '../pages/meta'
 import { HardHat } from './Icons'
 
-const LINKS = [
-  { id: 'services', label: 'Services' },
-  { id: 'why', label: 'Why BookingBob' },
-  { id: 'pricing', label: 'Pricing' },
+const LINKS: { page: Path; label: string }[] = [
+  { page: '/websites', label: 'Websites' },
+  { page: '/ai-automation', label: 'AI Automation' },
+  { page: '/digital-marketing', label: 'Marketing' },
+  { page: '/pricing', label: 'Pricing' },
+  { page: '/why-bookingbob', label: 'Why BookingBob' },
 ]
 
 export default function Nav() {
-  const [current, setCurrent] = useState('')
+  const path = usePath()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
-
-  // underline the section crossing the middle of the screen
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => setCurrent((c) => (e.isIntersecting ? e.target.id : c === e.target.id ? '' : c))),
-      { rootMargin: '-45% 0px -54% 0px' },
-    )
-    LINKS.forEach((l) => {
-      const el = document.getElementById(l.id)
-      if (el) io.observe(el)
-    })
-    return () => io.disconnect()
-  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -41,31 +23,48 @@ export default function Nav() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const link = (id: string) => {
-    const a = anchor(id)
+  // choosing anything closes the phone menu; the page you are on goes back to its top
+  const link = (page: Path) => {
+    const a = to(page)
     return {
       ...a,
       onClick: (e: React.MouseEvent) => {
-        a.onClick(e)
         setOpen(false)
+        if (page === path && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          e.preventDefault()
+          scrollToId('top')
+        } else a.onClick(e)
       },
     }
   }
+  const start = anchor('contact')
 
   return (
-    <header className={`nav ${scrolled || open ? 'nav--solid' : ''} ${open ? 'nav--open' : ''}`}>
+    <header className={`nav ${open ? 'nav--open' : ''}`}>
       <div className="nav__inner wrap">
-        <a className="logo" {...link('top')} aria-label="BookingBob home">
+        <a className="logo" {...link('/')} aria-label="BookingBob home">
           <HardHat size={26} />
           <span>BookingBob</span>
         </a>
         <nav className="nav__links" id="site-menu" aria-label="Primary">
           {LINKS.map((l) => (
-            <a key={l.id} {...link(l.id)} className={current === l.id ? 'is-active' : ''}>
+            <a
+              key={l.page}
+              {...link(l.page)}
+              className={path === l.page ? 'is-active' : ''}
+              aria-current={path === l.page ? 'page' : undefined}
+            >
               {l.label}
             </a>
           ))}
-          <a className="btn btn--small" {...link('contact')}>
+          <a
+            className="btn btn--small"
+            href={start.href}
+            onClick={(e) => {
+              setOpen(false)
+              start.onClick(e)
+            }}
+          >
             Get Started
           </a>
         </nav>

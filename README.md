@@ -6,6 +6,9 @@ The homepage for BookingBob's three services: websites (from $699), AI customer 
 Finished websites, recorded and always moving, carry the page. One 3D builder, Bob, walks and hops from section to
 section as you scroll.
 
+Pages: `/`, `/websites`, `/ai-automation`, `/digital-marketing`, `/pricing` and `/why-bookingbob`. They change
+without a reload, so the same Bob walks from one to the next.
+
 ```bash
 npm install
 npm run dev      # http://localhost:5173
@@ -33,9 +36,14 @@ shows an error instead of sending.
 public/work/               looping website recordings (.mp4) and their first frames (.jpg); small/ is for phones
 src/
   config.ts                contact email and form endpoint
-  App.tsx                  page order and Lenis smooth scroll
+  App.tsx                  which page shows, smooth scroll, the one Bob
+  pages/meta.ts            every page's address, title and description
+  pages/                   the pages and their copy, one file each
+  lib/route.ts             links between pages, back button, scroll position
   lib/store.ts             shared state between the page and Bob: play(), say(), chosen services
   lib/fx.ts                scroll-linked motion (--p), step-by-step scenes, reveals
+  components/Blocks.tsx    parts the inner pages are made of: hero, points, row, dark section, steps, questions
+  components/Visuals.tsx   the moving pictures: site spread, laptop and phone, chat, search, campaign
   components/Clip.tsx      a recording: loads when near, plays only while on screen
   components/BobMark.tsx   a spot where Bob stops; its position and height are set in styles.css (.mark--…)
   three/BobStage.tsx       the one Bob: how he travels, and what he does at each mark (JOBS)
@@ -46,9 +54,13 @@ src/
 
 Bob loads after the page, so the copy never waits for him. He is on a single transparent canvas that moves over the
 page: positions are in page pixels, so while he stands still the browser scrolls him along. To give him a new stop,
-add a `<BobMark>` and an entry in `JOBS`.
+add a `<BobMark>` with one of the `JOBS`.
 
-The "Explore" buttons in Services open the contact form with that service ticked, as there are no service pages yet.
+To add a page: add it to `pages/meta.ts`, write it in `pages/`, and list it in `App.tsx`. The build gives every page
+its own HTML file with its own title and description, so direct links work on any static host.
+
+The "Explore" links in Services open the service pages. The orange button on those pages opens the contact form with
+that service already ticked.
 
 The previous booking-focused version of the site is kept in `archive/booking-version-2026-12-22.zip`. The earlier
 full-page 3D job site is in the git history (commit `2903a00`).

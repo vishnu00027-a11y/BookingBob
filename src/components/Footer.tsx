@@ -1,4 +1,5 @@
 import { anchor } from '../lib/scroll'
+import { to } from '../lib/route'
 import { CONTACT_EMAIL } from '../config'
 import { HardHat, IconMail } from './Icons'
 
@@ -7,16 +8,18 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__inner wrap">
         <div>
-          <a className="logo" {...anchor('top')}>
+          <a className="logo" {...to('/')}>
             <HardHat size={26} />
             <span>BookingBob</span>
           </a>
           <p className="footer__tag">Websites, AI customer service and digital marketing.</p>
         </div>
         <nav className="footer__links" aria-label="Footer">
-          <a {...anchor('services')}>Services</a>
-          <a {...anchor('why')}>Why BookingBob</a>
-          <a {...anchor('pricing')}>Pricing</a>
+          <a {...to('/websites')}>Websites</a>
+          <a {...to('/ai-automation')}>AI Automation</a>
+          <a {...to('/digital-marketing')}>Digital Marketing</a>
+          <a {...to('/pricing')}>Pricing</a>
+          <a {...to('/why-bookingbob')}>Why BookingBob</a>
           <a {...anchor('contact')}>Let’s Talk</a>
         </nav>
         <p className="footer__fine">

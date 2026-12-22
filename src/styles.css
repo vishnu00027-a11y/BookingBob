@@ -515,12 +515,12 @@ h3 {
 .service__visual {
   align-self: center;
 }
-.service .mark {
+.mark--row {
   left: 24%;
   bottom: 20px;
   height: 370px;
 }
-.service--flip .mark {
+.service--flip .mark--row {
   left: 74%;
 }
 .fan {
@@ -556,6 +556,7 @@ h3 {
 }
 
 .chat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -838,7 +839,7 @@ h3 {
 }
 .price .clip {
   position: absolute;
-  inset: 0;
+  inset: 3px; /* never peeks out around the white */
 }
 .price span {
   position: relative;
@@ -866,6 +867,435 @@ h3 {
   right: 15%;
   bottom: calc(var(--gap) * 0.7);
   height: 330px;
+}
+
+/* ==========================================================================
+   Inner pages: same parts, arranged for each subject (components/Blocks.tsx)
+   ========================================================================== */
+.block {
+  padding-top: var(--gap);
+}
+.block + .contact,
+.links + .block {
+  margin-top: 0;
+}
+main > .block:has(+ .contact) {
+  padding-bottom: calc(var(--gap) * 0.7);
+}
+.block > .service {
+  margin-top: 0;
+  min-height: 720px;
+}
+.points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(36px, 4vw, 60px) clamp(28px, 4vw, 64px);
+}
+.points > li,
+.offers > li {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.points > li:nth-child(3n + 2),
+.offers > li:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.points > li:nth-child(3n),
+.offers > li:nth-child(3) {
+  transition-delay: 0.16s;
+}
+/* he stands on the line above the last column */
+.floor {
+  position: relative;
+  margin-top: clamp(60px, 6vw, 96px);
+}
+.mark--floor {
+  right: calc(var(--pad) + 70px);
+  top: -220px;
+  height: 220px;
+}
+.points p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+/* Bob on one side, a list on the other */
+.split {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 0 clamp(40px, 7vw, 110px);
+  min-height: 720px;
+}
+.split--flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+}
+.split--flip .split__side {
+  order: 2;
+}
+.split__side .lead {
+  margin-top: 18px;
+}
+.mark--split {
+  left: 24%;
+  bottom: 10px;
+  height: 370px;
+}
+.split--flip .mark--split {
+  left: 78%;
+}
+.steps {
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 26px 0 30px 72px;
+  border-top: 1px solid var(--line);
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 17px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.steps p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.faq details {
+  border-top: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  position: relative;
+  padding: 22px 48px 22px 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::before,
+.faq summary::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 34px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.35s var(--ease);
+}
+.faq summary::after {
+  transform: rotate(90deg);
+}
+.faq [open] summary::after {
+  transform: none;
+}
+.faq details p {
+  padding: 0 48px 26px 0;
+  color: var(--muted);
+}
+
+/* on inner pages he always stays inside the hero, however tall the window is */
+.hero--page .mark--hero {
+  --h: clamp(330px, 42svh, 440px);
+  height: var(--h);
+  top: min(calc(100svh - var(--nav-h) - var(--h) - 26px), calc(100% - var(--h) - 6px));
+}
+
+/* sites side by side */
+.spread {
+  --p: 0.2;
+  position: relative;
+  isolation: isolate;
+  height: clamp(300px, 40vw, 560px);
+  margin-top: clamp(40px, 7svh, 70px);
+  overflow-x: clip;
+}
+.spread > div {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(50vw, 640px);
+  transform: translate(-50%, -50%) translate3d(calc(var(--o) * (44% + var(--p) * 44%)), calc(var(--a) * 5%), 0)
+    rotate(calc(var(--o) * 4deg)) scale(calc(1 - var(--a) * 0.13));
+}
+.spread .clip {
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+/* laptop and phone */
+.screens {
+  --p: 0;
+  --k: clamp(0, calc((var(--p) - 0.1) * 3), 1);
+  position: relative;
+  padding-bottom: 90px;
+}
+.screens__laptop {
+  padding: 11px;
+  border-radius: 24px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+}
+.screens__laptop .clip {
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+}
+.screens__laptop::after {
+  content: '';
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 78px;
+  height: 13px;
+  border-radius: 2px 2px 14px 14px;
+  background: #c9cacf;
+}
+.screens__phone {
+  position: absolute;
+  right: 2%;
+  bottom: 0;
+  width: 27%;
+  padding: 7px;
+  border-radius: 34px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #48484a, var(--shadow);
+  transform: translateY(calc((1 - var(--k)) * 90px));
+}
+.screens__phone .clip {
+  aspect-ratio: 9 / 18.5;
+  border-radius: 28px;
+}
+
+/* drifting questions */
+.asks {
+  perspective: 1500px;
+  padding-block: 40px 70px;
+}
+.asks .wall__tilt {
+  gap: 22px;
+}
+.asks__row {
+  display: flex;
+  gap: 22px;
+  width: max-content;
+  transform: translate3d(calc((var(--p) - 0.4) * var(--dir) * 460px), 0, 0);
+}
+.asks__row span {
+  flex: none;
+  padding: 25px 40px;
+  border-radius: 99px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(22px, 2.3vw, 34px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.asks__row .is-dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* one brand in four formats */
+.campaign {
+  --p: 0.2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(12px, 1.8vw, 26px);
+  height: clamp(330px, 34vw, 500px);
+  margin-top: clamp(36px, 6svh, 60px);
+  overflow-x: clip;
+}
+.campaign > div {
+  position: relative;
+  flex: none;
+  transform: translate3d(0, calc((0.42 - var(--p)) * var(--dy)), 0);
+}
+.campaign .clip {
+  height: 100%;
+  border-radius: 24px;
+}
+.campaign b {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.94);
+  font-weight: 600;
+  font-size: 15px;
+}
+.campaign__story {
+  --dy: 160px;
+  order: 2;
+  height: 94%;
+  aspect-ratio: 9 / 16;
+}
+.campaign__website {
+  --dy: 60px;
+  order: 1;
+  height: 66%;
+  aspect-ratio: 16 / 10;
+}
+.campaign__post {
+  --dy: 110px;
+  order: 3;
+  height: 74%;
+  aspect-ratio: 4 / 5;
+}
+.campaign__ad {
+  --dy: 40px;
+  order: 4;
+  height: 50%;
+  aspect-ratio: 1.3;
+}
+
+/* black sections with a list and Bob */
+.night {
+  --p: 0;
+  position: relative;
+  min-height: 500px;
+  margin-top: clamp(50px, 6vw, 90px);
+}
+.night ol,
+.way ol {
+  width: 58%;
+  margin-left: auto;
+}
+.night li {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: baseline;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid #333336;
+  opacity: clamp(0.25, calc((var(--p) - 0.2 - var(--i, 0) * 0.075) * 14), 1);
+}
+.night li p {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+.night li span {
+  color: #a1a1a6;
+}
+.night--ask li {
+  display: block;
+  opacity: 0;
+}
+.night--ask li.is-in {
+  opacity: 1;
+}
+.mark--night {
+  left: 20%;
+  bottom: 10px;
+  height: 390px;
+}
+.way {
+  --p: 0;
+  position: relative;
+  min-height: 500px;
+  margin-top: clamp(50px, 6vw, 90px);
+}
+.way ol {
+  margin-left: 0;
+}
+.way li {
+  --k: clamp(0, calc((var(--p) - 0.16 - var(--i) * 0.08) * 5), 1);
+  position: relative;
+  padding: 24px 0 34px;
+}
+.way li::before,
+.way li::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 3px;
+  background: #2a2a2d;
+}
+.way li::after {
+  background: #f5f5f7;
+  transform: scaleX(var(--k));
+  transform-origin: 0 0;
+}
+.way b {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(38px, 4.7vw, 68px);
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  opacity: calc(0.25 + var(--k) * 0.75);
+}
+.way p {
+  margin-top: 6px;
+  color: #a1a1a6;
+}
+.way .mark--night {
+  left: 80%;
+}
+.why--line {
+  padding-block: 40px;
+}
+
+/* what each service costs */
+.hero__price-window {
+  margin-top: clamp(20px, 5svh, 50px);
+  padding-left: 25%; /* Bob's side */
+}
+.hero__price-window .price span {
+  font-size: clamp(90px, 22vw, 380px);
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px clamp(28px, 4vw, 64px);
+}
+.offers > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.offers__price {
+  margin-top: 6px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+.offers ul {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 16px;
+  color: var(--muted);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 44px;
+  margin-top: 50px;
 }
 
 /* ==========================================================================
@@ -1080,9 +1510,37 @@ h3 {
     gap: 0 36px;
     min-height: 700px;
   }
-  .service .mark {
+  .mark--row,
+  .mark--split {
     left: 25%;
     height: 300px;
+  }
+  .nav__links {
+    gap: 17px;
+    font-size: 13px;
+  }
+  .points {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mark--floor {
+    right: 62px;
+    top: -150px;
+    height: 150px;
+  }
+  .offers {
+    gap: 40px 24px;
+  }
+  .mark--night {
+    height: 290px;
+  }
+  .hero--page .mark--hero {
+    --h: 290px;
+  }
+  .hero__price-window {
+    padding: 30px 0 90px 25%;
+  }
+  .split {
+    gap: 0 36px;
   }
   .mark--hero {
     left: 17%;
@@ -1201,13 +1659,126 @@ h3 {
   .service__visual {
     margin-top: 28px;
   }
-  .service .mark {
+  .mark--row,
+  .mark--split {
     left: 32%;
     bottom: 10px;
     height: 230px;
   }
-  .service--flip .mark {
+  .service--flip .mark--row,
+  .split--flip .mark--split {
     left: 66%;
+  }
+  .block > .service,
+  .split {
+    display: block;
+    min-height: 0;
+    padding-bottom: 268px;
+  }
+  .steps,
+  .faq {
+    margin-top: 32px;
+  }
+  .steps li {
+    padding-left: 52px;
+  }
+  .steps li::before {
+    font-size: 32px;
+    top: 20px;
+  }
+  .points,
+  .offers {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .floor {
+    margin-top: 196px;
+  }
+  .mark--floor {
+    right: 24%;
+    top: -166px;
+    height: 166px;
+  }
+  .hero--page .mark--hero {
+    --h: clamp(160px, 26svh, 230px);
+  }
+  .hero__price-window {
+    padding: 0 0 220px;
+  }
+  .hero__price-window .price span {
+    font-size: 31vw;
+  }
+  .spread {
+    height: 270px;
+    margin-top: 34px;
+  }
+  .spread > div {
+    width: 72vw;
+  }
+  .spread .clip {
+    border-radius: 16px;
+  }
+  .screens {
+    margin-inline: 4%;
+    padding-bottom: 50px;
+  }
+  .screens__laptop {
+    padding: 7px;
+    border-radius: 16px;
+  }
+  .screens__laptop .clip {
+    border-radius: 10px;
+  }
+  .screens__laptop::after {
+    bottom: 40px;
+    height: 10px;
+  }
+  .screens__phone {
+    padding: 5px;
+    border-radius: 22px;
+  }
+  .screens__phone .clip {
+    border-radius: 18px;
+  }
+  .asks .wall__tilt,
+  .asks__row {
+    gap: 12px;
+  }
+  .asks__row span {
+    padding: 16px 24px;
+  }
+  .campaign {
+    height: 300px;
+    justify-content: flex-start;
+    margin-left: var(--pad);
+  }
+  .campaign .clip {
+    border-radius: 16px;
+  }
+  .night,
+  .way {
+    min-height: 0;
+    padding-bottom: 270px;
+  }
+  .night ol,
+  .way ol {
+    width: 100%;
+  }
+  .night li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .mark--night {
+    left: 34%;
+    height: 230px;
+  }
+  .way .mark--night {
+    left: 68%;
+  }
+  .links {
+    display: grid;
+    justify-content: start;
+    margin-top: 0;
   }
   .fan {
     height: 400px;

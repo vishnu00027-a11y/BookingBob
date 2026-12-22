@@ -1,6 +1,5 @@
-import { useProgress } from '../lib/fx'
 import BobMark from './BobMark'
-import Clip from './Clip'
+import { Reel } from './Visuals'
 
 const REASONS = [
   { title: 'Look more professional.', body: 'Present your business with confidence.' },
@@ -11,7 +10,6 @@ const REASONS = [
 
 /** The one dark section: grey look-alikes slide past, one site holds the eye. */
 export default function Why() {
-  const reel = useProgress<HTMLDivElement>()
   return (
     <section id="why" className="why">
       <div className="wrap head" data-in>
@@ -21,19 +19,9 @@ export default function Why() {
           business.
         </p>
       </div>
-      <div className="reel" ref={reel}>
-        <div className="reel__past" aria-hidden>
-          {Array.from({ length: 9 }, (_, i) => (
-            <div className="dull" key={i}>
-              <i />
-              <i />
-              <i />
-            </div>
-          ))}
-        </div>
-        <Clip name="gelato" className="reel__star" />
+      <Reel star="gelato">
         <BobMark id="why" />
-      </div>
+      </Reel>
       <ul className="reasons wrap">
         {REASONS.map((r) => (
           <li key={r.title} data-in>
