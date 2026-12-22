@@ -15,8 +15,9 @@ npm run dev      # http://localhost:5173
 npm run build
 ```
 
-The contact form is delivered by FormSubmit to `CONTACT_EMAIL` in `src/config.ts`. After changing that address, send the
-form once and click the activation link that arrives there; until then the form shows an error.
+The contact form posts to `api/contact.ts` (a Vercel function), which emails the enquiry through Resend and keeps a copy in
+Supabase (`supabase/enquiries.sql`). It needs `RESEND_API_KEY` in the Vercel project's environment variables. The function
+doesn't run under `npm run dev`, so the form shows its error there.
 
 ## Visual direction
 
