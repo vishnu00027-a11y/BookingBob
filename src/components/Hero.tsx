@@ -1,10 +1,10 @@
 import { anchor } from '../lib/scroll'
-import { useProgress } from '../lib/fx'
+import { DEAL, REGULAR, useOffer } from '../offer'
 import BobMark from './BobMark'
-import Clip from './Clip'
+import { Wall } from './Visuals'
 
 export default function Hero() {
-  const wall = useProgress<HTMLDivElement>()
+  const { live } = useOffer()
   return (
     <section id="top" className="hero">
       <div className="hero__copy wrap">
@@ -13,7 +13,7 @@ export default function Hero() {
           Make sure your online presence reflects the quality of your work. We build modern websites, automate customer
           interactions with AI, and help businesses grow through digital marketing.
         </p>
-        <p className="hero__price">Websites starting at $699.</p>
+        <p className="hero__price">Websites starting at {live ? `${DEAL} for new customers` : REGULAR}.</p>
         <div className="hero__ctas">
           <a className="btn btn--main" {...anchor('contact')}>
             Get Started
@@ -23,13 +23,7 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      {/* a wall of finished websites, all moving; the rows slide apart as you scroll */}
-      <div className="wall" ref={wall}>
-        <div className="wall__tilt">
-          <Clip name="row-1" className="wall__row" eager />
-          <Clip name="row-2" className="wall__row wall__row--back" eager />
-        </div>
-      </div>
+      <Wall rows={['wall-1', 'row-1']} eager />
       <BobMark id="hero" hello="Hi, I’m Bob!" />
     </section>
   )

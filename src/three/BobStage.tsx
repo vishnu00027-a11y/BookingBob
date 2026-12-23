@@ -31,7 +31,7 @@ type Job = {
 const DESK: Job = { face: 0.72, prop: 'desk', job: { anim: 'type', on: 1, off: 0 } }
 const ROBOT: Job = { face: 0.15, prop: 'robot', idles: [['thumbsUp', 2.2], ['checkWatch', 1.9]] }
 const POINT: Job = { face: 0.35, job: { anim: 'point', on: 4.5, off: 3 } }
-const THINK: Job = { face: 0.25, job: { anim: 'think', on: 3, off: 5 }, idles: [['thumbsUp', 2]] }
+const THINK: Job = { face: 0.25, job: { anim: 'think', on: 3, off: 5 }, idles: [['checkWatch', 1.9], ['thumbsUp', 2]] }
 const JOBS: Record<JobId, Job> = {
   desk: DESK,
   robot: ROBOT,
@@ -40,6 +40,7 @@ const JOBS: Record<JobId, Job> = {
   hero: { face: 0.15, idles: [['checkWatch', 1.9], ['adjustHat', 1.6]] },
   value: { face: 0.2, idles: [['thumbsUp', 2], ['adjustHat', 1.6]] },
   website: DESK,
+  app: POINT,
   ai: ROBOT,
   marketing: POINT,
   why: POINT,
@@ -118,6 +119,7 @@ function travel(dt: number) {
 
   if (world.reducedMotion) {
     Object.assign(me, { x: mark.x, y: mark.y, h: mark.h, face: JOBS[me.job].face * mark.point, here: true })
+    world.at = world.near = me.id
     return
   }
 
@@ -126,7 +128,7 @@ function travel(dt: number) {
   const ty = clamp(mark.y, Math.min(top + 60 + mark.h, hi), hi)
   // 0 at his mark … 1 keeping up along the edge
   const roam = smoothstep(Math.abs(mark.y - ty), 30, 190)
-  const escort = Math.min(mark.h, small ? 92 : vh * 0.3)
+  const escort = Math.min(mark.h, small ? 92 : vw < 1000 ? 130 : vh * 0.3)
   const side = escort * 0.42
   const tx = roam > 0.5 ? (mark.x < vw / 2 ? side : vw - side) : mark.x
   const size = lerp(mark.h, escort, roam)
@@ -170,6 +172,8 @@ function travel(dt: number) {
   const here = !me.walking && me.hop < 0 && roam < 0.05
   if (here && !me.here) me.t = 0
   me.here = here
+  world.at = here ? me.id : ''
+  world.near = !me.walking && me.hop < 0 ? me.id : ''
   const face = far > 0.3 ? Math.sign(dx) * 1.1 : here ? JOBS[me.job].face * mark.point : 0.12 * mark.point
   me.face = damp(me.face, face, 9, dt)
 }
@@ -194,13 +198,14 @@ function motion(dt: number): BobMotion {
   world.nod = Math.max(0, world.nod - dt * 1.2)
   return {
     anim,
-    side: anim === 'point' ? (mark?.point ?? 1) : 1,
+    side: anim === 'point' || anim === 'slice' || anim === 'give' ? (mark?.point ?? 1) : 1,
     look: { x: 0, y: 0 },
     phase: me.phase,
     surprise: 0,
     nod: me.id === 'contact' && world.formFocus ? world.nod : 0,
     delight: 0,
     action,
+    since: action ? now() - world.action!.from : 0,
     speaking: isSpeaking(),
     handsFree: me.here && def.prop === 'desk',
   }
@@ -237,6 +242,7 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
   const robot = useRef<THREE.Group>(null!)
   const greeted = useRef(new Set<string>())
   const last = useRef(0)
+  const hand = useRef(new THREE.Vector3())
   const camera = useThree((s) => s.camera)
   const width = useThree((s) => s.size.width)
 
@@ -262,6 +268,11 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
     const unit = me.h / TALL
     const k = (VIEW * unit) / width
     layer.current!.style.transform = `translate3d(${me.x - (VIEW * unit) / 2}px, ${me.y - (VIEW - FLOOR) * unit}px, 0) scale(${k})`
+    const act = actionActive(me.id)
+    if (act === 'give' || act === 'slice') {
+      const p = bob.current!.hand(point, hand.current).project(camera)
+      world.hand = { x: me.x + (p.x * VIEW * unit) / 2, y: me.y - (VIEW - FLOOR) * unit + ((1 - p.y) * VIEW * unit) / 2 }
+    }
     // his speech bubble sits beside his hat, on the side with more room
     const right = me.x < document.documentElement.clientWidth / 2
     const b = bubble.current!

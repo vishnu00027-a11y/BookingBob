@@ -1,16 +1,18 @@
 import { to } from '../lib/route'
 import { Cta, Dark, Faq, PageHero, Points, Row, Steps } from '../components/Blocks'
+import { DEAL, REGULAR, useOffer } from '../offer'
 import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
-import { Reel, Screens, Spread } from '../components/Visuals'
+import { Film, Reel, Screens, Shots, Spread, Wall } from '../components/Visuals'
 
 export default function Websites() {
+  const { live } = useOffer()
   return (
     <>
       <PageHero
         title="A website as good as the work you do."
         sub="We design and build websites that explain what you offer in seconds, look right on every screen, and make getting in touch the easy next step."
-        note="Starting at $699."
+        note={live ? `Starting at ${DEAL} for new customers.` : `Starting at ${REGULAR}.`}
         hello="Have a look around!"
         actions={
           <>
@@ -21,8 +23,9 @@ export default function Websites() {
           </>
         }
       >
-        <Spread clips={['burger', 'yacht', 'stride']} />
+        <Spread clips={['yacht', 'deepfrost', 'hifire', 'stride', 'burger']} />
       </PageHero>
+      <Film name="aera-film" />
       <Points
         title="Everything a good website has to get right."
         items={[
@@ -34,6 +37,14 @@ export default function Websites() {
           { title: 'Room to grow.', body: 'Start with what you need today. Add pages, bookings or a shop when you’re ready.' },
         ]}
       />
+      <section className="block">
+        <div className="wrap head" data-in>
+          <h2 className="h2">No two look alike.</h2>
+          <p className="lead">A restaurant, a jeweler and a fashion label shouldn’t share a layout. Each site takes its look from the business behind it.</p>
+        </div>
+        <Shots clips={['dimsum', 'mire', 'gold', 'tabiji', 'maison', 'hushfall']} />
+        <Wall rows={['row-2', 'wall-2']} />
+      </section>
       <Row
         id="screens"
         job="desk"
@@ -46,7 +57,7 @@ export default function Websites() {
         title="Nobody remembers a template."
         lead="When every business in town uses the same layout, customers compare prices. When yours stands out, they compare everyone else to you."
       >
-        <Reel star="kyne">
+        <Reel clips={['kyne', 'butterly', 'florist', 'village', 'climate', 'aera', 'gelato', 'morello', 'blendy']}>
           <BobMark id="reel" job="why" />
         </Reel>
       </Dark>
@@ -64,7 +75,7 @@ export default function Websites() {
       />
       <Faq
         items={[
-          { q: 'What do I get for $699?', a: 'A professionally designed website for a business with straightforward needs. The final price depends on the number of pages, the content and any extra features. You’ll know it before we start.' },
+          { q: 'What does a website cost?', a: 'Websites start at $1,399, or $699 with our new customer offer. That’s a professionally designed website for a business with straightforward needs. The final price depends on the number of pages, the content and any extra features. You’ll know it before we start.' },
           { q: 'I already have a website. Can you improve it?', a: 'Yes. Send us the address in the form below. Sometimes a redesign is right, and sometimes a few focused changes do more. We’ll tell you which we’d choose.' },
           { q: 'Do I need to write the text and find photos?', a: 'No, but your knowledge helps. We ask the right questions and turn your answers into copy. If you have good photos of your work, use them: nothing is more convincing.' },
           { q: 'How long does it take?', a: 'It depends on the size of the site and how quickly we get your details and feedback. Your quote comes with a timeline, so you can plan around it.' },

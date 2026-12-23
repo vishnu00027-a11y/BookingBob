@@ -66,21 +66,22 @@ export default function WhyPage() {
       <Row
         id="together"
         job="desk"
-        title="Three services. One goal."
-        body="Marketing brings people in. Your website convinces them. AI makes sure nobody waits for an answer. Start with any one of them."
+        title="Four services. One goal."
+        body="Marketing brings people in. Your website convinces them. An app keeps them close. AI makes sure nobody waits for an answer. Start with any one of them."
       >
-        <Fan />
+        <Fan clips={['morello', 'butterly', 'maison']} />
       </Row>
       <div className="wrap links" data-in>
         <PageLink page="/websites">Websites</PageLink>
+        <PageLink page="/app-development">Apps</PageLink>
         <PageLink page="/ai-automation">AI Automation</PageLink>
         <PageLink page="/digital-marketing">Digital Marketing</PageLink>
       </div>
       <Faq
         items={[
-          { q: 'What is BookingBob?', a: 'BookingBob is a team that builds websites, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $699. AI and marketing are quoted around your business.' },
+          { q: 'What is BookingBob?', a: 'BookingBob is a team that builds websites and apps, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $1,399, or $699 with our new customer offer. Apps, AI and marketing are quoted around your business.' },
           { q: 'What kind of businesses do you work with?', a: 'Small and growing ones: shops, restaurants, trades, studios, clinics, online stores. If customers look you up before they buy, we can help.' },
-          { q: 'Do I have to take all three services?', a: 'No. Most people start with one. The others are there when they make sense.' },
+          { q: 'Do I have to take every service?', a: 'No. Most people start with one. The others are there when they make sense.' },
           { q: 'I’m not good with technology. Is that a problem?', a: 'Not at all. You explain your business, we handle the technical part and tell you in plain words what you need to know.' },
           { q: 'Who is Bob?', a: 'Our builder. He has been walking next to you this whole time. Click him, he waves.' },
         ]}

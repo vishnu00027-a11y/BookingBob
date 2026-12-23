@@ -14,10 +14,33 @@ const SUPABASE_URL = 'https://rqozsbdxsaynnfxlkkpi.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_QVxILfgnP9uVsFFQGN_KwQ_Yf4wG9rh'
 
 type Enquiry = { business: string; email: string; website: string; services: string; page: string }
+type Coupon = { ok: boolean; note: string }
 
 const reply = (status: number, body: object) => Response.json(body, { status })
 
-async function sendEmail(e: Enquiry) {
+/** the new customer offer: keep in step with src/offer.ts */
+const CODE = 'NEWBOB50'
+const LASTS = 24 * 60 * 60 * 1000
+
+/**
+ * Whether the coupon came in time. The ages are what the visitor's browser
+ * remembers, so this is a guide: somebody could have cleared it and begun again.
+ */
+function coupon(code: string, offer: unknown): Coupon | null {
+  if (!code) return null
+  if (code.toUpperCase() !== CODE) return { ok: false, note: `Unknown code "${code}": no discount` }
+  const { began, claimed } = Object(offer) as { began?: unknown; claimed?: unknown }
+  const age = (v: unknown) => (typeof v === 'number' && v >= 0 && v < 1e12 ? v : null)
+  const time = (ms: number) => `${new Date(Date.now() - ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+  const [b, c] = [age(began), age(claimed)]
+  if (b === null) return { ok: false, note: `${CODE}, but without a start time: check before honouring it` }
+  const when = `first visit ${time(b)}, ${c === null ? 'typed in without claiming' : `claimed ${time(c)}`}`
+  return b <= LASTS
+    ? { ok: true, note: `${CODE} IN TIME: website from $699 instead of $1,399 (${when})` }
+    : { ok: false, note: `${CODE} TOO LATE: the regular $1,399 applies (${when})` }
+}
+
+async function sendEmail(e: Enquiry, c: Coupon | null) {
   const key = process.env.RESEND_API_KEY
   if (!key) throw new Error('RESEND_API_KEY is not set')
   const res = await fetch('https://api.resend.com/emails', {
@@ -34,6 +57,7 @@ async function sendEmail(e: Enquiry) {
         `Email: ${e.email}`,
         `Current website: ${e.website || 'none given'}`,
         `Interested in: ${e.services || 'not specified'}`,
+        ...(c ? [`Coupon: ${c.note}`] : []),
         `Sent from: ${e.page}`,
         '',
         'Reply to this email to answer them.',
@@ -82,7 +106,10 @@ export async function POST(request: Request) {
   if (!enquiry.business || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(enquiry.email))
     return reply(400, { error: 'A business name and email address are needed' })
 
-  const emailed = await worked('Email', sendEmail(enquiry))
+  const c = coupon(text('code', 40), data.offer)
+  const emailed = await worked('Email', sendEmail(enquiry, c))
+  // the table has no column for it, so the copy carries it with the services
+  if (c) enquiry.services = `${enquiry.services} [${CODE}: ${c.ok ? 'in time' : 'not valid'}]`.trim().slice(0, 200)
   const saved = await worked('Saving', keepCopy(enquiry, emailed))
   return emailed || saved ? reply(200, { ok: true }) : reply(502, { error: 'Not delivered' })
 }

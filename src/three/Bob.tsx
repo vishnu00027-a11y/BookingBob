@@ -26,7 +26,7 @@ const KEYS = [
   'bShX', 'bShZ', 'bElX', 'bElZ',
   'aHipX', 'aKnee', 'bHipX', 'bKnee',
   'aGrip', 'bGrip',
-  'board', 'finger', 'open', 'thumb', 'hatX', 'hatY',
+  'board', 'finger', 'open', 'thumb', 'slip', 'hatX', 'hatY',
   'brow', 'mouth', 'squint', 'wink', 'gazeX', 'gazeY',
 ] as const
 type Key = (typeof KEYS)[number]
@@ -300,8 +300,50 @@ function lookAround(t: number): Pose {
   return p
 }
 
-const POSES: Record<Anim, (t: number, phase: number) => Pose> = {
+/** A big karate chop through whatever is beside him (`s`: seconds since he began) */
+function slice(t: number, _ph: number, s: number): Pose {
+  const p = idle(t)
+  const k = smooth(0.45, 0.62, s)
+  p.aShZ = THREE.MathUtils.lerp(2.75, 1.0, k)
+  p.aShX = -0.35
+  p.aElX = 0
+  p.aElZ = 0.45 * (1 - k)
+  p.open = 1
+  p.lean = THREE.MathUtils.lerp(0.09, -0.1, k)
+  p.twist = THREE.MathUtils.lerp(-0.22, 0.2, k)
+  p.headY = 0.5
+  p.headX = -0.12 + k * 0.16
+  p.gazeX = 0.6
+  p.brow = 0.8
+  p.mouth = 0.8
+  p.aKnee = p.bKnee = 0.25 * k
+  p.aHipX = p.bHipX = -0.12 * k
+  return p
+}
+
+/** Tears a slip off his clipboard and holds it out */
+function give(t: number, _ph: number, s: number): Pose {
+  const p = idle(t)
+  const k = smooth(0.4, 0.62, s)
+  p.aShX = THREE.MathUtils.lerp(-1.3, -0.65, k)
+  p.aShZ = THREE.MathUtils.lerp(-0.12, 1.25, k)
+  p.aElX = THREE.MathUtils.lerp(-0.55, -0.1, k)
+  p.aElZ = 0.1 * k
+  p.headX = 0.25 * (1 - k)
+  p.headY = 0.35 * k
+  p.gazeY = -0.6 * (1 - k)
+  p.gazeX = 0.5 * k
+  p.lean = -0.07 * k
+  p.brow = 0.7
+  p.mouth = 0.8
+  // on its way to the page after that
+  p.slip = s > 0.3 && s < 1.15 ? 1 : 0
+  return p
+}
+
+const POSES: Record<Anim, (t: number, phase: number, since: number) => Pose> = {
   idle, walk, jump, wave, type, point, celebrate, thumbsUp, think, checkWatch, adjustHat, stretch, lookAround,
+  slice, give,
 }
 
 /** Mirror a pose so the other arm leads (e.g. point to screen-left). */
@@ -467,6 +509,8 @@ export type BobMotion = {
   delight: number
   /** a one-off action is playing (opens his mouth for the moment) */
   action: Anim | null
+  /** seconds since it began */
+  since: number
   speaking: boolean
   /** his notes are put away (he is at his desk) */
   handsFree: boolean
@@ -477,7 +521,11 @@ export type BobMotion = {
  * before it is drawn, so everything that carries over from frame to frame
  * (springs, blinks, glances) is kept per section, under a key.
  */
-export type BobHandle = { pose: (key: string, mo: BobMotion, t: number, dt: number, camera: THREE.Camera) => void }
+export type BobHandle = {
+  pose: (key: string, mo: BobMotion, t: number, dt: number, camera: THREE.Camera) => void
+  /** where a hand is, in the scene */
+  hand: (side: 1 | -1, out: THREE.Vector3) => THREE.Vector3
+}
 
 const HIP_Y = 1.22
 
@@ -525,6 +573,8 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
     fingerA: useRef<THREE.Group>(null!),
     fingerB: useRef<THREE.Group>(null!),
     thumbA: useRef<THREE.Group>(null!),
+    slipA: useRef<THREE.Group>(null!),
+    slipB: useRef<THREE.Group>(null!),
     openA: useRef<THREE.Group>(null!),
     openB: useRef<THREE.Group>(null!),
     aWrist: useRef<THREE.Group>(null!),
@@ -544,11 +594,11 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
     })
   }, [])
 
-  useImperativeHandle(handle, () => ({ pose: (key, mo, t, dt, camera) => {
+  useImperativeHandle(handle, () => ({ hand: (side, out) => (side === 1 ? r.aWrist : r.bWrist).current.getWorldPosition(out), pose: (key, mo, t, dt, camera) => {
     let st = states.current.get(key)
     if (!st) states.current.set(key, (st = newState()))
     const { cur, vel, lookSm, read, talk, act, blink, sacc, mouthSm } = st
-    let target = POSES[mo.anim](t, mo.phase)
+    let target = POSES[mo.anim](t, mo.phase, mo.since)
     if (mo.handsFree) {
       // no clipboard: arms that would hold it hang relaxed (or swing, walking)
       const swing = mo.anim === 'walk' ? Math.sin(mo.phase) * 0.6 : 0
@@ -558,12 +608,16 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
     }
     if (mo.side === -1 && mo.anim !== 'walk') target = mirror(target)
     const c = cur.current
-    const fast = mo.anim === 'walk' || mo.anim === 'jump' || mo.anim === 'celebrate' || mo.anim === 'type' || mo.anim === 'wave'
+    const fast = mo.anim === 'walk' || mo.anim === 'jump' || mo.anim === 'celebrate' || mo.anim === 'type' || mo.anim === 'wave' || mo.anim === 'give'
     // critically damped springs: joints ease in and out of every pose instead of
     // jumping off at full speed (which is what made the motion look robotic)
-    const w = fast ? 12 : 7.5
+    const w = mo.anim === 'slice' ? 17 : fast ? 12 : 7.5
     const v = vel.current
     for (const k of KEYS) {
+      if (k === 'slip') {
+        c[k] = target[k]
+        continue
+      }
       if (k === 'gazeX' || k === 'gazeY') {
         c[k] = THREE.MathUtils.damp(c[k], target[k], 10, dt)
         continue
@@ -604,7 +658,7 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
     // hello and while he walks or jogs between sections; a few actions keep
     // their own target (his watch, the blueprint he points at, his laptop).
     const atCamera = mo.anim === 'wave' || mo.anim === 'walk' || mo.anim === 'jump'
-    const own = mo.anim === 'checkWatch' || mo.anim === 'point' || mo.anim === 'type'
+    const own = mo.anim === 'checkWatch' || mo.anim === 'point' || mo.anim === 'type' || mo.anim === 'slice' || mo.anim === 'give'
     const readT = atCamera || own || mo.handsFree ? 0 : 1
     // looking up is immediate (it has to land with the wave); settling back
     // down to the sheet is unhurried
@@ -654,6 +708,13 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
     vis(r.fingerA.current, mo.side === 1 ? c.finger : 0)
     vis(r.fingerB.current, mo.side === -1 ? c.finger : 0)
     vis(r.thumbA.current, c.thumb)
+    vis(r.slipA.current, mo.side === 1 ? c.slip : 0)
+    vis(r.slipB.current, mo.side === -1 ? c.slip : 0)
+    if (c.slip) {
+      // however the arm turns, the slip stays upright and towards the camera
+      const slip = mo.side === 1 ? r.slipA.current : r.slipB.current
+      slip.parent!.getWorldQuaternion(slip.quaternion).invert()
+    }
     const open = THREE.MathUtils.clamp(c.open, 0, 1)
     vis(r.openA.current, mo.side === 1 ? open : 0)
     vis(r.openB.current, mo.side === -1 ? open : 0)
@@ -810,8 +871,8 @@ export function Bob({ handle }: { handle: React.RefObject<BobHandle | null> }) {
             <GripFingers m={m} side={-1} innerRef={r.bGripF} />
           </group>
 
-          <Arm m={m} side={1} sh={r.aSh} el={r.aEl} wrist={r.aWrist} nubs={r.aNubs} finger={r.fingerA} open={r.openA} thumb={r.thumbA} watch />
-          <Arm m={m} side={-1} sh={r.bSh} el={r.bEl} wrist={r.bWrist} nubs={r.bNubs} finger={r.fingerB} open={r.openB} />
+          <Arm m={m} side={1} sh={r.aSh} el={r.aEl} wrist={r.aWrist} nubs={r.aNubs} finger={r.fingerA} open={r.openA} thumb={r.thumbA} watch><Slip m={m} innerRef={r.slipA} /></Arm>
+          <Arm m={m} side={-1} sh={r.bSh} el={r.bEl} wrist={r.bWrist} nubs={r.bNubs} finger={r.fingerB} open={r.openB}><Slip m={m} innerRef={r.slipB} /></Arm>
 
           {/* neck */}
           <mesh material={m.skin} position={[0, 1.05, 0]}>
@@ -871,6 +932,27 @@ function Leg({ m, side, hip, knee }: { m: M; side: 1 | -1; hip: R; knee: R }) {
             </mesh>
           ))}
         </group>
+      </group>
+    </group>
+  )
+}
+
+/** the coupon, fresh off the clipboard: held up, always facing the visitor (see pose) */
+function Slip({ m, innerRef }: { m: M; innerRef: R }) {
+  return (
+    <group ref={innerRef} scale={0.0001}>
+      <group position={[0, 0.27, 0.13]} rotation={[0, 0, 0.12]}>
+        <mesh material={m.watchFace}>
+          <boxGeometry args={[0.6, 0.36, 0.014]} />
+        </mesh>
+        <mesh material={m.overallsDark} position={[-0.07, -0.01, 0]} userData={{ noShadow: true }}>
+          <boxGeometry args={[0.32, 0.09, 0.02]} />
+        </mesh>
+        {[-0.12, -0.04, 0.04, 0.12].map((y) => (
+          <mesh key={y} material={m.overallsDark} position={[0.18, y, 0]} userData={{ noShadow: true }}>
+            <boxGeometry args={[0.012, 0.045, 0.02]} />
+          </mesh>
+        ))}
       </group>
     </group>
   )

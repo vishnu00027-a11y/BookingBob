@@ -8,7 +8,7 @@ const REASONS = [
   { title: 'Get noticed.', body: 'Build visibility where your potential customers are looking.' },
 ]
 
-/** The one dark section: grey look-alikes slide past, one site holds the eye. */
+/** The one dark section: a row of sites, lit up one after the other. */
 export default function Why() {
   return (
     <section id="why" className="why">
@@ -19,7 +19,7 @@ export default function Why() {
           business.
         </p>
       </div>
-      <Reel star="gelato">
+      <Reel clips={['hifire', 'gelato', 'aera', 'stride', 'butterly', 'yacht', 'maison', 'burger', 'deepfrost']}>
         <BobMark id="why" />
       </Reel>
       <ul className="reasons wrap">

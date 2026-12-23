@@ -16,10 +16,11 @@ import { PAGES, SITE, type Path } from './src/pages/meta.ts'
 const ORG = `${SITE}/#organization`
 const SERVICES: Partial<Record<Path, string>> = {
   '/websites': 'Website Design & Development',
+  '/app-development': 'App Development',
   '/ai-automation': 'AI Customer Service Automation',
   '/digital-marketing': 'Digital Marketing',
 }
-const LABELS: Partial<Record<Path, string>> = { ...SERVICES, '/pricing': 'Pricing', '/why-bookingbob': 'Why BookingBob' }
+const LABELS: Partial<Record<Path, string>> = { ...SERVICES, '/pricing': 'Pricing', '/why-bookingbob': 'Why BookingBob', '/about': 'About Us', '/privacy-policy': 'Privacy Policy' }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const text = (html: string) =>
@@ -71,7 +72,7 @@ function structuredData(path: Path, faq: Question[]) {
         url: SITE + page,
         provider: { '@id': ORG },
         ...(page === '/websites' && {
-          offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: 699, priceCurrency: 'USD' } },
+          offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: 1399, priceCurrency: 'USD' } },
         }),
       })
   if (faq.length)
@@ -108,7 +109,7 @@ function llms(faqs: Map<Path, Question[]>, full: boolean) {
   const lines = [
     '# BookingBob',
     '',
-    '> BookingBob builds websites, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $699 (USD). AI automation and digital marketing are quoted per project.',
+    '> BookingBob builds websites and apps, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $1,399 (USD), or $699 for new customers who claim the offer and send their request within 24 hours of their first visit. Apps, AI automation and digital marketing are quoted per project.',
     '',
     '## Services',
     '',
@@ -116,7 +117,7 @@ function llms(faqs: Map<Path, Question[]>, full: boolean) {
     '',
     '## More',
     '',
-    ...(['/', '/pricing', '/why-bookingbob'] as Path[]).map(link),
+    ...(['/', '/pricing', '/why-bookingbob', '/about', '/privacy-policy'] as Path[]).map(link),
   ]
   if (!full) lines.push(`- [All questions and answers](${SITE}/llms-full.txt): every question answered on the site, in one file`)
   else

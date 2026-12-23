@@ -8,23 +8,31 @@ import { useSyncExternalStore } from 'react'
 export type Anim =
   | 'idle' | 'walk' | 'jump' | 'wave' | 'type' | 'point' | 'celebrate'
   | 'thumbsUp' | 'think' | 'checkWatch' | 'adjustHat' | 'stretch' | 'lookAround'
-export type ServiceId = 'website' | 'ai' | 'marketing'
+  | 'slice' | 'give'
+export type ServiceId = 'website' | 'app' | 'ai' | 'marketing'
 
 /** the services, in the order they are presented (`short` is for the form) */
 export const SERVICES: { id: ServiceId; name: string; short: string }[] = [
   { id: 'website', name: 'Website Design & Development', short: 'Website' },
+  { id: 'app', name: 'App Development', short: 'App' },
   { id: 'ai', name: 'AI Customer Service Automation', short: 'AI automation' },
   { id: 'marketing', name: 'Digital Marketing', short: 'Digital marketing' },
 ]
 
 /** what Bob can be busy with where he stops (see BobMark.tsx and JOBS in BobStage.tsx) */
 export type JobId =
-  | 'hero' | 'value' | 'website' | 'ai' | 'marketing' | 'why' | 'pricing' | 'contact'
+  | 'hero' | 'value' | 'website' | 'app' | 'ai' | 'marketing' | 'why' | 'pricing' | 'contact'
   | 'desk' | 'robot' | 'point' | 'think'
 
 export const world = {
   /** a one-off action asked of the Bob in one spot */
-  action: null as null | { spot: string; anim: Anim; until: number },
+  action: null as null | { spot: string; anim: Anim; from: number; until: number },
+  /** the mark Bob is standing at, or '' while he is on his way */
+  at: '',
+  /** the mark he belongs to and is standing still for, even if it is a little off screen */
+  near: '',
+  /** where his free hand is on the page while he cuts or gives something */
+  hand: null as null | { x: number; y: number },
   /** visitor is in the contact form: Bob types along */
   formFocus: false,
   /** 0..1, pulses when the visitor types: Bob nods along */
@@ -35,7 +43,7 @@ export const world = {
 export const now = () => performance.now() / 1000
 
 export function play(spot: string, anim: Anim, seconds = 1.6) {
-  if (!world.reducedMotion) world.action = { spot, anim, until: now() + seconds }
+  if (!world.reducedMotion) world.action = { spot, anim, from: now(), until: now() + seconds }
 }
 
 export function actionActive(spot: string): Anim | null {

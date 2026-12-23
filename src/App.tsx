@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState
 import Lenis from 'lenis'
 import { world } from './lib/store'
 import { jumpTo, setLenis } from './lib/scroll'
+import { runOffer } from './offer'
 import { watchReveals } from './lib/fx'
 import { loadBob } from './lib/loading'
 import { arrival, usePath } from './lib/route'
@@ -10,10 +11,13 @@ import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Websites from './pages/Websites'
+import Apps from './pages/Apps'
 import Ai from './pages/Ai'
 import Marketing from './pages/Marketing'
 import PricingPage from './pages/PricingPage'
 import WhyPage from './pages/WhyPage'
+import AboutPage from './pages/AboutPage'
+import PrivacyPage from './pages/PrivacyPage'
 
 // the page never waits for Bob: his 3D arrives after the first paint
 const BobStage = lazy(loadBob)
@@ -32,10 +36,13 @@ class WithoutBob extends Component<{ children: ReactNode }, { failed: boolean }>
 const VIEWS: Record<Path, ComponentType> = {
   '/': Home,
   '/websites': Websites,
+  '/app-development': Apps,
   '/ai-automation': Ai,
   '/digital-marketing': Marketing,
   '/pricing': PricingPage,
   '/why-bookingbob': WhyPage,
+  '/about': AboutPage,
+  '/privacy-policy': PrivacyPage,
 }
 
 export default function App() {
@@ -44,6 +51,7 @@ export default function App() {
   const first = useRef(true)
   const [showBob, setShowBob] = useState(false)
   useEffect(() => setShowBob(true), [])
+  useEffect(runOffer, [])
 
   useEffect(() => {
     if (world.reducedMotion) return

@@ -3,14 +3,20 @@ import { SERVICES, type ServiceId } from '../lib/store'
 import type { Path } from '../pages/meta'
 import { PageLink } from './Blocks'
 import BobMark from './BobMark'
-import { Chat, Fan, Search } from './Visuals'
+import { Chat, Fan, Phones, Search } from './Visuals'
 
 const COPY: Record<ServiceId, { body: string; cta: string; page: Path; visual: ReactNode }> = {
   website: {
     body: 'Websites that make your business look credible, communicate your value, and give customers a reason to choose you.',
     cta: 'Explore Website Services',
     page: '/websites',
-    visual: <Fan />,
+    visual: <Fan clips={['deepfrost', 'chocolate', 'aera']} />,
+  },
+  app: {
+    body: 'Apps for iPhone and Android that your customers understand the first time they open them, and enjoy opening again.',
+    cta: 'Explore App Development',
+    page: '/app-development',
+    visual: <Phones />,
   },
   ai: {
     body: 'Respond faster, handle repetitive enquiries, capture leads, and give your customers a better experience with intelligent automation.',
@@ -22,7 +28,7 @@ const COPY: Record<ServiceId, { body: string; cta: string; page: Path; visual: R
     body: 'Reach the right audience, improve your visibility, and turn your online presence into a consistent source of business opportunities.',
     cta: 'Explore Marketing',
     page: '/digital-marketing',
-    visual: <Search />,
+    visual: <Search site="florist" />,
   },
 }
 

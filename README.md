@@ -2,11 +2,12 @@
 
 > Your business is better than your website makes it look.
 
-The homepage for BookingBob's three services: websites (from $699), AI customer service and digital marketing.
+The homepage for BookingBob's four services: websites (from $1,399, or $699 with the new customer offer: see `src/offer.ts`), apps, AI customer service and digital marketing.
 Finished websites, recorded and always moving, carry the page. One 3D builder, Bob, walks and hops from section to
 section as you scroll.
 
-Pages: `/`, `/websites`, `/ai-automation`, `/digital-marketing`, `/pricing` and `/why-bookingbob`. They change
+Pages: `/`, `/websites`, `/app-development`, `/ai-automation`, `/digital-marketing`, `/pricing`, `/why-bookingbob`, `/about` and
+`/privacy-policy`. They change
 without a reload, so the same Bob walks from one to the next.
 
 ```bash
@@ -73,6 +74,10 @@ with its own title, description, canonical address and structured data, plus `si
 `llms-full.txt`. The questions in the structured data are read from the page's own FAQ, so there is nothing to keep in sync.
 Components are therefore also rendered without a browser: use `window` only in effects or behind a check.
 Directory listing copy and status: `docs/directory-listings.md`.
+
+Customer quotes go in `src/testimonials.ts` (real ones only; while it is empty the section points to Trustpilot). What each
+service includes and costs is in `src/components/Offers.tsx`. If the form, hosting or tracking changes, update
+`src/pages/PrivacyPage.tsx`.
 
 To add a page: add it to `pages/meta.ts`, write it in `pages/`, and list it in `App.tsx`. The build gives every page
 its own HTML file with its own title and description, so direct links work on any static host.

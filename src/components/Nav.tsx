@@ -6,10 +6,11 @@ import { HardHat } from './Icons'
 
 const LINKS: { page: Path; label: string }[] = [
   { page: '/websites', label: 'Websites' },
+  { page: '/app-development', label: 'Apps' },
   { page: '/ai-automation', label: 'AI Automation' },
   { page: '/digital-marketing', label: 'Marketing' },
   { page: '/pricing', label: 'Pricing' },
-  { page: '/why-bookingbob', label: 'Why BookingBob' },
+  { page: '/about', label: 'About' },
 ]
 
 export default function Nav() {

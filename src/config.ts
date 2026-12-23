@@ -10,7 +10,16 @@
  */
 export const CONTACT_EMAIL = 'hello@bookingbob.store'
 
-export type ContactRequest = { business: string; link: string; email: string; services: string[] }
+export type ContactRequest = {
+  business: string
+  link: string
+  email: string
+  services: string[]
+  /** coupon code, or '' */
+  code: string
+  /** milliseconds since this visitor's offer began and was claimed */
+  offer?: { began: number; claimed: number | null }
+}
 
 /** Sends the contact form to api/contact.ts. Throws unless it was received, so a lost enquiry never looks sent. */
 export async function submitRequest(req: ContactRequest) {
@@ -24,6 +33,8 @@ export async function submitRequest(req: ContactRequest) {
       website: req.link,
       services: req.services.join(', '),
       page: window.location.href,
+      code: req.code,
+      offer: req.offer,
     }),
   })
   if (!res.ok) throw new Error(`The form answered ${res.status}`)

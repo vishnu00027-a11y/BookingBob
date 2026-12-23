@@ -4,14 +4,37 @@ import { IconCheck, IconSearch } from './Icons'
 
 type Vars = React.CSSProperties & Record<`--${string}`, number | string>
 
-/** three real sites that fan out like cards as they scroll in */
-export function Fan() {
+/** three sites that fan out like cards as they scroll in */
+export function Fan({ clips }: { clips: string[] }) {
   const ref = useProgress<HTMLDivElement>()
   return (
     <div className="fan" ref={ref}>
-      <Clip name="climate" />
-      <Clip name="chocolate" />
-      <Clip name="morello" />
+      {clips.map((name) => (
+        <Clip name={name} key={name} />
+      ))}
+    </div>
+  )
+}
+
+/** one recording that grows to the full width of the window as it scrolls in */
+export function Film({ name }: { name: string }) {
+  const ref = useProgress<HTMLDivElement>()
+  return (
+    <div className="film" ref={ref} aria-hidden>
+      <Clip name={name} />
+    </div>
+  )
+}
+
+/** a wall of finished websites, all moving; the rows slide apart as you scroll */
+export function Wall({ rows, eager }: { rows: [string, string]; eager?: boolean }) {
+  const ref = useProgress<HTMLDivElement>()
+  return (
+    <div className="wall" ref={ref} aria-hidden>
+      <div className="wall__tilt">
+        <Clip name={rows[0]} className="wall__row" eager={eager} />
+        <Clip name={rows[1]} className="wall__row wall__row--back" eager={eager} />
+      </div>
     </div>
   )
 }
@@ -43,13 +66,18 @@ export function Chat() {
 }
 
 /** someone searches, and the business with the better presence rises to the top */
-const QUERY = 'florist near me'
-const SEARCH_BEATS = [500, ...QUERY.split('').map(() => 85), 500, 900, 5200]
-export function Search() {
-  const [ref, step] = useSteps<HTMLDivElement>(SEARCH_BEATS)
-  const typed = QUERY.slice(0, step)
-  const results = step > QUERY.length
-  const risen = step > QUERY.length + 1
+const FOUND = {
+  florist: 'florist near me',
+  'hifire-menu': 'pizza near me',
+}
+const beats = (q: string) => [500, ...q.split('').map(() => 85), 500, 900, 5200]
+const SEARCH_BEATS = { florist: beats(FOUND.florist), 'hifire-menu': beats(FOUND['hifire-menu']) }
+export function Search({ site }: { site: keyof typeof FOUND }) {
+  const [ref, step] = useSteps<HTMLDivElement>(SEARCH_BEATS[site])
+  const query = FOUND[site]
+  const typed = query.slice(0, step)
+  const results = step > query.length
+  const risen = step > query.length + 1
   return (
     <div className="search" ref={ref} aria-hidden>
       <p className="search__bar glass">
@@ -58,7 +86,7 @@ export function Search() {
       </p>
       <ol className={`search__list ${results ? 'is-on' : ''} ${risen ? 'is-risen' : ''}`}>
         <li className="is-you">
-          <Clip name="florist" />
+          <Clip name={site} />
           <b>Your business</b>
         </li>
         <li />
@@ -101,6 +129,36 @@ export function Screens() {
   )
 }
 
+/** an app on a phone */
+export const Phone = ({ name }: { name: string }) => (
+  <div className="phone">
+    <Clip name={name} eager />
+  </div>
+)
+
+/** two apps on three phones; the outer ones drift as you scroll */
+export function Phones() {
+  const ref = useProgress<HTMLDivElement>()
+  return (
+    <div className="phones" ref={ref} aria-hidden>
+      <Phone name="run-1" />
+      <Phone name="pip" />
+      <Phone name="run-2" />
+    </div>
+  )
+}
+
+/** a grid of sites, all moving */
+export function Shots({ clips }: { clips: string[] }) {
+  return (
+    <div className="shots wrap" aria-hidden>
+      {clips.map((name) => (
+        <Clip name={name} key={name} />
+      ))}
+    </div>
+  )
+}
+
 /** the questions a business gets all day, drifting past */
 const ASKS = [
   ['Are you open today?', 'How much is a haircut?', 'Do you deliver?', 'Can I move my appointment?', 'Is there parking?', 'Do you take cards?'],
@@ -126,27 +184,23 @@ export function Asks() {
   )
 }
 
-/** one brand, cut for every place a customer might see it */
+/** every place a customer might see a business, each with its own recording */
+const PLACES = [
+  { label: 'Story', clip: 'pip' },
+  { label: 'Website', clip: 'aera' },
+  { label: 'Post', clip: 'hifire-post' },
+  { label: 'Ad', clip: 'soldout' },
+]
 export function Campaign() {
   const ref = useProgress<HTMLDivElement>()
   return (
     <div className="campaign" ref={ref} aria-hidden>
-      {['Story', 'Website', 'Post', 'Ad'].map((label) => (
+      {PLACES.map(({ label, clip }) => (
         <div key={label} className={`campaign__${label.toLowerCase()}`}>
-          <Clip name="blendy" eager />
+          <Clip name={clip} eager />
           <b>{label}</b>
         </div>
       ))}
-    </div>
-  )
-}
-
-/** the price is a window onto moving websites */
-export function PriceWindow() {
-  return (
-    <div className="price">
-      <Clip name="price" />
-      <span>$699+</span>
     </div>
   )
 }
@@ -166,21 +220,30 @@ export function Line({ children }: { children: string }) {
   )
 }
 
-/** grey look-alikes slide past, one site holds the eye */
-export function Reel({ star, children }: { star: string; children?: React.ReactNode }) {
-  const ref = useProgress<HTMLDivElement>()
+/** a row of finished sites; the light moves from one to the next. Nine, so the row never runs out on wide screens */
+const REEL_BEATS = Array.from({ length: 9 }, () => 2800)
+export function Reel({ clips, children }: { clips: string[]; children?: React.ReactNode }) {
+  const [ref, lit] = useSteps<HTMLDivElement>(REEL_BEATS)
+  const n = clips.length
+  const half = Math.floor(n / 2)
   return (
     <div className="reel" ref={ref}>
-      <div className="reel__past" aria-hidden>
-        {Array.from({ length: 9 }, (_, i) => (
-          <div className="dull" key={i}>
-            <i />
-            <i />
-            <i />
-          </div>
-        ))}
+      <div className="reel__row" aria-hidden>
+        {clips.map((name, i) => {
+          // places from the middle, going round: whoever leaves on the left comes back on the right
+          const o = ((i - lit + n + half) % n) - half
+          const a = Math.abs(o)
+          return (
+            <div
+              key={name}
+              className={o ? (a === half ? 'is-out' : '') : 'is-lit'}
+              style={{ '--x': Math.sign(o) * (a && 0.83 + (a - 1) * 0.62), zIndex: 9 - a } as Vars}
+            >
+              <Clip name={name} />
+            </div>
+          )
+        })}
       </div>
-      <Clip name={star} className="reel__star" />
       {children}
     </div>
   )

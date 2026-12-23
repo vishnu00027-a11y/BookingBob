@@ -37,6 +37,8 @@ export default function Clip({ name, className = '', eager }: { name: string; cl
   const seen = useRef(false)
   /** the folder to play from, once it is time to fetch the video */
   const [from, setFrom] = useState('')
+  /** the newer format failed halfway: browsers only try the next one if it fails at the start */
+  const [older, setOlder] = useState(false)
   const box = useInView<HTMLDivElement>((inView) => {
     const v = video.current
     seen.current = inView
@@ -53,8 +55,11 @@ export default function Clip({ name, className = '', eager }: { name: string; cl
   }, '150px')
   // the first start has to wait until the video has its address
   useEffect(() => {
-    if (from && seen.current && video.current) start(video.current)
-  }, [from])
+    const v = video.current
+    if (!from || !v) return
+    if (older) v.load()
+    if (seen.current) start(v)
+  }, [from, older])
   return (
     <div ref={box} className={`clip ${className}`} aria-hidden>
       <picture>
@@ -63,10 +68,10 @@ export default function Clip({ name, className = '', eager }: { name: string; cl
         <source media={PHONE} srcSet={`/work/small/${name}.jpg`} />
         <img src={`/work/${name}.jpg`} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
       </picture>
-      <video ref={video} muted loop playsInline disablePictureInPicture preload="none" tabIndex={-1}>
+      <video ref={video} muted loop playsInline disablePictureInPicture preload="none" tabIndex={-1} onError={() => setOlder(true)}>
         {from && (
           <>
-            <source src={`${from}/${name}.hevc.mp4`} type='video/mp4; codecs="hvc1.1.6.L150.B0"' />
+            {!older && <source src={`${from}/${name}.hevc.mp4`} type='video/mp4; codecs="hvc1.1.6.L150.B0"' />}
             <source src={`${from}/${name}.mp4`} type="video/mp4" />
           </>
         )}

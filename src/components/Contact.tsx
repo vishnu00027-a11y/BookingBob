@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { play, say, SERVICES, setInterest, useInterest, world } from '../lib/store'
+import { to } from '../lib/route'
+import { CODE, DEAL, offerAges, REGULAR, useOffer } from '../offer'
 import BobMark from './BobMark'
 import { IconCheck } from './Icons'
 import { CONTACT_EMAIL, submitRequest, type ContactRequest } from '../config'
 
-type Values = Pick<ContactRequest, 'business' | 'link' | 'email'>
+type Values = Pick<ContactRequest, 'business' | 'link' | 'email' | 'code'>
 type Field = keyof Values
-const EMPTY: Values = { business: '', link: '', email: '' }
+const EMPTY: Values = { business: '', link: '', email: '', code: '' }
 
 /** a web address, with or without https:// */
 const looksLikeLink = (v: string) => /^(https?:\/\/)?[^\s/$.?#]+\.[^\s]{2,}$/i.test(v)
@@ -19,6 +21,7 @@ function validate(v: Values): Partial<Record<Field, string>> {
   if (v.link.trim() && !looksLikeLink(v.link.trim())) e.link = 'That doesn’t look like a web address. Try something like yourbusiness.com.'
   if (!v.email.trim()) e.email = 'Where should we reply?'
   else if (!looksLikeEmail(v.email.trim())) e.email = 'That email looks off. Mind checking it?'
+  if (v.code.trim() && v.code.trim().toUpperCase() !== CODE) e.code = 'We don’t know that code. Check it, or leave this empty.'
   return e
 }
 
@@ -29,7 +32,11 @@ export default function Contact({
   title?: string
   lead?: string
 }) {
-  const [values, setValues] = useState<Values>(EMPTY)
+  const { live, claimed } = useOffer()
+  const [typed, setValues] = useState<Omit<Values, 'code'> & { code?: string }>({ business: '', link: '', email: '' })
+  // a claimed coupon fills itself in; none counts once the offer has ended
+  const values: Values = { ...typed, code: live ? (typed.code ?? (claimed ? CODE : '')) : '' }
+  const [used, setUsed] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle')
@@ -54,7 +61,7 @@ export default function Contact({
     if (status === 'sending') return
     const found = validate(values)
     setErrors(found)
-    setTouched({ business: true, link: true, email: true })
+    setTouched({ business: true, link: true, email: true, code: true })
     const first = (Object.keys(EMPTY) as Field[]).find((f) => found[f])
     if (first) {
       e.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
@@ -66,6 +73,8 @@ export default function Contact({
         business: values.business.trim(),
         link: values.link.trim(),
         email: values.email.trim(),
+        code: values.code.trim().toUpperCase(),
+        offer: values.code.trim() ? offerAges() : undefined,
         services: SERVICES.filter((s) => interest.includes(s.id)).map((s) => s.name),
       })
     } catch (err) {
@@ -75,6 +84,7 @@ export default function Contact({
     }
     setStatus('idle')
     setSent(true)
+    setUsed(!!values.code.trim())
     world.formFocus = false
     play('contact', 'celebrate', 2.6)
   }
@@ -120,13 +130,13 @@ export default function Contact({
               <h3>Message received!</h3>
               <p>
                 Thanks{values.business ? `, ${values.business.trim()}` : ''}. We’ll reply to{' '}
-                <strong>{values.email.trim()}</strong>.
+                <strong>{values.email.trim()}</strong>.{used && ` Your code ${CODE} is on the request.`}
               </p>
               <button
                 className="btn btn--line"
                 onClick={() => {
                   setSent(false)
-                  setValues(EMPTY)
+                  setValues({ business: '', link: '', email: '' })
                   setTouched({})
                   setErrors({})
                 }}
@@ -162,6 +172,14 @@ export default function Contact({
                 placeholder: 'you@yourbusiness.com',
                 required: true,
               })}
+              {live
+                ? field('code', 'Coupon Code (optional)', {
+                    type: 'text',
+                    autoComplete: 'off',
+                    autoCapitalize: 'characters',
+                    spellCheck: false,
+                  })
+                : claimed && <p className="form__fine">The offer has ended, so {CODE} no longer applies.</p>}
               <fieldset className="picks">
                 <legend>What do you need help with? (optional)</legend>
                 {SERVICES.map((s) => (
@@ -185,7 +203,10 @@ export default function Contact({
                   That didn’t go through. Please try again, or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
                 </p>
               ) : (
-                <p className="form__fine">Websites starting at $699.</p>
+                <p className="form__fine">
+                  Websites starting at {live ? `${DEAL} for new customers` : REGULAR}. We only use your details to reply: see our{' '}
+                  <a {...to('/privacy-policy')}>Privacy Policy</a>.
+                </p>
               )}
             </form>
           )}

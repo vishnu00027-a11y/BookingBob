@@ -760,7 +760,7 @@ h3 {
   color: #a1a1a6;
 }
 .reel {
-  --p: 0;
+  --w: min(42vw, 580px);
   position: relative;
   display: grid;
   place-items: center;
@@ -768,43 +768,42 @@ h3 {
   margin-top: 40px;
   overflow: clip;
 }
-.reel__past {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  gap: 26px;
-  transform: translate(-50%, -50%) translate3d(calc((0.5 - var(--p)) * 1500px), 0, 0);
-}
-.dull {
-  flex: none;
-  display: grid;
-  align-content: end;
-  gap: 12px;
-  width: 340px;
-  height: 212px;
-  padding: 24px;
-  border-radius: 20px;
-  background: #161617;
-}
-.dull i {
-  width: 70%;
-  height: 13px;
-  border-radius: 7px;
-  background: #2a2a2d;
-}
-.dull i:nth-child(2) {
-  width: 46%;
-}
-.dull i:nth-child(3) {
-  width: 30%;
-}
-.reel__star {
-  width: min(42vw, 580px);
+.reel__row {
+  position: relative;
+  width: var(--w);
   aspect-ratio: 16 / 9;
+}
+.reel__row > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  transform: translate3d(calc(var(--x) * 100%), 0, 0) scale(0.58);
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.9s;
+}
+/* the light arrives with the site */
+.reel__row > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   border-radius: 26px;
-  box-shadow: 0 0 0 10px #000, 0 0 130px 10px rgba(214, 160, 210, 0.42);
-  transform: scale(calc(0.8 + clamp(0, var(--p) * 2, 1) * 0.2));
+  box-shadow: 0 0 var(--glow, 130px) 10px rgba(214, 160, 210, 0.42);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.reel__row > .is-lit::before {
+  opacity: 1;
+}
+.reel__row > .is-lit {
+  opacity: 1;
+  transform: none;
+}
+.reel__row > .is-out {
+  opacity: 0;
+}
+.reel__row .clip {
+  height: 100%;
+  border-radius: 26px;
+  background: #161617;
 }
 .mark--why {
   left: calc(50% - min(21vw, 290px) - 120px);
@@ -860,7 +859,7 @@ h3 {
   font-size: clamp(90px, 29vw, 420px);
   font-weight: 700;
   letter-spacing: -0.055em;
-  line-height: 1;
+  line-height: 1.12; /* room for the tails of $ and , */
   text-align: center;
 }
 .price__foot {
@@ -871,10 +870,266 @@ h3 {
   min-height: 330px;
   text-align: center;
 }
+/* ---------- the new customer offer: the cut, the ticker, the coupon ---------- */
+.deal {
+  position: relative;
+}
+.deal__was {
+  height: 1.5em;
+  color: var(--muted);
+  font-size: clamp(17px, 1.45vw, 21px);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s, transform 0.7s var(--ease);
+}
+.deal__was.is-on {
+  opacity: 1;
+  transform: none;
+}
+.price b {
+  position: absolute;
+  inset: 0;
+  color: #000;
+  font-weight: inherit;
+  visibility: hidden;
+}
+.price__new {
+  font-size: 1.14em; /* fewer digits, same width */
+  line-height: 0.983;
+}
+.price:not([data-stage='whole']) span {
+  color: #fff; /* white here is invisible: the two halves take over */
+}
+.price[data-stage='cut'] b,
+.price[data-stage='done'] .price__new {
+  visibility: visible;
+}
+.price__top {
+  clip-path: polygon(-5% -20%, 105% -20%, 105% 62%, -5% 38%);
+}
+.price__low {
+  clip-path: polygon(-5% 38%, 105% 62%, 105% 120%, -5% 120%);
+}
+.price[data-from='left'] .price__top {
+  clip-path: polygon(-5% -20%, 105% -20%, 105% 38%, -5% 62%);
+}
+.price[data-from='left'] .price__low {
+  clip-path: polygon(-5% 62%, 105% 38%, 105% 120%, -5% 120%);
+}
+.price[data-stage='cut'] .price__low {
+  animation: price-low 0.8s 0.95s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+.price[data-stage='cut'] .price__top {
+  --slide: -4%;
+  animation: price-top 1s 0.95s both;
+}
+.price[data-from='left'][data-stage='cut'] .price__top {
+  --slide: 4%;
+}
+.price[data-stage='cut'] .price__new {
+  animation: price-new 0.9s 1.6s var(--ease) both;
+}
+@keyframes price-low {
+  to {
+    transform: translateY(105%) rotate(3deg);
+  }
+}
+@keyframes price-top {
+  35% {
+    transform: translate(var(--slide), 5%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  to {
+    transform: translate(calc(var(--slide) * 2), 125%) rotate(-4deg);
+  }
+}
+@keyframes price-new {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: none;
+  }
+}
+.price__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.price__line path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4px;
+}
+.price__line {
+  --hidden: inset(0 0 0 100%); /* drawn away from Bob's hand */
+  opacity: 0;
+}
+.price[data-from='left'] .price__line {
+  --hidden: inset(0 100% 0 0);
+}
+.price[data-stage='cut'] .price__line {
+  animation: price-line 0.75s 0.5s both;
+}
+@keyframes price-line {
+  from {
+    opacity: 1;
+    clip-path: var(--hidden);
+  }
+  45%,
+  60% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}
+.mark--cut {
+  right: max(5.5%, calc(50% - 660px));
+  bottom: 0;
+  height: clamp(150px, 19vw, 270px);
+}
+
+.claim {
+  margin-top: 22px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 20px;
+  min-height: 322px; /* the coupon's height, so nothing jumps when it comes */
+  opacity: 0; /* only fades: moving it would move Bob's mark inside */
+  transition: opacity 0.6s;
+}
+.claim.is-on {
+  opacity: 1;
+}
+.claim__line {
+  font-size: clamp(21px, 1.9vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.claim__fine {
+  max-width: 34em;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+.ticker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.ticker > span,
+.ticker > span > span {
+  display: flex;
+  gap: 3px;
+}
+.ticker > span {
+  gap: 9px;
+}
+.ticker i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.ticker b {
+  color: var(--ink);
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: ticker 0.35s var(--ease);
+}
+@keyframes ticker {
+  from {
+    transform: translateY(-90%);
+  }
+}
+/* the colons */
+.ticker > span > span + span::before {
+  content: ':';
+  align-self: center;
+  margin-right: 6px;
+}
+.claim__got {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.claim__got.is-coming {
+  visibility: hidden;
+}
+.ticket {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  border-radius: 24px;
+  outline: none;
+  background: var(--panel);
+  text-align: left;
+  /* a bite out of the top and bottom edge, where it would tear */
+  --stub: 136px;
+  mask:
+    radial-gradient(circle 11px at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket > div {
+  padding: 24px 30px;
+}
+.ticket > div:last-child {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: var(--stub);
+  padding-inline: 0;
+  border-left: 2px dashed var(--line);
+}
+.ticket p,
+.ticket s {
+  color: var(--muted);
+  font-size: 15px;
+}
+.ticket strong {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(32px, 3.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.ticket b {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.claim__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.claim__btns button {
+  min-width: 136px;
+}
+.hero__price-window .claim {
+  margin-top: 30px;
+}
 .mark--pricing {
   right: 15%;
   bottom: calc(var(--gap) * 0.7);
-  height: 330px;
+  height: 270px;
 }
 
 /* ==========================================================================
@@ -911,6 +1166,9 @@ main > .block:has(+ .contact) {
 .points > li:nth-child(3n),
 .offers > li:nth-child(3) {
   transition-delay: 0.16s;
+}
+.offers > li:nth-child(4) {
+  transition-delay: 0.24s;
 }
 /* he stands on the line above the last column */
 .floor {
@@ -1090,6 +1348,218 @@ main > .block:has(+ .contact) {
 .screens__phone .clip {
   aspect-ratio: 9 / 18.5;
   border-radius: 28px;
+}
+
+/* apps on phones */
+.phones {
+  --p: 0.2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 40px);
+  margin-top: clamp(40px, 7svh, 70px);
+  padding-bottom: 70px;
+  overflow-x: clip;
+}
+.phone {
+  flex: none;
+  width: clamp(170px, 19vw, 280px);
+  padding: 8px;
+  border-radius: clamp(30px, 3.2vw, 46px);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #48484a, var(--shadow);
+}
+.phone .clip {
+  aspect-ratio: 0.46;
+  background: #f6f6f6;
+  border-radius: clamp(23px, 2.7vw, 38px);
+}
+.phone:first-child:not(:last-child) {
+  transform: translateY(calc((0.55 - var(--p)) * 130px)) scale(0.88);
+}
+.phone:last-child:not(:first-child) {
+  transform: translateY(calc((var(--p) - 0.35) * 130px)) scale(0.88);
+}
+.service__visual .phones {
+  gap: 2%;
+  overflow: visible;
+  margin-top: 0;
+  padding-block: 40px;
+}
+.service__visual .phone {
+  width: 32%;
+  padding: 6px;
+  border-radius: clamp(22px, 2.5vw, 36px);
+}
+.service__visual .phone .clip {
+  border-radius: clamp(17px, 2.1vw, 30px);
+}
+.service__visual .phones--one .phone {
+  width: min(56%, 290px);
+  padding: 8px;
+  border-radius: 46px;
+}
+.service__visual .phones--one .clip {
+  border-radius: 38px;
+}
+
+/* many sites at once */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(14px, 2vw, 28px);
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.shots .clip {
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* what customers say */
+.quotes {
+  --side: max(var(--pad), calc((100vw - 1240px) / 2));
+  display: flex;
+  gap: 20px;
+  padding: 4px var(--side) 24px;
+  scroll-padding-inline: var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.quotes::-webkit-scrollbar {
+  display: none;
+}
+.quotes > li {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(80vw, 400px);
+  min-height: 270px;
+  padding: 32px;
+  border-radius: var(--r-card);
+  background: var(--panel);
+  scroll-snap-align: start;
+}
+.quotes h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: -0.016em;
+  line-height: 1.15;
+}
+.quotes p {
+  margin-top: auto;
+  padding-top: 28px;
+  font-size: 19px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.quotes figure {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+}
+.quotes blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+}
+.quotes figcaption {
+  margin-top: auto;
+  padding-top: 28px;
+  color: var(--muted);
+}
+.quotes b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+.reviews {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 20px;
+}
+.reviews__nav {
+  display: flex;
+  gap: 10px;
+}
+.reviews__nav.is-still {
+  display: none;
+}
+.reviews__nav button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.reviews__nav button:first-child svg {
+  transform: scaleX(-1);
+}
+.reviews__nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* privacy policy */
+.hero--short .hero__copy {
+  padding-bottom: 40px;
+}
+.legal {
+  position: relative;
+  max-width: calc(900px + 2 * var(--pad));
+  padding-block: 40px 340px;
+}
+.mark--legal {
+  left: 50%;
+  bottom: 30px;
+  height: 280px;
+}
+.legal section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+  gap: 10px 40px;
+  padding: 34px 0 38px;
+  border-top: 1px solid var(--line);
+}
+.legal h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+}
+.legal section > div {
+  display: grid;
+  gap: 14px;
+  color: var(--muted);
+}
+.legal section ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.legal section a,
+.form__fine a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* drifting questions */
@@ -1276,8 +1746,8 @@ main > .block:has(+ .contact) {
 }
 .offers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 48px clamp(28px, 4vw, 64px);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 48px clamp(24px, 3vw, 44px);
 }
 .offers > li {
   display: flex;
@@ -1292,11 +1762,67 @@ main > .block:has(+ .contact) {
   letter-spacing: -0.022em;
   line-height: 1.15;
 }
+.offers__price s {
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.offers__quote {
+  margin-top: 6px;
+  /* as tall as the big price beside it, so the lists line up */
+  line-height: calc(clamp(30px, 3vw, 42px) * 1.15);
+  color: var(--muted);
+}
+.offers h4 {
+  margin: 24px 0 0;
+  font-weight: 600;
+  font-size: 15px;
+}
 .offers ul {
   display: grid;
   gap: 8px;
-  margin: 20px 0 16px;
+  margin: 10px 0 0;
   color: var(--muted);
+}
+.offers .link {
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 17px;
+}
+/* the whole cost, line by line */
+.costs {
+  width: 100%;
+  margin-top: clamp(40px, 5vw, 72px);
+  border-collapse: collapse;
+  text-align: left;
+}
+.costs th,
+.costs td {
+  width: 25%;
+  padding: 24px 24px 24px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  vertical-align: baseline;
+}
+.costs td {
+  color: var(--muted);
+}
+.costs thead th {
+  padding-block: 0 14px;
+  border: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.costs tbody th {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+.costs tr:first-child td:nth-child(2) {
+  color: var(--ink);
+  font-weight: 600;
 }
 .links {
   display: flex;
@@ -1536,7 +2062,8 @@ main > .block:has(+ .contact) {
     height: 150px;
   }
   .offers {
-    gap: 40px 24px;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 32px;
   }
   .mark--night {
     height: 290px;
@@ -1559,6 +2086,10 @@ main > .block:has(+ .contact) {
   }
   .mark--contact {
     height: 320px;
+  }
+  .claim__fine,
+  .price__foot > .lead {
+    max-width: 19em;
   }
   .mark--pricing {
     right: 14%;
@@ -1710,11 +2241,71 @@ main > .block:has(+ .contact) {
   .hero--page .mark--hero {
     --h: clamp(160px, 26svh, 230px);
   }
+  .phones {
+    gap: 14px;
+    margin-top: 34px;
+    padding-bottom: 40px;
+  }
+  .phone {
+    width: 46vw;
+  }
+  .service__visual .phones {
+    gap: 2%;
+    padding-block: 0 20px;
+  }
+  .shots {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shots .clip {
+    border-radius: 12px;
+  }
+  /* the cost table becomes one block per service */
+  .costs,
+  .costs tbody,
+  .costs tr,
+  .costs tbody th,
+  .costs td {
+    display: block;
+    width: auto;
+  }
+  .costs thead {
+    display: none;
+  }
+  .costs tr {
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .costs tbody th,
+  .costs td {
+    padding: 0;
+    border: 0;
+  }
+  .costs td {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .costs td::before {
+    content: attr(data-label);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .legal {
+    padding-block: 10px 270px;
+  }
+  .legal section {
+    grid-template-columns: 1fr;
+    padding: 26px 0 28px;
+  }
+  .mark--legal {
+    height: 220px;
+  }
   .hero__price-window {
     padding: 0 0 220px;
   }
   .hero__price-window .price span {
-    font-size: 31vw;
+    font-size: 28.5vw;
   }
   .spread {
     height: 270px;
@@ -1786,7 +2377,7 @@ main > .block:has(+ .contact) {
   .links {
     display: grid;
     justify-content: start;
-    margin-top: 0;
+    margin-top: 30px;
   }
   .fan {
     height: 400px;
@@ -1822,27 +2413,15 @@ main > .block:has(+ .contact) {
   }
 
   .reel {
+    --w: 74vw;
+    --glow: 44px;
+    align-items: start;
     height: 480px;
     margin-top: 24px;
+    padding-top: 54px;
   }
-  .reel__past,
-  .reel__star {
-    top: 130px;
-  }
-  .dull {
-    width: 220px;
-    height: 138px;
-    padding: 16px;
-    gap: 8px;
-  }
-  .reel__past {
-    gap: 14px;
-    transform: translate(-50%, -50%) translate3d(calc((0.5 - var(--p)) * 900px), 0, 0);
-  }
-  .reel__star {
-    position: absolute;
-    width: 84vw;
-    margin-top: -23.6vw;
+  .reel__row > div::before,
+  .reel__row .clip {
     border-radius: 18px;
   }
   .mark--why {
@@ -1856,13 +2435,37 @@ main > .block:has(+ .contact) {
   }
 
   .price span {
-    font-size: 31vw;
+    font-size: 28.5vw;
+  }
+  /* Bob stands right under the coupon, above the rest */
+  .pricing .claim {
+    position: relative;
+    padding-bottom: 190px;
+  }
+  .claim .mark--pricing {
+    bottom: 4px;
+    height: 165px;
+  }
+  .hero--page:has(.claim.is-on) .mark--hero {
+    top: auto;
+    bottom: 12px;
+  }
+  .mark--cut {
+    right: 15%;
+    bottom: -8px;
+    height: 104px;
+  }
+  .ticket {
+    --stub: 104px;
+  }
+  .ticket > div {
+    padding: 22px 20px;
   }
   .price__foot {
     min-height: 0;
-    margin-top: 20px;
+    margin-top: 40px;
   }
-  .pricing {
+  .pricing:not(:has(.claim)) {
     padding-bottom: 300px;
   }
   .mark--pricing {
