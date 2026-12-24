@@ -107,16 +107,12 @@ const PROJECTS: Project[] = [
 /** Work that is out there: a recording of each project, what it does and how it was built */
 export default function Projects() {
   return (
-    <section id="projects" className="block projects">
-      <div className="wrap head" data-in>
-        <h2 className="h2">Live projects.</h2>
-        <p className="lead">Out in the world and running today. See what each one does, how it was built, and try it yourself.</p>
-      </div>
+    <section id="projects">
       {PROJECTS.map((p) => (
         <article className="project wrap" key={p.id}>
           <div className="project__top">
             <div data-in>
-              <h3 className="h3">{p.name}</h3>
+              <h2 className="h3">{p.name}</h2>
               <p className="lead">{p.line}</p>
             </div>
             <BobMark id={p.id} job={p.job} place="project" point={-1} />
@@ -140,11 +136,11 @@ export default function Projects() {
           )}
           <div className="project__more" data-in>
             <div>
-              <h4>The idea</h4>
+              <h3>The idea</h3>
               <p>{p.idea}</p>
             </div>
             <div>
-              <h4>What it does</h4>
+              <h3>What it does</h3>
               <ul>
                 {p.does.map((d) => (
                   <li key={d}>{d}</li>
@@ -152,7 +148,7 @@ export default function Projects() {
               </ul>
             </div>
             <div>
-              <h4>How it’s built</h4>
+              <h3>How it’s built</h3>
               <p>{p.built}</p>
             </div>
           </div>

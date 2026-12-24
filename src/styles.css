@@ -1405,6 +1405,17 @@ main > .block:has(+ .contact) {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
+/* room for Bob under the words where a page opens without a picture */
+.hero__floor {
+  height: clamp(110px, 14svh, 150px);
+}
+.hero:has(.hero__floor) .hero__sub {
+  max-width: 27em;
+  text-wrap: balance;
+}
+.project:first-child {
+  margin-top: 0;
+}
 /* live projects: the name with Bob beside it, the recording he stands on, then the details */
 .project {
   margin-top: clamp(64px, 7vw, 108px);
@@ -1447,13 +1458,8 @@ main > .block:has(+ .contact) {
   gap: 36px clamp(28px, 4vw, 64px);
   margin-top: clamp(32px, 3.4vw, 48px);
 }
-.project__more h4 {
+.project__more h3 {
   margin-bottom: 10px;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 21px;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
 }
 .project__more p,
 .project__more li {
@@ -2184,8 +2190,9 @@ main > .block:has(+ .contact) {
     height: 300px;
   }
   .nav__links {
-    gap: 17px;
+    gap: 11px;
     font-size: 13px;
+    white-space: nowrap;
   }
   .points {
     grid-template-columns: 1fr 1fr;
@@ -2194,6 +2201,9 @@ main > .block:has(+ .contact) {
     right: 62px;
     top: -150px;
     height: 150px;
+  }
+  .hero__floor {
+    height: 316px;
   }
   .project__top {
     min-height: 186px;
@@ -2344,6 +2354,9 @@ main > .block:has(+ .contact) {
     left: 70%;
     bottom: 24px;
     height: 230px;
+  }
+  .hero__floor {
+    height: 256px;
   }
   .project__top {
     min-height: 150px;

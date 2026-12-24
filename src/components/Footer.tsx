@@ -19,6 +19,7 @@ export default function Footer() {
           <a {...to('/app-development')}>App Development</a>
           <a {...to('/ai-automation')}>AI Automation</a>
           <a {...to('/digital-marketing')}>Digital Marketing</a>
+          <a {...to('/live-projects')}>Live Projects</a>
           <a {...to('/pricing')}>Pricing</a>
           <a {...to('/about')}>About Us</a>
           <a {...to('/why-bookingbob')}>Why BookingBob</a>

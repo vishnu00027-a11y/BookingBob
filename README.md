@@ -6,7 +6,7 @@ The homepage for BookingBob's four services: websites (from $1,399, or $699 with
 Finished websites, recorded and always moving, carry the page. One 3D builder, Bob, walks and hops from section to
 section as you scroll.
 
-Pages: `/`, `/websites`, `/app-development`, `/ai-automation`, `/digital-marketing`, `/pricing`, `/why-bookingbob`, `/about` and
+Pages: `/`, `/websites`, `/app-development`, `/ai-automation`, `/digital-marketing`, `/live-projects`, `/pricing`, `/why-bookingbob`, `/about` and
 `/privacy-policy`. They change
 without a reload, so the same Bob walks from one to the next.
 

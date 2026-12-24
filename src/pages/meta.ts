@@ -37,6 +37,11 @@ export const PAGES = {
     description:
       'Your website, your customer service and your marketing from one team, so your business looks as good online as it is in person.',
   },
+  '/live-projects': {
+    title: 'Live Projects: WorkSquare, Documento & Low Sun | BookingBob',
+    description:
+      'Projects you can open today: a job community, a document app for Android and a 3D browser game. What each one does, how it was built and the technology inside.',
+  },
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',
     description:

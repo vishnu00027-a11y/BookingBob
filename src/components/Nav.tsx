@@ -9,6 +9,7 @@ const LINKS: { page: Path; label: string }[] = [
   { page: '/app-development', label: 'Apps' },
   { page: '/ai-automation', label: 'AI Automation' },
   { page: '/digital-marketing', label: 'Marketing' },
+  { page: '/live-projects', label: 'Projects' },
   { page: '/pricing', label: 'Pricing' },
   { page: '/about', label: 'About' },
 ]
