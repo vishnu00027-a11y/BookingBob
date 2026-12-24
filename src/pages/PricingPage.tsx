@@ -1,4 +1,5 @@
 import { Cta, Faq, PageHero, Points, Steps } from '../components/Blocks'
+import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
 import { Costs, Offers } from '../components/Offers'
 import { Claim, Price, useCut } from '../components/Deal'
@@ -55,13 +56,13 @@ export default function PricingPage() {
       />
       <section className="why why--line">
         <div className="wrap value__end">
+          <BobMark id="line" job="value" />
           <Line>The most expensive website is the one that sends customers away.</Line>
         </div>
       </section>
       <Steps
         title="How your quote works."
         lead="Asking costs nothing."
-        job="point"
         items={[
           { title: 'Tell us the basics.', body: 'Your business name, your email and what you need. The form takes about a minute.' },
           { title: 'We ask a few questions.', body: 'So the quote covers your project, and not somebody else’s.' },

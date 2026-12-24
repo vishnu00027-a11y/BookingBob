@@ -46,6 +46,8 @@ export default function Marketing() {
         <Campaign />
       </PageHero>
       <Row
+        id="search"
+        job="point"
         title="There when they’re looking."
         body="Someone nearby is searching for what you do right now. We improve your website and your business listing so your name comes up, and gives them a reason to click."
       >

@@ -2,6 +2,7 @@ import type { ServiceId } from '../lib/store'
 import type { Path } from '../pages/meta'
 import { DEAL, REGULAR, useOffer } from '../offer'
 import { PageLink } from './Blocks'
+import BobMark from './BobMark'
 
 export type Offer = {
   id: ServiceId
@@ -71,7 +72,7 @@ export const OFFERS: Offer[] = [
 export function Offers() {
   const { live } = useOffer()
   return (
-    <div className="under">
+    <div className="floor">
       <ul className="offers wrap">
         {OFFERS.map((o) => (
           <li key={o.id} data-in>
@@ -101,6 +102,7 @@ export function Offers() {
           </li>
         ))}
       </ul>
+      <BobMark id="offers" job="point" place="floor" point={-1} />
     </div>
   )
 }

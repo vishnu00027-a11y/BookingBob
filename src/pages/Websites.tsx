@@ -1,6 +1,7 @@
 import { to } from '../lib/route'
 import { Cta, Dark, Faq, PageHero, Points, Row, Steps } from '../components/Blocks'
 import { DEAL, REGULAR, useOffer } from '../offer'
+import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
 import { Film, Reel, Screens, Shots, Spread, Wall } from '../components/Visuals'
 
@@ -45,6 +46,8 @@ export default function Websites() {
         <Wall rows={['row-2', 'wall-2']} />
       </section>
       <Row
+        id="screens"
+        job="desk"
         title="Made for the phone in their hand."
         body="Many customers will only ever see your website on a phone. So we don’t shrink a desktop page to fit. We design the small screen with the same care as the big one."
       >
@@ -54,7 +57,9 @@ export default function Websites() {
         title="Nobody remembers a template."
         lead="When every business in town uses the same layout, customers compare prices. When yours stands out, they compare everyone else to you."
       >
-        <Reel clips={['kyne', 'butterly', 'florist', 'village', 'climate', 'aera', 'gelato', 'morello', 'blendy']} />
+        <Reel clips={['kyne', 'butterly', 'florist', 'village', 'climate', 'aera', 'gelato', 'morello', 'blendy']}>
+          <BobMark id="reel" job="why" />
+        </Reel>
       </Dark>
       <Steps
         title="From first call to live website."

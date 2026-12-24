@@ -117,7 +117,7 @@ export function Claim({ spot, stage, children }: { spot: string; stage: Stage; c
   const claim = () => {
     claimOffer()
     setHanding(true)
-    const byBob = !world.reducedMotion && world.at === spot
+    const byBob = !world.reducedMotion && world.near === spot
     world.hand = null
     if (byBob) play(spot, 'give', 1.6)
     after(byBob ? 1150 : 0, () => arrive(byBob))

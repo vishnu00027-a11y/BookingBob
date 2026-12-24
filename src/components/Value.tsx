@@ -1,3 +1,4 @@
+import BobMark from './BobMark'
 import Clip from './Clip'
 import { Line } from './Visuals'
 
@@ -18,6 +19,7 @@ export default function Value() {
           <Clip name="soldout" />
         </div>
         <Line>{LINE}</Line>
+        <BobMark id="value" place="pair" point={-1} />
       </div>
     </section>
   )

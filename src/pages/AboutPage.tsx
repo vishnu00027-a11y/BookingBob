@@ -55,6 +55,7 @@ export default function AboutPage() {
       </PageHero>
       <section className="block">
         <div className="wrap value__end">
+          <BobMark id="line" job="value" />
           <div>
             <Line>We believe a business should be judged by the quality of its work, not held back by an outdated website, poor online presentation, or missed customer enquiries.</Line>
             <p className="lead about__after" data-in>
@@ -69,13 +70,14 @@ export default function AboutPage() {
           <h2 className="h2">What We Do</h2>
         </div>
         {WHAT.map(({ id, name, body, cta, page, visual }, i) => (
-          <article className={`service service--${id} ${i % 2 ? 'service--flip' : ''} wrap`} key={id}>
+          <article className={`service about__row service--${id} ${i % 2 ? 'service--flip' : ''} wrap`} key={id}>
             <div className="service__copy" data-in>
               <h3 className="h3">{name}</h3>
               <p className="lead">{body}</p>
               <PageLink page={page}>{cta}</PageLink>
             </div>
             <div className="service__visual">{visual}</div>
+            <BobMark id={id} place="row" point={i % 2 ? -1 : 1} />
           </article>
         ))}
       </section>
@@ -90,7 +92,9 @@ export default function AboutPage() {
             if their enquiry goes unanswered.
           </p>
         </div>
-        <Reel clips={['hifire', 'gelato', 'aera', 'stride', 'butterly', 'yacht', 'maison', 'burger', 'deepfrost']} />
+        <Reel clips={['hifire', 'gelato', 'aera', 'stride', 'butterly', 'yacht', 'maison', 'burger', 'deepfrost']}>
+          <BobMark id="why" />
+        </Reel>
         <div className="wrap head about__change" data-in>
           <p className="h3">We want to change that.</p>
           <p className="lead">
@@ -100,7 +104,7 @@ export default function AboutPage() {
         </div>
       </section>
       <section className="block">
-        <div className="service service--bob about__who wrap">
+        <div className="service about__who wrap">
           <div className="service__copy" data-in>
             <h2 className="h3">Who We Work With</h2>
             <p className="lead">

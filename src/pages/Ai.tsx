@@ -61,6 +61,8 @@ export default function Ai() {
         ]}
       />
       <Row
+        id="chat"
+        job="point"
         flip
         title="It sounds like you, because it learns from you."
         body="We teach the assistant with your services, your prices and the way you talk to customers. It answers from what you’ve told it, in your tone, and leaves the rest to you."

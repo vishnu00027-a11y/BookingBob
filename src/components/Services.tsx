@@ -41,14 +41,14 @@ export default function Services() {
       {SERVICES.map(({ id, name }, i) => {
         const { body, cta, page, visual } = COPY[id]
         return (
-          <article className={`service service--${id} ${i % 2 ? 'service--flip' : ''} ${id === 'ai' ? 'service--bob' : ''} wrap`} key={id}>
+          <article className={`service service--${id} ${i % 2 ? 'service--flip' : ''} wrap`} key={id}>
             <div className="service__copy" data-in>
               <h3 className="h3">{name}</h3>
               <p className="lead">{body}</p>
               <PageLink page={page}>{cta}</PageLink>
             </div>
             <div className="service__visual">{visual}</div>
-            {id === 'ai' && <BobMark id="ai" place="row" />}
+            <BobMark id={id} place="row" point={i % 2 ? -1 : 1} />
           </article>
         )
       })}

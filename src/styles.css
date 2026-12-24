@@ -474,10 +474,14 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
+  position: relative;
+  min-height: 660px;
   gap: clamp(36px, 6vw, 96px);
   margin-top: clamp(48px, 6vw, 88px);
 }
 .value__pair .value__line {
+  align-self: start;
+  padding-top: 16px;
   font-size: clamp(30px, 3.6vw, 52px);
 }
 .framed {
@@ -489,11 +493,14 @@ h3 {
   aspect-ratio: 16 / 10;
   border-radius: 20px;
 }
-/* one sentence on its own */
+/* one sentence, Bob beside it */
 .value__end {
-  max-width: calc(1060px + 2 * var(--pad));
-  padding-block: clamp(30px, 4vw, 60px);
-  text-align: center;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(480px, 66svh, 680px);
+  padding-block: 60px;
+  padding-left: calc(var(--pad) + 34%);
 }
 .value__line {
   --p: 0;
@@ -507,9 +514,19 @@ h3 {
 .value__line span {
   opacity: clamp(0.16, calc((var(--p) - 0.16 - var(--i) * 0.3) * 14), 1);
 }
+.mark--value {
+  left: 18%;
+  bottom: 40px;
+  height: clamp(360px, 54svh, 500px);
+}
+.mark--pair {
+  left: 76%;
+  bottom: 10px;
+  height: 370px;
+}
 
 /* ==========================================================================
-   Services: open rows, the words beside the work
+   Services: open rows, Bob on the floor between the words and the work
    ========================================================================== */
 .services {
   padding-top: var(--gap);
@@ -518,17 +535,15 @@ h3 {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  align-items: center;
   gap: 0 clamp(40px, 7vw, 110px);
-  margin-top: clamp(60px, 7vw, 104px);
-}
-/* room for him on the floor under the words */
-.service--bob {
-  align-items: start;
   min-height: 700px;
+  margin-top: clamp(60px, 7vw, 104px);
 }
 .service--flip {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+}
+.service__copy {
+  padding-top: 16px;
 }
 .service--flip .service__copy {
   order: 2;
@@ -543,6 +558,9 @@ h3 {
   left: 24%;
   bottom: 20px;
   height: 370px;
+}
+.service--flip .mark--row {
+  left: 74%;
 }
 .fan {
   --p: 0;
@@ -817,6 +835,11 @@ h3 {
   height: 100%;
   border-radius: 26px;
   background: #161617;
+}
+.mark--why {
+  left: calc(50% - min(21vw, 290px) - 120px);
+  bottom: 26px;
+  height: clamp(300px, 30vw, 400px);
 }
 .reasons {
   display: grid;
@@ -1113,6 +1136,7 @@ main > .block:has(+ .contact) {
 }
 .block > .service {
   margin-top: 0;
+  min-height: 730px;
 }
 .points {
   display: grid;
@@ -1135,23 +1159,34 @@ main > .block:has(+ .contact) {
 .offers > li:nth-child(4) {
   transition-delay: 0.24s;
 }
-.under {
-  margin-top: clamp(40px, 4.4vw, 64px);
+/* he stands on the line above the last column */
+.floor {
+  position: relative;
+  margin-top: clamp(60px, 6vw, 96px);
+}
+.mark--floor {
+  right: calc(var(--pad) + 70px);
+  top: -220px;
+  height: 220px;
 }
 .points p {
   margin-top: 8px;
   color: var(--muted);
 }
 
-/* a title on one side, a list on the other */
+/* Bob on one side, a list on the other */
 .split {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: 0 clamp(40px, 7vw, 110px);
-}
-.split--bob {
   min-height: 680px;
+}
+.split--flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+}
+.split--flip .split__side {
+  order: 2;
 }
 .split__side .lead {
   margin-top: 18px;
@@ -1160,6 +1195,9 @@ main > .block:has(+ .contact) {
   left: 24%;
   bottom: 10px;
   height: 370px;
+}
+.split--flip .mark--split {
+  left: 78%;
 }
 .steps {
   counter-reset: step;
@@ -1473,8 +1511,11 @@ main > .block:has(+ .contact) {
 .about__change {
   margin-top: clamp(30px, 4vw, 60px);
 }
-/* two paragraphs over Bob need a taller row */
+/* longer texts over Bob need taller rows */
 @media (min-width: 700px) {
+  .about__row.service {
+    min-height: 790px;
+  }
   .about__who.service {
     min-height: 850px;
   }
@@ -1591,6 +1632,11 @@ main > .block:has(+ .contact) {
   background: rgba(255, 255, 255, 0.94);
   font-weight: 600;
   font-size: 15px;
+}
+/* clear of Bob */
+.campaign__website b {
+  right: 14px;
+  left: auto;
 }
 .campaign__story {
   --dy: 160px;
@@ -2040,6 +2086,9 @@ main > .block:has(+ .contact) {
    Tablets
    ========================================================================== */
 @media (max-width: 999px) {
+  .head .lead {
+    max-width: 30em; /* clear of Bob on the line below */
+  }
   .reasons {
     grid-template-columns: 1fr 1fr;
   }
@@ -2057,6 +2106,11 @@ main > .block:has(+ .contact) {
   }
   .points {
     grid-template-columns: 1fr 1fr;
+  }
+  .mark--floor {
+    right: 62px;
+    top: -150px;
+    height: 150px;
   }
   .offers {
     grid-template-columns: 1fr 1fr;
@@ -2177,7 +2231,22 @@ main > .block:has(+ .contact) {
   }
   .value__pair {
     grid-template-columns: 1fr;
+    min-height: 0;
     margin-top: 36px;
+    padding-bottom: 268px;
+  }
+  .mark--pair {
+    left: 66%;
+    height: 230px;
+  }
+  .value__end {
+    min-height: 0;
+    padding: 56px var(--pad) 270px;
+  }
+  .mark--value {
+    left: 70%;
+    bottom: 24px;
+    height: 230px;
   }
   .framed {
     border-radius: 28px;
@@ -2188,6 +2257,7 @@ main > .block:has(+ .contact) {
     display: block;
     min-height: 0;
     margin-top: 72px;
+    padding-bottom: 268px;
   }
   .service__visual {
     margin-top: 28px;
@@ -2198,12 +2268,14 @@ main > .block:has(+ .contact) {
     bottom: 10px;
     height: 230px;
   }
+  .service--flip .mark--row,
+  .split--flip .mark--split {
+    left: 66%;
+  }
+  .block > .service,
   .split {
     display: block;
     min-height: 0;
-  }
-  .service--bob,
-  .split--bob {
     padding-bottom: 268px;
   }
   .steps,
@@ -2221,6 +2293,14 @@ main > .block:has(+ .contact) {
   .offers {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+  .floor {
+    margin-top: 196px;
+  }
+  .mark--floor {
+    right: 24%;
+    top: -166px;
+    height: 166px;
   }
   .hero--page .mark--hero {
     --h: clamp(160px, 26svh, 230px);
@@ -2338,11 +2418,6 @@ main > .block:has(+ .contact) {
   .campaign .clip {
     border-radius: 16px;
   }
-  /* clear of Bob */
-  .campaign__website b {
-    right: 14px;
-    left: auto;
-  }
   .night,
   .way {
     min-height: 0;
@@ -2412,6 +2487,11 @@ main > .block:has(+ .contact) {
   .reel__row > div::before,
   .reel__row .clip {
     border-radius: 18px;
+  }
+  .mark--why {
+    left: 28%;
+    bottom: 10px;
+    height: 220px;
   }
   .reasons {
     grid-template-columns: 1fr;
