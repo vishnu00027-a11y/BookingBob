@@ -1466,11 +1466,6 @@ main > .block:has(+ .contact) {
   color: var(--muted);
   text-wrap: pretty;
 }
-.project__more p a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .project__more li + li {
   margin-top: 8px;
 }

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { JobId } from '../lib/store'
 import BobMark from './BobMark'
 import Clip from './Clip'
@@ -15,13 +14,15 @@ type Project = {
   shows: string
   idea: string
   does: string[]
-  built: ReactNode
+  /** heading over `built`, where it isn't "How it’s built" */
+  builtTitle?: string
+  built: string
   tech: string[]
   links: { label: string; href: string }[]
   note?: string
 }
 
-/** Only projects that are live and that we may show as ours; say so where one builds on someone else's work. */
+/** Only projects that are live and that we may show. */
 const PROJECTS: Project[] = [
   {
     id: 'worksquare',
@@ -67,17 +68,9 @@ const PROJECTS: Project[] = [
       'Scan paper with the camera',
       'Notes, to-do lists and voice notes beside the files',
     ],
-    built: (
-      <>
-        Documento is built on{' '}
-        <a href="https://github.com/Chethan616/ClearPDF" target="_blank" rel="noopener">
-          Artefact
-        </a>
-        , an open-source app by Chethan616 with a document engine written in Rust. We gave it its own brand, added
-        subscriptions and ads, moved files and settings into code that Android and iOS can share, and released it on Google
-        Play.
-      </>
-    ),
+    builtTitle: 'The tech underneath',
+    built:
+      'The app is written in Kotlin with a Jetpack Compose interface, on top of a fast document engine in Rust. Kotlin Multiplatform holds the file and settings code that Android and iOS can share, and Google Play Billing takes care of subscriptions.',
     tech: ['Kotlin', 'Jetpack Compose', 'Kotlin Multiplatform', 'Rust', 'Google Play Billing', 'Google AdMob'],
     links: [{ label: 'See It on Google Play', href: 'https://play.google.com/store/apps/details?id=com.shivanktech.documento' }],
   },
@@ -148,7 +141,7 @@ export default function Projects() {
               </ul>
             </div>
             <div>
-              <h3>How it’s built</h3>
+              <h3>{p.builtTitle ?? 'How it’s built'}</h3>
               <p>{p.built}</p>
             </div>
           </div>
