@@ -8,8 +8,8 @@ export default function ProjectsPage() {
     <>
       <PageHero
         title="Live projects."
-        sub="Out in the world and running today. See what each one does, how it was built, and try it yourself."
-        hello="Have a look around!"
+        sub="The interesting things we’re working on right now. See the ideas and how we’re building them, and try them as they grow."
+        hello="Work in progress!"
         actions={
           <>
             <Cta>Get Started</Cta>

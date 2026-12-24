@@ -40,7 +40,7 @@ export const PAGES = {
   '/live-projects': {
     title: 'Live Projects: WorkSquare, Documento & Low Sun | BookingBob',
     description:
-      'Projects you can open today: a job community, a document app for Android and a 3D browser game. What each one does, how it was built and the technology inside.',
+      'What we’re working on right now: a job community, a document app for Android and a 3D browser game. See the ideas and the technology inside, and try them as they grow.',
   },
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',

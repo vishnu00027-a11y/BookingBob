@@ -22,7 +22,7 @@ type Project = {
   note?: string
 }
 
-/** Only projects that are live and that we may show. */
+/** Projects we are working on now, that people can already try and that we may show. */
 const PROJECTS: Project[] = [
   {
     id: 'worksquare',
@@ -97,7 +97,7 @@ const PROJECTS: Project[] = [
   },
 ]
 
-/** Work that is out there: a recording of each project, what it does and how it was built */
+/** Work in progress: a recording of each project, what it does and how we are building it */
 export default function Projects() {
   return (
     <section id="projects">
