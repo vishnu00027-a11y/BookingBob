@@ -21,16 +21,14 @@ export const SERVICES: { id: ServiceId; name: string; short: string }[] = [
 
 /** what Bob can be busy with where he stops (see BobMark.tsx and JOBS in BobStage.tsx) */
 export type JobId =
-  | 'hero' | 'value' | 'website' | 'app' | 'ai' | 'marketing' | 'why' | 'pricing' | 'contact'
+  | 'hero' | 'value' | 'ai' | 'pricing' | 'contact'
   | 'desk' | 'robot' | 'point' | 'think'
 
 export const world = {
   /** a one-off action asked of the Bob in one spot */
   action: null as null | { spot: string; anim: Anim; from: number; until: number },
-  /** the mark Bob is standing at, or '' while he is on his way */
+  /** the mark Bob is standing at, or '' while he is on his way or gone */
   at: '',
-  /** the mark he belongs to and is standing still for, even if it is a little off screen */
-  near: '',
   /** where his free hand is on the page while he cuts or gives something */
   hand: null as null | { x: number; y: number },
   /** visitor is in the contact form: Bob types along */

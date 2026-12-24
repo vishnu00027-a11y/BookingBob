@@ -17,7 +17,7 @@ type Offer = { live: boolean; claimed: boolean }
 
 let saved: Saved | undefined
 let offer: Offer = { live: true, claimed: false }
-let left = LASTS / 1000
+let deadline = ''
 const listeners = new Set<() => void>()
 
 function load(): Saved | undefined {
@@ -38,11 +38,14 @@ function keep() {
 
 function tick() {
   if (!saved) return
-  const secs = Math.max(0, Math.ceil((saved.start + LASTS - Date.now()) / 1000))
-  const live = secs > 0
+  const live = saved.start + LASTS > Date.now()
   const claimed = !!saved.claimed
-  if (secs === left && live === offer.live && claimed === offer.claimed) return
-  left = secs
+  const ends = new Date(saved.start + LASTS)
+  const day = ends.toDateString() === new Date().toDateString() ? 'today' : 'tomorrow'
+  const time = ends.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()
+  const text = `Offer ends ${day} at ${time}.`
+  if (text === deadline && live === offer.live && claimed === offer.claimed) return
+  deadline = text
   if (live !== offer.live || claimed !== offer.claimed) offer = { live, claimed }
   listeners.forEach((l) => l())
 }
@@ -88,4 +91,5 @@ const subscribe = (cb: () => void) => {
 const FRESH: Offer = { live: true, claimed: false }
 /** the prerendered page shows the offer; it is gone right after loading if it ended */
 export const useOffer = () => useSyncExternalStore(subscribe, () => offer, () => FRESH)
-export const useSecondsLeft = () => useSyncExternalStore(subscribe, () => left, () => LASTS / 1000)
+/** when it ends, in words; the visitor's clock is only known once the page is open */
+export const useDeadline = () => useSyncExternalStore(subscribe, () => deadline, () => '')

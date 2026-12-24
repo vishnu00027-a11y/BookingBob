@@ -32,7 +32,6 @@ export default function WhyPage() {
       </PageHero>
       <section className="block">
         <div className="wrap value__end">
-          <BobMark id="line" job="value" />
           <Line>You’re great at what you do. Our job is to make that obvious to someone who has never met you.</Line>
         </div>
       </section>
@@ -64,8 +63,6 @@ export default function WhyPage() {
         </div>
       </section>
       <Row
-        id="together"
-        job="desk"
         title="Four services. One goal."
         body="Marketing brings people in. Your website convinces them. An app keeps them close. AI makes sure nobody waits for an answer. Start with any one of them."
       >

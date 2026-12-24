@@ -9,9 +9,9 @@ import { actionActive, isSpeaking, now, play, say, useSpeech, world, type Anim, 
 /**
  * One Bob for the whole page. He lives on a single transparent canvas, just big
  * enough for him and his desk, that is moved around over the page: no frames,
- * no copies. Sections only place marks (<BobMark>); he walks and hops from one
- * to the next as you scroll, and while a mark is still off screen he keeps up
- * along the edge of the window, a little smaller, so he is always there.
+ * no copies. Sections only place marks (<BobMark>), a few to a page. He stands
+ * at one and scrolls away with it; when the next comes into view he fades in
+ * beside it and takes the last steps from the nearest edge of the window.
  *
  * Positions are in page pixels, so while he stands still the browser scrolls
  * him with the page and nothing can lag.
@@ -39,11 +39,7 @@ const JOBS: Record<JobId, Job> = {
   think: THINK,
   hero: { face: 0.15, idles: [['checkWatch', 1.9], ['adjustHat', 1.6]] },
   value: { face: 0.2, idles: [['thumbsUp', 2], ['adjustHat', 1.6]] },
-  website: DESK,
-  app: POINT,
   ai: ROBOT,
-  marketing: POINT,
-  why: POINT,
   pricing: THINK,
   contact: DESK,
 }
@@ -82,100 +78,97 @@ const me = {
   power: 0,
   walking: false,
   here: false,
+  /** 0 = faded away, 1 = there */
+  show: 0,
+  /** where his mark was when he last looked */
+  markX: 0,
+  markY: 0,
   /** seconds at this mark, and until the next fidget */
   t: 0,
   idleIn: 5,
 }
 
-const { clamp, damp, lerp, smoothstep } = THREE.MathUtils
+const { damp } = THREE.MathUtils
 
-/** Moves him one step across the page */
+/** How much of him would show at a mark: 0 = off screen, 1 = all of him */
+const showing = (m: Mark, top: number, vh: number) => (Math.min(m.y, top + vh) - Math.max(m.y - m.h, top + 52)) / m.h
+
+/** Where he should be: he stays until half of him has scrolled away, then goes where he can be seen */
+function pick(top: number, vh: number) {
+  const at = marks.find((m) => m.id === me.id)
+  if (at && showing(at, top, vh) >= 0.5) return at
+  // the price is cut: straight down to hand out the coupon
+  const coupon = me.id === 'cut' && !at && marks.find((m) => m.id === 'pricing')
+  if (coupon) return coupon
+  let best: Mark | undefined
+  for (const m of marks) if (showing(m, top, vh) >= 0.5 && (!best || m.y > best.y)) best = m
+  return best ?? at
+}
+
+/** Moves him one step. Between marks he fades away and walks in again from the near edge, so he never crosses the words */
 function travel(dt: number) {
   const top = window.scrollY
   const vw = document.documentElement.clientWidth
   const vh = window.innerHeight
-  const small = vw < 700
-
-  // the mark nearest the lower part of the window is where he is needed; the
-  // one he is at wins a close call, so he does not dither
-  const focus = top + vh * 0.86
-  let mark = marks[0]
-  let best = Infinity
-  for (const m of marks) {
-    const d = Math.abs(m.y - focus) - (m.id === me.id ? 70 : 0)
-    if (d < best) {
-      best = d
-      mark = m
-    }
-  }
-  // at the very top of a page he always welcomes you, even if more is showing
-  if (top < 60) mark = marks[0]
-  if (!mark) return
-  if (mark.id !== me.id) {
-    me.id = mark.id
-    me.here = false
-  }
-  me.job = mark.job
+  const mark = pick(top, vh)
 
   if (world.reducedMotion) {
-    Object.assign(me, { x: mark.x, y: mark.y, h: mark.h, face: JOBS[me.job].face * mark.point, here: true })
-    world.at = world.near = me.id
+    if (mark) Object.assign(me, { id: mark.id, job: mark.job, x: mark.x, y: mark.y, h: mark.h, face: JOBS[mark.job].face * mark.point, here: true })
+    me.show = mark ? 1 : 0
+    world.at = mark ? me.id : ''
     return
   }
 
-  // stay inside the window, with his hat clear of the menu
-  const hi = top + vh - 14
-  const ty = clamp(mark.y, Math.min(top + 60 + mark.h, hi), hi)
-  // 0 at his mark … 1 keeping up along the edge
-  const roam = smoothstep(Math.abs(mark.y - ty), 30, 190)
-  const escort = Math.min(mark.h, small ? 92 : vw < 1000 ? 130 : vh * 0.3)
-  const side = escort * 0.42
-  const tx = roam > 0.5 ? (mark.x < vw / 2 ? side : vw - side) : mark.x
-  const size = lerp(mark.h, escort, roam)
-
-  if (Number.isNaN(me.x)) {
-    // first entrance: he walks in from the side
-    me.x = tx < vw / 2 ? -mark.h * 0.5 : vw + mark.h * 0.5
-    me.y = ty
-    me.h = size
+  // small shifts of the page carry him along; a big one is a new place
+  const same = mark && mark.id === me.id && Math.abs(mark.y - me.markY) < 120 && Math.abs(mark.x - me.markX) < 120
+  if (!mark || !same) {
+    me.here = me.walking = false
+    world.at = ''
+    if (mark && me.id === 'cut' && mark.id === 'pricing' && vw >= 700) {
+      me.hop = 0
+      me.power = 0.7
+    } else {
+      const visible = me.y > top && me.y - me.h < top + vh
+      me.show = visible ? Math.max(0, me.show - dt / 0.22) : 0
+      if (me.show > 0 || !mark) return
+      me.hop = -1
+      me.x = mark.x + (mark.x < vw / 2 ? -0.7 : 0.7) * mark.h
+      me.h = mark.h
+    }
+    me.id = mark.id
+    me.job = mark.job
   }
+  me.markX = mark.x
+  me.markY = mark.y
+  me.show = Math.min(1, me.show + dt / 0.35)
 
-  me.h = damp(me.h, size, 5, dt)
-  const unit = me.h / TALL
-  const dx = tx - me.x
-  const dy = ty - me.y
-
-  // a level change is a hop; keeping up with the scroll is a jog
-  if (me.hop < 0 && Math.abs(dy) > Math.max(70, me.h * 0.3)) {
-    me.hop = 0
-    me.power = Math.min(0.8, 0.35 + Math.abs(dy) / 900)
-  }
   if (me.hop >= 0) {
     me.hop += dt / 0.52
     me.lift = Math.sin(Math.min(1, me.hop) * Math.PI) * me.power
-    if (me.hop >= 1) me.hop = -1
-  } else me.lift = 0
-  me.y = Math.abs(dy) < 0.6 ? ty : damp(me.y, ty, me.hop >= 0 ? 9 : 14, dt)
-  // however fast the page moves, he is never left behind
-  me.y = clamp(me.y, top + 40, top + vh + me.h * 0.25)
+    me.y = damp(me.y, mark.y, 9, dt)
+    me.h = damp(me.h, mark.h, 9, dt)
+    if (me.hop >= 1 && Math.abs(me.y - mark.y) < 2) me.hop = -1
+  } else {
+    me.lift = 0
+    me.y = mark.y
+    me.h = mark.h
+  }
 
+  const unit = me.h / TALL
+  const dx = mark.x - me.x
   const far = Math.abs(dx) / unit
   if (far > 0.02) {
     // quick in the open, slowing into the last steps; the legs match the ground
     const step = Math.min(far, Math.min(4.4, 0.9 + far * 2.6) * dt)
     me.x += Math.sign(dx) * step * unit
     me.phase += step * 2.24
-  } else me.x = tx
-  const jogging = Math.abs(dy) > 3
-  if (jogging && far < 0.3) me.phase += dt * 8.5
-  me.walking = far > 0.05 || jogging
-  const here = !me.walking && me.hop < 0 && roam < 0.05
+  } else me.x = mark.x
+  me.walking = far > 0.05
+  const here = !me.walking && me.hop < 0
   if (here && !me.here) me.t = 0
   me.here = here
   world.at = here ? me.id : ''
-  world.near = !me.walking && me.hop < 0 ? me.id : ''
-  const face = far > 0.3 ? Math.sign(dx) * 1.1 : here ? JOBS[me.job].face * mark.point : 0.12 * mark.point
-  me.face = damp(me.face, face, 9, dt)
+  me.face = damp(me.face, far > 0.3 ? Math.sign(dx) * 1.1 : JOBS[me.job].face * mark.point, 9, dt)
 }
 
 /** What he is doing right now */
@@ -237,6 +230,7 @@ function Prop({ kind, children }: { kind: Job['prop']; children: ReactNode }) {
 /** Bob and his props, and the canvas they are on, all moved together */
 function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bubble: RefObject<HTMLParagraphElement | null> }) {
   const bob = useRef<BobHandle>(null)
+  const all = useRef<THREE.Group>(null!)
   const stand = useRef<THREE.Group>(null!)
   const desk = useRef<THREE.Group>(null!)
   const robot = useRef<THREE.Group>(null!)
@@ -252,7 +246,11 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
     last.current = t
     // real time for getting around, so he arrives promptly at any frame rate
     travel(Math.min(gap, 0.5))
-    if (Number.isNaN(me.x)) return
+    // nothing to draw while he is out of sight
+    const top = window.scrollY
+    all.current.visible = me.show > 0 && me.y > top - me.h * 0.2 && me.y - me.h * 1.3 < top + window.innerHeight
+    layer.current!.style.opacity = bubble.current!.style.opacity = String(me.show)
+    if (!all.current.visible) return
     const dt = Math.min(gap, 1 / 20)
 
     const mark = marks.find((m) => m.id === me.id)
@@ -287,7 +285,7 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
   })
 
   return (
-    <>
+    <group ref={all}>
       <group ref={stand}>
         <Bob handle={bob} />
       </group>
@@ -305,7 +303,7 @@ function Troupe({ layer, bubble }: { layer: RefObject<HTMLDivElement | null>; bu
           </group>
         </Prop>
       </group>
-    </>
+    </group>
   )
 }
 
@@ -433,7 +431,7 @@ export default function BobStage() {
 
   return (
     <div className={`bob ${ready ? 'is-ready' : ''}`} aria-hidden>
-      <div className="bob__layer" ref={layer} style={{ width: box, height: box }}>
+      <div className="bob__layer" ref={layer} style={{ width: box, height: box, opacity: 0 }}>
         <canvas ref={canvas} style={{ display: 'block', width: box, height: box }} />
       </div>
       <Bubble innerRef={bubble} />

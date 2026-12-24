@@ -1,6 +1,5 @@
 import { to } from '../lib/route'
 import { Cta, Dark, Faq, PageHero, Points, Row, Steps } from '../components/Blocks'
-import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
 import { Line, Phone, Phones } from '../components/Visuals'
 
@@ -35,8 +34,6 @@ export default function Apps() {
         ]}
       />
       <Row
-        id="character"
-        job="desk"
         title="Made to be opened again tomorrow."
         body="Most apps are tried once and forgotten. So we design the second visit as carefully as the first: something to finish, something to look forward to, and nothing in the way."
       >
@@ -46,7 +43,6 @@ export default function Apps() {
       </Row>
       <Dark title="Do you even need an app?" lead="Sometimes a good website does the job for less. An app makes sense when customers come back often, when you want to reach them on their phone, or when it needs the camera, location or to work offline.">
         <div className="wrap value__end">
-          <BobMark id="line" job="think" place="value" />
           <Line>If a website would serve you better, we’ll tell you before you spend a dollar on an app.</Line>
         </div>
       </Dark>

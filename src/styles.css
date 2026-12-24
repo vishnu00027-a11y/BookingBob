@@ -26,7 +26,7 @@
   --r-card: 28px;
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 24px 60px -20px rgba(0, 0, 0, 0.22);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --gap: clamp(110px, 15vw, 220px);
+  --gap: clamp(84px, 10vw, 150px);
 }
 
 *,
@@ -148,6 +148,7 @@ h3 {
 }
 .head .lead {
   margin: 22px auto 0;
+  text-wrap: balance;
 }
 /* arrives softly the first time it is seen */
 [data-in] {
@@ -412,8 +413,8 @@ h3 {
 .hero__price {
   margin-top: 14px;
   font-size: clamp(17px, 1.45vw, 21px);
-  font-weight: 600;
   letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 .hero__ctas {
   display: flex;
@@ -468,13 +469,31 @@ h3 {
   max-height: 100svh;
   width: 100%;
 }
-.value__end {
-  position: relative;
+/* a clip in a quiet mount, beside the line it illustrates */
+.value__pair {
   display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
-  min-height: clamp(520px, 74svh, 760px);
-  padding-block: 90px;
-  padding-left: calc(var(--pad) + 34%);
+  gap: clamp(36px, 6vw, 96px);
+  margin-top: clamp(48px, 6vw, 88px);
+}
+.value__pair .value__line {
+  font-size: clamp(30px, 3.6vw, 52px);
+}
+.framed {
+  padding: clamp(10px, 1.2vw, 18px);
+  border-radius: 36px;
+  background: var(--panel);
+}
+.framed .clip {
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+}
+/* one sentence on its own */
+.value__end {
+  max-width: calc(1060px + 2 * var(--pad));
+  padding-block: clamp(30px, 4vw, 60px);
+  text-align: center;
 }
 .value__line {
   --p: 0;
@@ -488,31 +507,28 @@ h3 {
 .value__line span {
   opacity: clamp(0.16, calc((var(--p) - 0.16 - var(--i) * 0.3) * 14), 1);
 }
-.mark--value {
-  left: 18%;
-  bottom: 70px;
-  height: clamp(360px, 54svh, 500px);
-}
 
 /* ==========================================================================
-   Services: open rows, Bob on the floor between the words and the work
+   Services: open rows, the words beside the work
    ========================================================================== */
 .services {
-  padding-top: calc(var(--gap) * 0.7);
+  padding-top: var(--gap);
 }
 .service {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
   gap: 0 clamp(40px, 7vw, 110px);
-  min-height: 760px;
-  margin-top: clamp(60px, 8vw, 120px);
+  margin-top: clamp(60px, 7vw, 104px);
+}
+/* room for him on the floor under the words */
+.service--bob {
+  align-items: start;
+  min-height: 700px;
 }
 .service--flip {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-}
-.service__copy {
-  padding-top: 16px;
 }
 .service--flip .service__copy {
   order: 2;
@@ -527,9 +543,6 @@ h3 {
   left: 24%;
   bottom: 20px;
   height: 370px;
-}
-.service--flip .mark--row {
-  left: 74%;
 }
 .fan {
   --p: 0;
@@ -805,11 +818,6 @@ h3 {
   border-radius: 26px;
   background: #161617;
 }
-.mark--why {
-  left: calc(50% - min(21vw, 290px) - 120px);
-  bottom: 26px;
-  height: clamp(300px, 30vw, 400px);
-}
 .reasons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -870,7 +878,7 @@ h3 {
   min-height: 330px;
   text-align: center;
 }
-/* ---------- the new customer offer: the cut, the ticker, the coupon ---------- */
+/* ---------- the new customer offer: the cut, the coupon ---------- */
 .deal {
   position: relative;
 }
@@ -1000,7 +1008,7 @@ h3 {
   justify-items: center;
   align-content: start;
   gap: 20px;
-  min-height: 322px; /* the coupon's height, so nothing jumps when it comes */
+  min-height: 236px; /* the coupon's height, so nothing jumps when it comes */
   opacity: 0; /* only fades: moving it would move Bob's mark inside */
   transition: opacity 0.6s;
 }
@@ -1008,58 +1016,16 @@ h3 {
   opacity: 1;
 }
 .claim__line {
-  font-size: clamp(21px, 1.9vw, 28px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(17px, 1.45vw, 21px);
+  letter-spacing: -0.012em;
   text-align: center;
+  text-wrap: balance;
 }
 .claim__fine {
   max-width: 34em;
   color: var(--muted);
   font-size: 15px;
   text-align: center;
-}
-.ticker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-}
-.ticker > span,
-.ticker > span > span {
-  display: flex;
-  gap: 3px;
-}
-.ticker > span {
-  gap: 9px;
-}
-.ticker i {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 38px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--panel);
-}
-.ticker b {
-  color: var(--ink);
-  font-size: 21px;
-  font-style: normal;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  animation: ticker 0.35s var(--ease);
-}
-@keyframes ticker {
-  from {
-    transform: translateY(-90%);
-  }
-}
-/* the colons */
-.ticker > span > span + span::before {
-  content: ':';
-  align-self: center;
-  margin-right: 6px;
 }
 .claim__got {
   display: grid;
@@ -1128,7 +1094,7 @@ h3 {
 }
 .mark--pricing {
   right: 15%;
-  bottom: calc(var(--gap) * 0.7);
+  bottom: var(--gap);
   height: 270px;
 }
 
@@ -1147,7 +1113,6 @@ main > .block:has(+ .contact) {
 }
 .block > .service {
   margin-top: 0;
-  min-height: 720px;
 }
 .points {
   display: grid;
@@ -1170,34 +1135,23 @@ main > .block:has(+ .contact) {
 .offers > li:nth-child(4) {
   transition-delay: 0.24s;
 }
-/* he stands on the line above the last column */
-.floor {
-  position: relative;
-  margin-top: clamp(60px, 6vw, 96px);
-}
-.mark--floor {
-  right: calc(var(--pad) + 70px);
-  top: -220px;
-  height: 220px;
+.under {
+  margin-top: clamp(40px, 4.4vw, 64px);
 }
 .points p {
   margin-top: 8px;
   color: var(--muted);
 }
 
-/* Bob on one side, a list on the other */
+/* a title on one side, a list on the other */
 .split {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: 0 clamp(40px, 7vw, 110px);
-  min-height: 720px;
 }
-.split--flip {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-}
-.split--flip .split__side {
-  order: 2;
+.split--bob {
+  min-height: 680px;
 }
 .split__side .lead {
   margin-top: 18px;
@@ -1206,9 +1160,6 @@ main > .block:has(+ .contact) {
   left: 24%;
   bottom: 10px;
   height: 370px;
-}
-.split--flip .mark--split {
-  left: 78%;
 }
 .steps {
   counter-reset: step;
@@ -1515,6 +1466,20 @@ main > .block:has(+ .contact) {
   cursor: default;
 }
 
+/* about */
+.about__after {
+  margin-top: 28px;
+}
+.about__change {
+  margin-top: clamp(30px, 4vw, 60px);
+}
+/* two paragraphs over Bob need a taller row */
+@media (min-width: 700px) {
+  .about__who.service {
+    min-height: 850px;
+  }
+}
+
 /* privacy policy */
 .hero--short .hero__copy {
   padding-bottom: 40px;
@@ -1549,6 +1514,11 @@ main > .block:has(+ .contact) {
   gap: 14px;
   color: var(--muted);
 }
+.legal section h3 {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 18px;
+}
 .legal section ul {
   display: grid;
   gap: 6px;
@@ -1556,6 +1526,7 @@ main > .block:has(+ .contact) {
   list-style: disc;
 }
 .legal section a,
+.contact__more a,
 .form__fine a {
   color: var(--link);
   text-decoration: underline;
@@ -1849,6 +1820,29 @@ main > .block:has(+ .contact) {
   position: relative;
   min-height: 520px;
 }
+/* the other ways to reach us, above his head */
+.contact__direct {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font-size: clamp(17px, 1.45vw, 21px);
+  letter-spacing: -0.012em;
+  font-style: normal;
+}
+.contact__direct a:first-child {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(24px, 2.2vw, 30px);
+  letter-spacing: -0.02em;
+}
+.contact__direct a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contact__direct span {
+  margin-top: 8px;
+  color: var(--muted);
+}
 .mark--contact {
   left: 46%;
   bottom: 10px;
@@ -2026,11 +2020,20 @@ main > .block:has(+ .contact) {
   font-size: 15px;
   color: var(--muted);
 }
-.footer__mail {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink);
+.footer__contact {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  font-size: 16px;
+  font-style: normal;
+}
+.footer__contact span {
+  color: var(--muted);
+  text-wrap: balance;
+}
+.footer__fine a {
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -2042,7 +2045,6 @@ main > .block:has(+ .contact) {
   }
   .service {
     gap: 0 36px;
-    min-height: 700px;
   }
   .mark--row,
   .mark--split {
@@ -2055,11 +2057,6 @@ main > .block:has(+ .contact) {
   }
   .points {
     grid-template-columns: 1fr 1fr;
-  }
-  .mark--floor {
-    right: 62px;
-    top: -150px;
-    height: 150px;
   }
   .offers {
     grid-template-columns: 1fr 1fr;
@@ -2103,7 +2100,7 @@ main > .block:has(+ .contact) {
 @media (max-width: 699px) {
   :root {
     --nav-h: 52px;
-    --gap: 120px;
+    --gap: 84px;
   }
   .nav__burger {
     display: block;
@@ -2178,22 +2175,19 @@ main > .block:has(+ .contact) {
   .film .clip {
     aspect-ratio: 4 / 3.4;
   }
-  .value__end {
-    min-height: 0;
-    padding: 56px var(--pad) 270px;
+  .value__pair {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
   }
-  .mark--value {
-    left: 70%;
-    bottom: 24px;
-    height: 230px;
+  .framed {
+    border-radius: 28px;
   }
 
   .service,
   .service--flip {
     display: block;
     min-height: 0;
-    margin-top: 80px;
-    padding-bottom: 268px;
+    margin-top: 72px;
   }
   .service__visual {
     margin-top: 28px;
@@ -2204,14 +2198,12 @@ main > .block:has(+ .contact) {
     bottom: 10px;
     height: 230px;
   }
-  .service--flip .mark--row,
-  .split--flip .mark--split {
-    left: 66%;
-  }
-  .block > .service,
   .split {
     display: block;
     min-height: 0;
+  }
+  .service--bob,
+  .split--bob {
     padding-bottom: 268px;
   }
   .steps,
@@ -2229,14 +2221,6 @@ main > .block:has(+ .contact) {
   .offers {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .floor {
-    margin-top: 196px;
-  }
-  .mark--floor {
-    right: 24%;
-    top: -166px;
-    height: 166px;
   }
   .hero--page .mark--hero {
     --h: clamp(160px, 26svh, 230px);
@@ -2354,6 +2338,11 @@ main > .block:has(+ .contact) {
   .campaign .clip {
     border-radius: 16px;
   }
+  /* clear of Bob */
+  .campaign__website b {
+    right: 14px;
+    left: auto;
+  }
   .night,
   .way {
     min-height: 0;
@@ -2424,11 +2413,6 @@ main > .block:has(+ .contact) {
   .reel__row .clip {
     border-radius: 18px;
   }
-  .mark--why {
-    left: 28%;
-    bottom: 10px;
-    height: 220px;
-  }
   .reasons {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -2478,7 +2462,8 @@ main > .block:has(+ .contact) {
     margin-top: 0;
   }
   .contact__bob {
-    min-height: 260px;
+    min-height: 0;
+    padding: 36px 0 262px;
   }
   .mark--contact {
     left: 42%;
@@ -2502,5 +2487,24 @@ main > .block:has(+ .contact) {
     animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* the privacy policy has no picture for Bob to stand on: where he can't fit beside the text he stands under the title */
+@media (max-width: 1399px) {
+  .hero--short .hero__copy {
+    padding-bottom: 320px;
+  }
+  .hero--short .mark--hero {
+    --h: 280px;
+    left: 50%;
+  }
+}
+@media (max-width: 699px) {
+  .hero--short .hero__copy {
+    padding-bottom: 250px;
+  }
+  .hero--short .mark--hero {
+    --h: 210px;
   }
 }

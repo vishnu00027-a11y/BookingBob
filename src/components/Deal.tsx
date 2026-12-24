@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { actionActive, addInterest, play, say, world } from '../lib/store'
 import { anchor } from '../lib/scroll'
-import { claimOffer, CODE, DEAL, REGULAR, useOffer, useSecondsLeft } from '../offer'
+import { claimOffer, CODE, DEAL, REGULAR, useDeadline, useOffer } from '../offer'
 import Clip from './Clip'
 
 /** whole: the regular price. cut: Bob is cutting it. done: the offer. */
@@ -30,7 +30,6 @@ export function useCut(spot: string) {
       if (!ready && (waited += 150) < 4500) return after(150, start)
       play(spot, 'slice', 1.7)
       setStage('cut')
-      after(1500, () => say('There. Half off.', 2600))
       after(2500, () => setStage('done'))
     }
     const io = new IntersectionObserver(
@@ -47,6 +46,8 @@ export function useCut(spot: string) {
       timers.forEach(clearTimeout)
     }
   }, [live, claimed, spot])
+  // his spot under the coupon is only there once the price is cut
+  useEffect(() => void window.dispatchEvent(new Event('bob:measure')), [stage])
   // with the coupon in hand, the price is simply the new one
   return { ref, stage: !live ? ('whole' as Stage) : claimed ? ('done' as Stage) : stage, live }
 }
@@ -75,32 +76,10 @@ export function Price({ cut, from }: { cut: ReturnType<typeof useCut>; from: 'le
   )
 }
 
-/** Hours, minutes and seconds left, rolling over like a station clock */
-function Ticker() {
-  const s = useSecondsLeft()
-  const part = (n: number) => String(n).padStart(2, '0')
-  const [h, m] = [Math.floor(s / 3600), Math.floor(s / 60) % 60]
-  return (
-    <p className="ticker" role="timer" aria-label={`Offer ends in ${h} hours and ${m} minutes`}>
-      Ends in
-      <span aria-hidden>
-        {[h, m, s % 60].map((n, i) => (
-          <span key={i}>
-            {[...part(n)].map((d, j) => (
-              <i key={j}>
-                <b key={d}>{d}</b>
-              </i>
-            ))}
-          </span>
-        ))}
-      </span>
-    </p>
-  )
-}
-
 /** The offer, and once claimed the coupon Bob hands over. `spot` is where he stands for it. */
 export function Claim({ spot, stage, children }: { spot: string; stage: Stage; children?: ReactNode }) {
   const { live, claimed } = useOffer()
+  const deadline = useDeadline()
   const [handing, setHanding] = useState(false)
   const [copied, setCopied] = useState(false)
   const ticket = useRef<HTMLDivElement>(null)
@@ -138,7 +117,7 @@ export function Claim({ spot, stage, children }: { spot: string; stage: Stage; c
   const claim = () => {
     claimOffer()
     setHanding(true)
-    const byBob = !world.reducedMotion && world.near === spot
+    const byBob = !world.reducedMotion && world.at === spot
     world.hand = null
     if (byBob) play(spot, 'give', 1.6)
     after(byBob ? 1150 : 0, () => arrive(byBob))
@@ -189,14 +168,13 @@ export function Claim({ spot, stage, children }: { spot: string; stage: Stage; c
         </div>
       ) : (
         <>
-          <p className="claim__line">New customer offer: 50% off your website.</p>
+          <p className="claim__line">New customer price. {deadline}</p>
           <button className="btn btn--main" onClick={claim}>
             Claim {DEAL}
           </button>
         </>
       )}
-      <Ticker />
-      <p className="claim__fine">Send your request before the time is up. Extra pages and features are quoted on top.</p>
+      <p className="claim__fine">{claimed && deadline} Extra pages and features are quoted on top.</p>
       {children}
     </div>
   )

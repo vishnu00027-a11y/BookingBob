@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { play, say, SERVICES, setInterest, useInterest, world } from '../lib/store'
 import { to } from '../lib/route'
 import { CODE, DEAL, offerAges, REGULAR, useOffer } from '../offer'
 import BobMark from './BobMark'
 import { IconCheck } from './Icons'
-import { CONTACT_EMAIL, submitRequest, type ContactRequest } from '../config'
+import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK } from '../company'
+import { submitRequest, type ContactRequest } from '../config'
 
 type Values = Pick<ContactRequest, 'business' | 'link' | 'email' | 'code'>
 type Field = keyof Values
@@ -28,9 +29,12 @@ function validate(v: Values): Partial<Record<Field, string>> {
 export default function Contact({
   title = 'Your business has grown. Has your website?',
   lead = 'Let’s bring your online presence up to the standard your business deserves.',
+  more,
 }: {
   title?: string
   lead?: string
+  /** a second line under the lead */
+  more?: ReactNode
 }) {
   const { live, claimed } = useOffer()
   const [typed, setValues] = useState<Omit<Values, 'code'> & { code?: string }>({ business: '', link: '', email: '' })
@@ -117,9 +121,19 @@ export default function Contact({
       <div className="wrap head" data-in>
         <h2 className="h2">{title}</h2>
         <p className="lead">{lead}</p>
+        {more && <p className="lead contact__more">{more}</p>}
       </div>
       <div className="wrap contact__grid">
         <div className="contact__bob">
+          <address className="contact__direct">
+            <a href={PHONE_LINK}>{PHONE}</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <span>
+              {ADDRESS_LINES[0]}
+              <br />
+              {ADDRESS_LINES[1]}
+            </span>
+          </address>
           <BobMark id="contact" />
         </div>
 

@@ -222,7 +222,7 @@ export function Line({ children }: { children: string }) {
 
 /** a row of finished sites; the light moves from one to the next. Nine, so the row never runs out on wide screens */
 const REEL_BEATS = Array.from({ length: 9 }, () => 2800)
-export function Reel({ clips, children }: { clips: string[]; children?: React.ReactNode }) {
+export function Reel({ clips }: { clips: string[] }) {
   const [ref, lit] = useSteps<HTMLDivElement>(REEL_BEATS)
   const n = clips.length
   const half = Math.floor(n / 2)
@@ -244,7 +244,6 @@ export function Reel({ clips, children }: { clips: string[]; children?: React.Re
           )
         })}
       </div>
-      {children}
     </div>
   )
 }

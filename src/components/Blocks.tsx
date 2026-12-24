@@ -67,14 +67,14 @@ export function PageHero({
 export type Item = { title: string; body: string }
 
 /** Short facts in open columns */
-export function Points({ title, lead, items, job = 'value' }: { title: string; lead?: string; items: Item[]; job?: JobId }) {
+export function Points({ title, lead, items }: { title: string; lead?: string; items: Item[] }) {
   return (
     <section className="block">
       <div className="wrap head" data-in>
         <h2 className="h2">{title}</h2>
         {lead && <p className="lead">{lead}</p>}
       </div>
-      <div className="floor">
+      <div className="under">
         <ul className="points wrap">
           {items.map((r) => (
             <li key={r.title} data-in>
@@ -83,25 +83,20 @@ export function Points({ title, lead, items, job = 'value' }: { title: string; l
             </li>
           ))}
         </ul>
-        <BobMark id="points" job={job} place="floor" point={-1} />
       </div>
     </section>
   )
 }
 
-/** Words on one side, something moving on the other, Bob on the floor between them */
+/** Words on one side, something moving on the other */
 export function Row({
-  id,
   title,
   body,
-  job,
   flip,
   children,
 }: {
-  id: string
   title: string
   body: string
-  job: JobId
   flip?: boolean
   children: ReactNode
 }) {
@@ -113,7 +108,6 @@ export function Row({
           <p className="lead">{body}</p>
         </div>
         <div className="service__visual">{children}</div>
-        <BobMark id={id} job={job} place="row" point={flip ? -1 : 1} />
       </div>
     </section>
   )
@@ -132,11 +126,11 @@ export function Dark({ title, lead, children }: { title: string; lead?: string; 
   )
 }
 
-/** Bob beside a list: used for how it works (numbered) */
-export function Steps({ title, lead, items, job = 'desk' }: { title: string; lead?: string; items: Item[]; job?: JobId }) {
+/** How it works, numbered. With a job, Bob works beside the list */
+export function Steps({ title, lead, items, job }: { title: string; lead?: string; items: Item[]; job?: JobId }) {
   return (
     <section className="block">
-      <div className="split wrap">
+      <div className={`split ${job ? 'split--bob' : ''} wrap`}>
         <div className="split__side" data-in>
           <h2 className="h3">{title}</h2>
           {lead && <p className="lead">{lead}</p>}
@@ -149,17 +143,17 @@ export function Steps({ title, lead, items, job = 'desk' }: { title: string; lea
             </li>
           ))}
         </ol>
-        <BobMark id="steps" job={job} place="split" />
+        {job && <BobMark id="steps" job={job} place="split" />}
       </div>
     </section>
   )
 }
 
-/** Questions that open; Bob thinks along on the other side */
+/** Questions that open */
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <section className="block">
-      <div className="split split--flip wrap">
+      <div className="split wrap">
         <div className="split__side" data-in>
           <h2 className="h3">Good questions.</h2>
         </div>
@@ -171,7 +165,6 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
             </details>
           ))}
         </div>
-        <BobMark id="faq" job="think" place="split" point={-1} />
       </div>
     </section>
   )

@@ -4,12 +4,6 @@
    made-up ever ships to the live site.
    ========================================================================== */
 
-/**
- * Shown in the footer and when the form fails. Empty → the footer link is hidden.
- * Where enquiries are sent is set in api/contact.ts.
- */
-export const CONTACT_EMAIL = 'hello@bookingbob.store'
-
 export type ContactRequest = {
   business: string
   link: string

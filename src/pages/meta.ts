@@ -38,13 +38,13 @@ export const PAGES = {
       'Your website, your customer service and your marketing from one team, so your business looks as good online as it is in person.',
   },
   '/about': {
-    title: 'About Us | BookingBob',
+    title: 'About BookingBob: Web, AI Automation & Marketing',
     description:
-      'BookingBob is a US-based team building websites and apps, AI customer service and digital marketing for small and growing businesses.',
+      'BookingBob brings website design and development, AI customer service automation and digital marketing together under one roof. Operated by Shivank Tech.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy | BookingBob',
-    description: 'What BookingBob collects when you visit the site or contact us, why, who helps us handle it, and what you can ask of us.',
+    description: 'What information BookingBob collects, how we use it, when we may share it, and the choices available to you. BookingBob is operated by Shivank Tech.',
   },
 } as const
 

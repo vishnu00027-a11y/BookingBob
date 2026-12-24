@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { build, type Plugin } from 'vite'
+import { ADDRESS, CONTACT_EMAIL, PHONE } from './src/company.ts'
 import { PAGES, SITE, type Path } from './src/pages/meta.ts'
 
 /**
@@ -48,6 +49,16 @@ function structuredData(path: Path, faq: Question[]) {
       url: `${SITE}/`,
       logo: `${SITE}/logo.png`,
       description: PAGES['/'].description,
+      email: CONTACT_EMAIL,
+      telephone: PHONE,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: ADDRESS.street,
+        addressLocality: ADDRESS.city,
+        addressRegion: ADDRESS.state,
+        postalCode: ADDRESS.zip,
+        addressCountry: 'US',
+      },
       knowsAbout: Object.values(SERVICES),
     },
     { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'BookingBob', inLanguage: 'en', publisher: { '@id': ORG } },

@@ -1,4 +1,3 @@
-import BobMark from './BobMark'
 import { Reel } from './Visuals'
 
 const REASONS = [
@@ -19,9 +18,7 @@ export default function Why() {
           business.
         </p>
       </div>
-      <Reel clips={['hifire', 'gelato', 'aera', 'stride', 'butterly', 'yacht', 'maison', 'burger', 'deepfrost']}>
-        <BobMark id="why" />
-      </Reel>
+      <Reel clips={['hifire', 'gelato', 'aera', 'stride', 'butterly', 'yacht', 'maison', 'burger', 'deepfrost']} />
       <ul className="reasons wrap">
         {REASONS.map((r) => (
           <li key={r.title} data-in>

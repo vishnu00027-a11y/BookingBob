@@ -1,7 +1,7 @@
 import { anchor } from '../lib/scroll'
 import { to } from '../lib/route'
-import { CONTACT_EMAIL } from '../config'
-import { HardHat, IconMail } from './Icons'
+import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK } from '../company'
+import { HardHat } from './Icons'
 
 export default function Footer() {
   return (
@@ -24,15 +24,15 @@ export default function Footer() {
           <a {...to('/why-bookingbob')}>Why BookingBob</a>
           <a {...anchor('contact')}>Let’s Talk</a>
         </nav>
+        <address className="footer__contact">
+          <a href={PHONE_LINK}>{PHONE}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <span>{ADDRESS_LINES.join(', ')}</span>
+        </address>
         <p className="footer__fine">
           <span>
-            © 2026 BookingBob · <a {...to('/privacy-policy')}>Privacy Policy</a>
+            © 2026 BookingBob. All rights reserved. · <a {...to('/privacy-policy')}>Privacy Policy</a>
           </span>
-          {CONTACT_EMAIL && (
-            <a className="footer__mail" href={`mailto:${CONTACT_EMAIL}`}>
-              <IconMail size={16} /> {CONTACT_EMAIL}
-            </a>
-          )}
         </p>
       </div>
     </footer>

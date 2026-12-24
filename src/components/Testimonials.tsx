@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { TESTIMONIALS, TRUSTPILOT_URL } from '../testimonials'
-import BobMark from './BobMark'
 import { IconArrow } from './Icons'
 
 /** shown until there are customer quotes; nothing here pretends to be one */
@@ -47,7 +46,7 @@ export default function Testimonials() {
             : 'We collect reviews on Trustpilot, where customers write them and everyone can read them.'}
         </p>
       </div>
-      <div className="floor">
+      <div className="under">
         <ul className="quotes" ref={row} tabIndex={0} role="group" aria-label="Testimonials, scroll sideways">
           {some
             ? TESTIMONIALS.map((t) => (
@@ -68,7 +67,6 @@ export default function Testimonials() {
                 </li>
               ))}
         </ul>
-        <BobMark id="testimonials" job="value" place="floor" point={-1} />
       </div>
       <div className="wrap reviews" data-in>
         <a className="btn btn--line" href={TRUSTPILOT_URL} target="_blank" rel="noopener">

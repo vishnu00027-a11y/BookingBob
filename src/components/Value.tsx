@@ -1,5 +1,5 @@
-import BobMark from './BobMark'
-import { Film, Line } from './Visuals'
+import Clip from './Clip'
+import { Line } from './Visuals'
 
 const LINE = 'Your work might be exceptional. Your online presence needs to show it.'
 
@@ -13,9 +13,10 @@ export default function Value() {
           experience can make potential customers walk away before they ever contact you.
         </p>
       </div>
-      <Film name="soldout" />
-      <div className="wrap value__end">
-        <BobMark id="value" />
+      <div className="wrap value__pair">
+        <div className="framed" data-in>
+          <Clip name="soldout" />
+        </div>
         <Line>{LINE}</Line>
       </div>
     </section>

@@ -28,12 +28,6 @@ export const IconCheck = ({ size, className }: P) => (
     <path d="m5 12 5 5 9-10" />
   </svg>
 )
-export const IconMail = ({ size, className }: P) => (
-  <svg {...base(size)} className={className}>
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="m4 7 8 6 8-6" />
-  </svg>
-)
 
 /** BookingBob mark: a little hard hat */
 export const HardHat = ({ size = 40, className }: P) => (
