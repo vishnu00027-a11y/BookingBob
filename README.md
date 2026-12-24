@@ -75,6 +75,9 @@ with its own title, description, canonical address and structured data, plus `si
 Components are therefore also rendered without a browser: use `window` only in effects or behind a check.
 Directory listing copy and status: `docs/directory-listings.md`.
 
+Live projects are listed in `src/components/Projects.tsx`: only ones that may be shown as ours, with credit where one builds on
+someone else's work.
+
 Customer quotes go in `src/testimonials.ts` (real ones only; while it is empty the section is not shown). What each
 service includes and costs is in `src/components/Offers.tsx`. If the form, hosting or tracking changes, update
 `src/pages/PrivacyPage.tsx`.

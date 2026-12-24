@@ -1405,6 +1405,104 @@ main > .block:has(+ .contact) {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
+/* live projects: the name with Bob beside it, the recording he stands on, then the details */
+.project {
+  margin-top: clamp(64px, 7vw, 108px);
+}
+.project + .project {
+  margin-top: var(--gap);
+}
+.project__top {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 236px;
+  padding: 0 300px 34px 0;
+}
+.project__top .lead {
+  margin-top: 12px;
+}
+.mark--project {
+  right: 90px;
+  bottom: 0;
+  height: 226px;
+}
+.project .framed .clip {
+  aspect-ratio: 16 / 9;
+}
+.stills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 18px);
+}
+.stills img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.project__more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(28px, 4vw, 64px);
+  margin-top: clamp(32px, 3.4vw, 48px);
+}
+.project__more h4 {
+  margin-bottom: 10px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.project__more p,
+.project__more li {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.project__more p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project__more li + li {
+  margin-top: 8px;
+}
+.project__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px 40px;
+  margin-top: clamp(30px, 3vw, 42px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.tech {
+  display: flex;
+  flex: 1 1 380px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tech li {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--panel);
+  font-size: 15px;
+}
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.project__note {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: var(--muted);
+}
+
 /* what customers say */
 .quotes {
   --side: max(var(--pad), calc((100vw - 1240px) / 2));
@@ -2097,6 +2195,20 @@ main > .block:has(+ .contact) {
     top: -150px;
     height: 150px;
   }
+  .project__top {
+    min-height: 186px;
+    padding-right: 220px;
+  }
+  .mark--project {
+    right: 62px;
+    height: 176px;
+  }
+  .project__more {
+    grid-template-columns: 1fr 1fr;
+  }
+  .project__more > :last-child {
+    grid-column: 1 / -1;
+  }
   .offers {
     grid-template-columns: 1fr 1fr;
     gap: 48px 32px;
@@ -2232,6 +2344,37 @@ main > .block:has(+ .contact) {
     left: 70%;
     bottom: 24px;
     height: 230px;
+  }
+  .project__top {
+    min-height: 150px;
+    padding: 0 118px 22px 0;
+  }
+  .mark--project {
+    right: 22px;
+    height: 138px;
+  }
+  .project__more {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .tech {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .project .stills {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 10px;
+    scrollbar-width: none;
+  }
+  .stills::-webkit-scrollbar {
+    display: none;
+  }
+  .stills li {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
   }
   .framed {
     border-radius: 28px;
