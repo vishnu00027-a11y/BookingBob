@@ -1431,21 +1431,6 @@ main > .block:has(+ .contact) {
   background: var(--panel);
   scroll-snap-align: start;
 }
-.quotes h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 28px;
-  letter-spacing: -0.016em;
-  line-height: 1.15;
-}
-.quotes p {
-  margin-top: auto;
-  padding-top: 28px;
-  font-size: 19px;
-  line-height: 1.42;
-  color: var(--muted);
-}
 .quotes figure {
   display: flex;
   flex: 1;
@@ -1473,7 +1458,7 @@ main > .block:has(+ .contact) {
 .reviews {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 20px;
   margin-top: 20px;
 }

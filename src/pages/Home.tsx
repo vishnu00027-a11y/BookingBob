@@ -5,6 +5,7 @@ import Why from '../components/Why'
 import Pricing from '../components/Pricing'
 import Testimonials from '../components/Testimonials'
 import Contact from '../components/Contact'
+import { TESTIMONIALS } from '../testimonials'
 
 export default function Home() {
   return (
@@ -14,7 +15,7 @@ export default function Home() {
       <Services />
       <Why />
       <Pricing />
-      <Testimonials />
+      {TESTIMONIALS.length > 0 && <Testimonials />}
       <Contact />
     </>
   )
