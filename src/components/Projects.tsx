@@ -95,6 +95,27 @@ const PROJECTS: Project[] = [
     links: [{ label: 'Play Low Sun', href: 'https://low-sun-dun.vercel.app/' }],
     note: 'Needs a recent browser. The first start can take a minute.',
   },
+  {
+    id: 'people-of-la',
+    name: 'People of Los Angeles',
+    line: 'A 3D city you walk through to meet people.',
+    job: 'point',
+    clip: 'people-of-la',
+    shows: 'Running through the colorful streets of People of Los Angeles, by day and at night',
+    idea: 'What if a directory of people felt like a place? Here you walk through a stylized Los Angeles to find the designers and builders who join. It’s in early access.',
+    does: [
+      'Walk or run through Hollywood, Venice, Santa Monica and Downtown',
+      'Daylight and street lamps that follow the real time in Los Angeles',
+      'Look around as an invisible guest, without an account',
+      'Apply or use an invite to get a character and a profile',
+      'Search for a person and be led to them',
+    ],
+    builtTitle: 'The tech underneath',
+    built:
+      'The city is drawn live in the browser with Three.js and React Three Fiber, inside a Next.js app. Streets, buildings and shop signs are put together in code instead of loading as one big model, and Supabase holds the profiles, invites and sign-in.',
+    tech: ['Next.js', 'React', 'Three.js', 'React Three Fiber', 'WebGL', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
+    links: [{ label: 'Walk the City', href: 'https://www.peopleofla.online/' }],
+  },
 ]
 
 /** Work in progress: a recording of each project, what it does and how we are building it */

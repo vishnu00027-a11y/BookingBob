@@ -38,9 +38,9 @@ export const PAGES = {
       'Your website, your customer service and your marketing from one team, so your business looks as good online as it is in person.',
   },
   '/live-projects': {
-    title: 'Live Projects: WorkSquare, Documento & Low Sun | BookingBob',
+    title: 'Live Projects: What We’re Building Now | BookingBob',
     description:
-      'What we’re working on right now: a job community, a document app for Android and a 3D browser game. See the ideas and the technology inside, and try them as they grow.',
+      'What we’re working on right now: a job community, a document app, a 3D browser game and a 3D Los Angeles you can walk through. See the ideas and the technology inside, and try them as they grow.',
   },
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',
