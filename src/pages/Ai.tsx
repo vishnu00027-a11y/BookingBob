@@ -1,5 +1,6 @@
-import { Cta, Dark, Faq, PageHero, Points, Row, Steps } from '../components/Blocks'
+import { Cta, Dark, Faq, PageHero, PageLink, Points, Row, Steps } from '../components/Blocks'
 import BobMark from '../components/BobMark'
+import { Talk } from '../components/Calls'
 import Contact from '../components/Contact'
 import { Asks, Chat } from '../components/Visuals'
 import { useProgress } from '../lib/fx'
@@ -35,7 +36,7 @@ export default function Ai() {
     <>
       <PageHero
         title="Every customer gets an answer. Right away."
-        sub="An AI assistant for your website and messages. It answers the questions you get every day, saves the details of interested customers, and hands over to you when a person is needed."
+        sub="An AI assistant for your calls, website and messages. It answers everyday questions, saves the details of interested customers, and hands over to you when a person is needed."
         job="robot"
         hello="Meet my new helper!"
         actions={
@@ -56,8 +57,8 @@ export default function Ai() {
           { title: 'Saves every lead.', body: 'Name, contact details and what they need, collected in the conversation and sent to you.' },
           { title: 'Offers appointment times.', body: 'Connected to your calendar, it can suggest free slots and note the one they choose.' },
           { title: 'Knows when to stop.', body: 'Unusual request or unhappy customer? It says so honestly and passes the conversation to you.' },
-          { title: 'Follows up.', body: 'A friendly reminder to people who asked but never replied, so good leads don’t go quiet.' },
-          { title: 'Works where they write.', body: 'We start with your website, then add the message channels your customers already use.' },
+          { title: 'Follows up.', body: 'A friendly message or call to people who asked but never replied, so good leads don’t go quiet.' },
+          { title: 'Works where they are.', body: 'On the phone, on your website and in the message channels your customers already use.' },
         ]}
       />
       <Row
@@ -69,6 +70,15 @@ export default function Ai() {
       >
         <Chat />
       </Row>
+      <Row
+        id="calls"
+        job="ai"
+        title="It answers the phone, too."
+        body="When you can’t pick up, Bob does. He finds out what’s needed, books the job and leaves the details for you. He can also call back about a quote."
+        link={<PageLink page="/missed-calls">See how Bob answers calls</PageLink>}
+      >
+        <Talk />
+      </Row>
       <Dark title="You’re closed. Your customers aren’t." lead="People look for businesses in the evening, on Sundays and during your busiest hour. The first one to reply often gets the job.">
         <Night />
       </Dark>
@@ -79,7 +89,7 @@ export default function Ai() {
           { title: 'We collect the questions.', body: 'What customers ask, what you answer, and where conversations usually get stuck.' },
           { title: 'We write the rules.', body: 'What the assistant may answer, what it must never promise, and when it calls you in.' },
           { title: 'You try to break it.', body: 'Ask it anything a real customer would. We adjust it until you’re happy with the answers.' },
-          { title: 'It starts work.', body: 'It goes live on your website. We read along at first and improve what isn’t clear.' },
+          { title: 'It starts work.', body: 'It goes live where your customers reach you. We check on it at first and improve what isn’t clear.' },
         ]}
       />
       <Faq
@@ -88,7 +98,7 @@ export default function Ai() {
           { q: 'What if it gets something wrong?', a: 'AI can make mistakes, so we limit it to information you’ve approved and have it pass on anything it isn’t sure about. You can read the conversations and correct it at any time.' },
           { q: 'Does it replace my staff?', a: 'No. It takes the repetitive part, so the people on your team have time for the conversations that need them.' },
           { q: 'Do I need a new website for it?', a: 'Usually not. An assistant can be added to most existing websites. Send us your address and we’ll check.' },
-          { q: 'What does it cost?', a: 'It depends on how many questions, channels and connections you need. AI services also have a running cost, which we list separately in your quote.' },
+          { q: 'What does it cost?', a: 'It depends on how many calls, channels and connections you need. AI services also have a running cost, which we list separately in your quote.' },
         ]}
       />
       <Contact title="Stop missing the customers who write first." lead="Tell us what people ask you most. We’ll show you what an assistant could take off your hands." />

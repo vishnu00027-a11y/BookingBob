@@ -24,16 +24,46 @@ function validate(v: Values): Partial<Record<FieldName, string>> {
   return e
 }
 
-export default function Contact({
-  title = 'Your business has grown. Has your website?',
-  lead = 'Let’s bring your online presence up to the standard your business deserves.',
-  more,
-}: {
+type Words = {
   title?: string
   lead?: string
   /** a second line under the lead */
   more?: ReactNode
-}) {
+}
+
+/** The grey section at the end of a page: the other ways to reach us, Bob at his desk, and a form */
+export function ContactFrame({ title, lead, more, children }: Words & { children: ReactNode }) {
+  return (
+    <section id="contact" className="contact">
+      <div className="wrap head" data-in>
+        <h2 className="h2">{title}</h2>
+        <p className="lead">{lead}</p>
+        {more && <p className="lead contact__more">{more}</p>}
+      </div>
+      <div className="wrap contact__grid">
+        <div className="contact__bob">
+          <address className="contact__direct">
+            <a href={PHONE_LINK}>{PHONE}</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <span>
+              {ADDRESS_LINES[0]}
+              <br />
+              {ADDRESS_LINES[1]}
+            </span>
+          </address>
+          <BobMark id="contact" />
+        </div>
+        <div>{children}</div>
+      </div>
+    </section>
+  )
+}
+
+export default function Contact({
+  title = 'Your business has grown. Has your website?',
+  lead = 'Let’s bring your online presence up to the standard your business deserves.',
+  more,
+}: Words) {
   const { live, claimed } = useOffer()
   const [typed, setValues] = useState<Omit<Values, 'code'> & { code?: string }>({ business: '', link: '', email: '' })
   // a claimed coupon fills itself in; none counts once the offer has ended
@@ -104,115 +134,93 @@ export default function Contact({
   )
 
   return (
-    <section id="contact" className="contact">
-      <div className="wrap head" data-in>
-        <h2 className="h2">{title}</h2>
-        <p className="lead">{lead}</p>
-        {more && <p className="lead contact__more">{more}</p>}
-      </div>
-      <div className="wrap contact__grid">
-        <div className="contact__bob">
-          <address className="contact__direct">
-            <a href={PHONE_LINK}>{PHONE}</a>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            <span>
-              {ADDRESS_LINES[0]}
-              <br />
-              {ADDRESS_LINES[1]}
-            </span>
-          </address>
-          <BobMark id="contact" />
+    <ContactFrame title={title} lead={lead} more={more}>
+      {sent ? (
+        <div className="form form--sent" role="status">
+          <span className="form__badge"><IconCheck size={24} /></span>
+          <h3>Message received!</h3>
+          <p>
+            Thanks{values.business ? `, ${values.business.trim()}` : ''}. We’ll reply to{' '}
+            <strong>{values.email.trim()}</strong>.{used && ` Your code ${CODE} is on the request.`}
+          </p>
+          <button
+            className="btn btn--line"
+            onClick={() => {
+              setSent(false)
+              setValues({ business: '', link: '', email: '' })
+              setTouched({})
+              setErrors({})
+            }}
+          >
+            Send another
+          </button>
         </div>
-
-        <div>
-          {sent ? (
-            <div className="form form--sent" role="status">
-              <span className="form__badge"><IconCheck size={24} /></span>
-              <h3>Message received!</h3>
-              <p>
-                Thanks{values.business ? `, ${values.business.trim()}` : ''}. We’ll reply to{' '}
-                <strong>{values.email.trim()}</strong>.{used && ` Your code ${CODE} is on the request.`}
-              </p>
-              <button
-                className="btn btn--line"
-                onClick={() => {
-                  setSent(false)
-                  setValues({ business: '', link: '', email: '' })
-                  setTouched({})
-                  setErrors({})
-                }}
-              >
-                Send another
-              </button>
-            </div>
-          ) : (
-            <form
-              className="form"
-              noValidate
-              onSubmit={onSubmit}
-              onFocus={() => (world.formFocus = true)}
-              onBlur={() => (world.formFocus = false)}
-              onInput={() => (world.nod = 1)}
-            >
-              {field('business', 'Business Name', {
-                autoComplete: 'organization',
-                placeholder: 'Harbor Joinery',
-                required: true,
-              })}
-              {field('link', 'Current Website (optional)', {
+      ) : (
+        <form
+          className="form"
+          noValidate
+          onSubmit={onSubmit}
+          onFocus={() => (world.formFocus = true)}
+          onBlur={() => (world.formFocus = false)}
+          onInput={() => (world.nod = 1)}
+        >
+          {field('business', 'Business Name', {
+            autoComplete: 'organization',
+            placeholder: 'Harbor Joinery',
+            required: true,
+          })}
+          {field('link', 'Current Website (optional)', {
+            type: 'text',
+            inputMode: 'url',
+            autoComplete: 'url',
+            autoCapitalize: 'none',
+            spellCheck: false,
+            placeholder: 'yourbusiness.com',
+          })}
+          {field('email', 'Email Address', {
+            type: 'email',
+            autoComplete: 'email',
+            placeholder: 'you@yourbusiness.com',
+            required: true,
+          })}
+          {live
+            ? field('code', 'Coupon Code (optional)', {
                 type: 'text',
-                inputMode: 'url',
-                autoComplete: 'url',
-                autoCapitalize: 'none',
+                autoComplete: 'off',
+                autoCapitalize: 'characters',
                 spellCheck: false,
-                placeholder: 'yourbusiness.com',
-              })}
-              {field('email', 'Email Address', {
-                type: 'email',
-                autoComplete: 'email',
-                placeholder: 'you@yourbusiness.com',
-                required: true,
-              })}
-              {live
-                ? field('code', 'Coupon Code (optional)', {
-                    type: 'text',
-                    autoComplete: 'off',
-                    autoCapitalize: 'characters',
-                    spellCheck: false,
-                  })
-                : claimed && <p className="form__fine">The offer has ended, so {CODE} no longer applies.</p>}
-              <fieldset className="picks">
-                <legend>What do you need help with? (optional)</legend>
-                {SERVICES.map((s) => (
-                  <label key={s.id}>
-                    <input
-                      type="checkbox"
-                      checked={interest.includes(s.id)}
-                      onChange={(e) =>
-                        setInterest(e.target.checked ? [...interest, s.id] : interest.filter((i) => i !== s.id))
-                      }
-                    />
-                    <span>{s.short}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <button className="btn btn--main form__submit" type="submit" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Sending…' : 'Let’s Talk'}
-              </button>
-              {status === 'failed' ? (
-                <p className="form__fine form__fine--err" role="alert">
-                  That didn’t go through. Please try again, or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-                </p>
-              ) : (
-                <p className="form__fine">
-                  Websites starting at {live ? `${DEAL} for new customers` : REGULAR}. We only use your details to reply: see our{' '}
-                  <a {...to('/privacy-policy')}>Privacy Policy</a>.
-                </p>
-              )}
-            </form>
+              })
+            : claimed && <p className="form__fine">The offer has ended, so {CODE} no longer applies.</p>}
+          <fieldset className="picks">
+            <legend>What do you need help with? (optional)</legend>
+            {SERVICES.map((s) => (
+              <label key={s.id}>
+                <input
+                  type="checkbox"
+                  checked={interest.includes(s.id)}
+                  onChange={(e) =>
+                    setInterest(e.target.checked ? [...interest, s.id] : interest.filter((i) => i !== s.id))
+                  }
+                />
+                <span>{s.short}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button className="btn btn--main form__submit" type="submit" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending…' : 'Let’s Talk'}
+          </button>
+          {status === 'failed' ? (
+            <p className="form__fine form__fine--err" role="alert">
+              That didn’t go through. Please try again, or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+            </p>
+          ) : (
+            <p className="form__fine">
+              Websites starting at {live ? `${DEAL} for new customers` : REGULAR}. We only use your details to reply: see our{' '}
+              <a {...to('/privacy-policy')}>Privacy Policy</a>.
+            </p>
           )}
-        </div>
-      </div>
-    </section>
+        </form>
+      )}
+    </ContactFrame>
   )
 }

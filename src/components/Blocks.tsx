@@ -96,6 +96,7 @@ export function Row({
   body,
   job,
   flip,
+  link,
   children,
 }: {
   id: string
@@ -103,6 +104,7 @@ export function Row({
   body: string
   job: JobId
   flip?: boolean
+  link?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -111,6 +113,7 @@ export function Row({
         <div className="service__copy" data-in>
           <h2 className="h3">{title}</h2>
           <p className="lead">{body}</p>
+          {link}
         </div>
         <div className="service__visual">{children}</div>
         <BobMark id={id} job={job} place="row" point={flip ? -1 : 1} />

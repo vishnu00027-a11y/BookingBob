@@ -18,6 +18,7 @@ import PricingPage from './pages/PricingPage'
 import WhyPage from './pages/WhyPage'
 import ProjectsPage from './pages/ProjectsPage'
 import InspectionPage from './pages/InspectionPage'
+import CallsPage from './pages/CallsPage'
 import AboutPage from './pages/AboutPage'
 import PrivacyPage from './pages/PrivacyPage'
 
@@ -45,6 +46,7 @@ const VIEWS: Record<Path, ComponentType> = {
   '/why-bookingbob': WhyPage,
   '/live-projects': ProjectsPage,
   '/free-inspection': InspectionPage,
+  '/missed-calls': CallsPage,
   '/about': AboutPage,
   '/privacy-policy': PrivacyPage,
 }

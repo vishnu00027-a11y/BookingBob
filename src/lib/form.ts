@@ -1,4 +1,4 @@
-/* What both forms check before they send anything (components/Contact.tsx, components/Inspect.tsx). */
+/* What both forms check before they send anything (components/Contact.tsx, components/QuickForm.tsx). */
 
 /** a web address, with or without https:// */
 export const looksLikeLink = (v: string) => /^(https?:\/\/)?[^\s/$.?#]+\.[^\s]{2,}$/i.test(v)

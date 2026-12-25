@@ -20,7 +20,7 @@ export const PAGES = {
   '/ai-automation': {
     title: 'AI Customer Service for Small Business | BookingBob',
     description:
-      'An assistant that answers common questions, captures leads and offers appointment times, day and night, and passes the rest to you.',
+      'An assistant that answers calls and messages, captures leads and offers appointment times, day and night, and passes the rest to you.',
   },
   '/digital-marketing': {
     title: 'Digital Marketing for Small Business | BookingBob',
@@ -46,6 +46,11 @@ export const PAGES = {
     title: 'Free Website Inspection | BookingBob',
     description:
       'Send us your link. We’ll look over your website the way a new customer would, and tell you in plain words what works, what doesn’t and what to fix first. Free.',
+  },
+  '/missed-calls': {
+    title: 'Missed Calls? Bob Answers for You | BookingBob',
+    description:
+      'Bob is a virtual assistant that answers your calls and messages, books the job and follows up on quotes while you’re busy, asleep or with a customer.',
   },
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',

@@ -21,7 +21,7 @@ const SERVICES: Partial<Record<Path, string>> = {
   '/ai-automation': 'AI Customer Service Automation',
   '/digital-marketing': 'Digital Marketing',
 }
-const LABELS: Partial<Record<Path, string>> = { ...SERVICES, '/pricing': 'Pricing', '/live-projects': 'Live Projects', '/free-inspection': 'Free Website Inspection', '/why-bookingbob': 'Why BookingBob', '/about': 'About Us', '/privacy-policy': 'Privacy Policy' }
+const LABELS: Partial<Record<Path, string>> = { ...SERVICES, '/pricing': 'Pricing', '/live-projects': 'Live Projects', '/free-inspection': 'Free Website Inspection', '/missed-calls': 'Bob Answers Your Calls', '/why-bookingbob': 'Why BookingBob', '/about': 'About Us', '/privacy-policy': 'Privacy Policy' }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const text = (html: string) =>
@@ -128,7 +128,7 @@ function llms(faqs: Map<Path, Question[]>, full: boolean) {
     '',
     '## More',
     '',
-    ...(['/', '/live-projects', '/free-inspection', '/pricing', '/why-bookingbob', '/about', '/privacy-policy'] as Path[]).map(link),
+    ...(['/', '/live-projects', '/free-inspection', '/missed-calls', '/pricing', '/why-bookingbob', '/about', '/privacy-policy'] as Path[]).map(link),
   ]
   if (!full) lines.push(`- [All questions and answers](${SITE}/llms-full.txt): every question answered on the site, in one file`)
   else
