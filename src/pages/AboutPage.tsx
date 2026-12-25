@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { Cta, PageHero, PageLink } from '../components/Blocks'
+import { Cta, Faq, PageHero, PageLink } from '../components/Blocks'
 import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
 import { Chat, Fan, Line, Reel, Search, Spread } from '../components/Visuals'
-import { CONTACT_EMAIL } from '../company'
+import { CONTACT_EMAIL, PHONE } from '../company'
 import { to } from '../lib/route'
 import type { ServiceId } from '../lib/store'
 import type { Path } from './meta'
@@ -136,6 +136,14 @@ export default function AboutPage() {
           <p className="lead">BookingBob is a trademark of Shivank Tech.</p>
         </div>
       </section>
+      <Faq
+        items={[
+          { q: 'What is BookingBob?', a: 'BookingBob is an agency for small and growing businesses. We build websites and apps, set up AI customer service assistants and run digital marketing. Our website is bookingbob.store.' },
+          { q: 'Is BookingBob a hotel or travel booking company?', a: 'No. We don’t sell hotel rooms or trips. A hotel-savings startup founded in 2016 and a travel website also use the name BookingBob, and we’re not connected to either of them.' },
+          { q: 'Who runs BookingBob?', a: 'BookingBob is owned and operated by Shivank Tech.' },
+          { q: 'How do I contact BookingBob?', a: `Email ${CONTACT_EMAIL}, call ${PHONE} or use the form on this page.` },
+        ]}
+      />
       <Contact
         title="Let’s Build Something Better"
         lead="Your business has worked hard to earn its reputation. Your digital presence should reflect that. Let’s make sure it does."

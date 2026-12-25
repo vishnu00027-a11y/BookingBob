@@ -90,3 +90,6 @@ that service already ticked.
 
 The previous booking-focused version of the site is kept in `archive/booking-version-2026-12-22.zip`. The earlier
 full-page 3D job site is in the git history (commit `2903a00`).
+
+`public/561bc6223fbc89c012accb8aa6dffbe3.txt` is the IndexNow key (public on purpose): it lets us tell Bing when pages change, by posting their
+addresses to `https://api.indexnow.org/indexnow`.

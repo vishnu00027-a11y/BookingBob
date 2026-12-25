@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { build, type Plugin } from 'vite'
-import { ADDRESS, CONTACT_EMAIL, PHONE } from './src/company.ts'
+import { ADDRESS, CONTACT_EMAIL, NOT_TO_CONFUSE, PHONE, PROFILES } from './src/company.ts'
 import { PAGES, SITE, type Path } from './src/pages/meta.ts'
 
 /**
@@ -49,6 +49,8 @@ function structuredData(path: Path, faq: Question[]) {
       url: `${SITE}/`,
       logo: `${SITE}/logo.png`,
       description: PAGES['/'].description,
+      disambiguatingDescription: NOT_TO_CONFUSE,
+      sameAs: PROFILES,
       email: CONTACT_EMAIL,
       telephone: PHONE,
       address: {
@@ -121,6 +123,8 @@ function llms(faqs: Map<Path, Question[]>, full: boolean) {
     '# BookingBob',
     '',
     '> BookingBob builds websites and apps, sets up AI customer service assistants and runs digital marketing for small and growing businesses. Websites start at $1,399 (USD), or $699 for new customers who claim the offer and send their request within 24 hours of their first visit. Apps, AI automation and digital marketing are quoted per project.',
+    '',
+    NOT_TO_CONFUSE,
     '',
     '## Services',
     '',
