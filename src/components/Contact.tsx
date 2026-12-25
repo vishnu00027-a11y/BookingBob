@@ -1,27 +1,25 @@
 import { useState, type ReactNode } from 'react'
 import { play, say, SERVICES, setInterest, useInterest, world } from '../lib/store'
+import { EMAIL_ERROR, LINK_ERROR, looksLikeEmail, looksLikeLink } from '../lib/form'
 import { to } from '../lib/route'
 import { CODE, DEAL, offerAges, REGULAR, useOffer } from '../offer'
 import BobMark from './BobMark'
+import Field from './Field'
 import { IconCheck } from './Icons'
 import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK } from '../company'
 import { submitRequest, type ContactRequest } from '../config'
 
 type Values = Pick<ContactRequest, 'business' | 'link' | 'email' | 'code'>
-type Field = keyof Values
+type FieldName = keyof Values
 const EMPTY: Values = { business: '', link: '', email: '', code: '' }
 
-/** a web address, with or without https:// */
-const looksLikeLink = (v: string) => /^(https?:\/\/)?[^\s/$.?#]+\.[^\s]{2,}$/i.test(v)
-const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
-
-function validate(v: Values): Partial<Record<Field, string>> {
-  const e: Partial<Record<Field, string>> = {}
+function validate(v: Values): Partial<Record<FieldName, string>> {
+  const e: Partial<Record<FieldName, string>> = {}
   if (!v.business.trim()) e.business = 'Tell us your business name.'
   // optional: plenty of businesses don't have one yet
-  if (v.link.trim() && !looksLikeLink(v.link.trim())) e.link = 'That doesn’t look like a web address. Try something like yourbusiness.com.'
+  if (v.link.trim() && !looksLikeLink(v.link.trim())) e.link = LINK_ERROR
   if (!v.email.trim()) e.email = 'Where should we reply?'
-  else if (!looksLikeEmail(v.email.trim())) e.email = 'That email looks off. Mind checking it?'
+  else if (!looksLikeEmail(v.email.trim())) e.email = EMAIL_ERROR
   if (v.code.trim() && v.code.trim().toUpperCase() !== CODE) e.code = 'We don’t know that code. Check it, or leave this empty.'
   return e
 }
@@ -41,19 +39,19 @@ export default function Contact({
   // a claimed coupon fills itself in; none counts once the offer has ended
   const values: Values = { ...typed, code: live ? (typed.code ?? (claimed ? CODE : '')) : '' }
   const [used, setUsed] = useState(false)
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
-  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle')
   const [sent, setSent] = useState(false)
   const interest = useInterest()
 
-  const onChange = (field: Field) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onChange = (field: FieldName) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = { ...values, [field]: e.target.value }
     setValues(next)
     // once a field has been left (or the form submitted), re-check it as they type
     if (touched[field]) setErrors((er) => ({ ...er, [field]: validate(next)[field] }))
   }
-  const onLeave = (field: Field) => () => {
+  const onLeave = (field: FieldName) => () => {
     setTouched((t) => ({ ...t, [field]: true }))
     const name = values.business.trim()
     if (field === 'business' && name && name.length < 24) say(`Nice to meet you, ${name}!`)
@@ -66,7 +64,7 @@ export default function Contact({
     const found = validate(values)
     setErrors(found)
     setTouched({ business: true, link: true, email: true, code: true })
-    const first = (Object.keys(EMPTY) as Field[]).find((f) => found[f])
+    const first = (Object.keys(EMPTY) as FieldName[]).find((f) => found[f])
     if (first) {
       e.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
       return
@@ -93,28 +91,17 @@ export default function Contact({
     play('contact', 'celebrate', 2.6)
   }
 
-  const field = (name: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => {
-    const err = touched[name] ? errors[name] : undefined
-    return (
-      <label className={err ? 'has-error' : undefined}>
-        <span>{label}</span>
-        <input
-          name={name}
-          value={values[name]}
-          onChange={onChange(name)}
-          onBlur={onLeave(name)}
-          aria-invalid={err ? true : undefined}
-          aria-describedby={err ? `${name}-err` : undefined}
-          {...props}
-        />
-        {err && (
-          <small className="form__err" id={`${name}-err`}>
-            {err}
-          </small>
-        )}
-      </label>
-    )
-  }
+  const field = (name: FieldName, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <Field
+      name={name}
+      label={label}
+      error={touched[name] ? errors[name] : undefined}
+      value={values[name]}
+      onChange={onChange(name)}
+      onBlur={onLeave(name)}
+      {...props}
+    />
+  )
 
   return (
     <section id="contact" className="contact">

@@ -2167,6 +2167,103 @@ main > .block:has(+ .contact) {
 }
 
 /* ==========================================================================
+   Free inspection (pages/InspectionPage.tsx)
+   ========================================================================== */
+.inspect__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+  grid-template-rows: auto 1fr;
+  gap: 0 clamp(32px, 5vw, 80px);
+  min-height: min(700px, 100svh - var(--nav-h) - 60px);
+}
+.inspect__form {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: start;
+  scroll-margin-top: 20px;
+}
+.inspect .hero__title {
+  max-width: 9em;
+  margin-inline: 0;
+  font-size: clamp(38px, 5.2vw, 76px);
+}
+.inspect .hero__sub {
+  max-width: 25em;
+  margin-inline: 0;
+  text-wrap: balance;
+}
+.mark--inspect {
+  left: 27%;
+  bottom: 0;
+  height: clamp(300px, 27vw, 390px);
+}
+/* the report wears the ad's hazard tape */
+.report {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.report > div {
+  position: relative;
+  overflow: hidden;
+  padding: 44px clamp(20px, 2.4vw, 32px) clamp(20px, 2.4vw, 32px);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.report > div::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background: repeating-linear-gradient(-45deg, #f5b400 0 14px, var(--ink) 14px 28px);
+}
+.report h3 {
+  font-size: 26px;
+}
+.report h3 + p,
+.report figcaption {
+  color: var(--muted);
+}
+.report ul {
+  margin: 18px 0 22px;
+}
+.report li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+.report__first {
+  padding: 16px 18px;
+  border-radius: var(--r-control);
+  background: var(--panel);
+}
+.report__first strong {
+  font-weight: 600;
+}
+.report figcaption {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 15px;
+}
+.inspect__end {
+  position: relative;
+  padding-bottom: 400px;
+}
+.inspect__end .btn {
+  margin-top: 28px;
+}
+.mark--end {
+  left: 50%;
+  bottom: 24px;
+  height: 330px;
+}
+
+/* ==========================================================================
    Tablets
    ========================================================================== */
 @media (max-width: 999px) {
@@ -2239,6 +2336,9 @@ main > .block:has(+ .contact) {
   }
   .mark--contact {
     height: 320px;
+  }
+  .inspect__grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
   .claim__fine,
   .price__foot > .lead {
@@ -2687,6 +2787,26 @@ main > .block:has(+ .contact) {
   }
   .form__fine {
     text-align: left;
+  }
+  /* the form comes straight after the title, and Bob stands on it */
+  .inspect__grid {
+    display: block;
+    min-height: 0;
+  }
+  .inspect__copy {
+    position: relative;
+    padding-bottom: 134px; /* room for him, and for what he says beside him */
+  }
+  .mark--inspect {
+    left: auto;
+    right: 56px;
+    height: 112px;
+  }
+  .inspect__end {
+    padding-bottom: 300px;
+  }
+  .mark--end {
+    height: 230px;
   }
   .footer__links {
     display: grid;

@@ -42,6 +42,11 @@ export const PAGES = {
     description:
       'What we’re working on right now: a job community, a document app, a 3D browser game and a 3D Los Angeles you can walk through. See the ideas and the technology inside, and try them as they grow.',
   },
+  '/free-inspection': {
+    title: 'Free Website Inspection | BookingBob',
+    description:
+      'Send us your link. We’ll look over your website the way a new customer would, and tell you in plain words what works, what doesn’t and what to fix first. Free.',
+  },
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',
     description:
