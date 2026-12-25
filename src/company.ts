@@ -15,8 +15,13 @@ export const ADDRESS = {
 /** as written on an envelope */
 export const ADDRESS_LINES = [ADDRESS.street, `${ADDRESS.city}, ${ADDRESS.state} ${ADDRESS.zip}`]
 
+/** our own social pages, linked in the footer */
+export const SOCIALS = [
+  { name: 'Instagram', url: 'https://www.instagram.com/bookingbob/' },
+  { name: 'Facebook', url: 'https://www.facebook.com/Bookingbob/' },
+]
 /** official profiles elsewhere: search engines and AI use them to tell us from others with the same name. Real, public pages only */
-export const PROFILES = ['https://www.trustpilot.com/review/bookingbob.store']
+export const PROFILES = [...SOCIALS.map((s) => s.url), 'https://www.trustpilot.com/review/bookingbob.store']
 /** said to search engines and AI (seo.ts), and answered in full on the About page */
 export const NOT_TO_CONFUSE =
   'BookingBob (bookingbob.store) is a web design, AI customer service and digital marketing agency. It is not a travel or hotel booking company, and is not connected to the hotel-savings startup founded in 2016 or the travel website that use the same name.'

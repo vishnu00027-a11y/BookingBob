@@ -1,6 +1,6 @@
 import { anchor } from '../lib/scroll'
 import { to } from '../lib/route'
-import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK } from '../company'
+import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK, SOCIALS } from '../company'
 import { HardHat } from './Icons'
 
 export default function Footer() {
@@ -30,6 +30,11 @@ export default function Footer() {
         <address className="footer__contact">
           <a href={PHONE_LINK}>{PHONE}</a>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          {SOCIALS.map(({ name, url }) => (
+            <a href={url} target="_blank" rel="noopener" key={name}>
+              {name}
+            </a>
+          ))}
           <span>{ADDRESS_LINES.join(', ')}</span>
         </address>
         <p className="footer__fine">
