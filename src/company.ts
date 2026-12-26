@@ -19,7 +19,7 @@ export const ADDRESS_LINES = [ADDRESS.street, `${ADDRESS.city}, ${ADDRESS.state}
 export const SOCIALS = [
   { name: 'Instagram', url: 'https://www.instagram.com/bookingbob/' },
   { name: 'Facebook', url: 'https://www.facebook.com/Bookingbob/' },
-]
+] as const
 /** official profiles elsewhere: search engines and AI use them to tell us from others with the same name. Real, public pages only */
 export const PROFILES = [...SOCIALS.map((s) => s.url), 'https://www.trustpilot.com/review/bookingbob.store']
 /** said to search engines and AI (seo.ts), and answered in full on the About page */

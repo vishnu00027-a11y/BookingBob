@@ -1,7 +1,9 @@
 import { anchor } from '../lib/scroll'
 import { to } from '../lib/route'
 import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK, SOCIALS } from '../company'
-import { HardHat } from './Icons'
+import { HardHat, IconFacebook, IconInstagram } from './Icons'
+
+const LOGOS = { Instagram: IconInstagram, Facebook: IconFacebook }
 
 export default function Footer() {
   return (
@@ -14,6 +16,21 @@ export default function Footer() {
           </a>
           <p className="footer__tag">BookingBob builds websites and apps, sets up AI customer service and runs digital marketing for small businesses.</p>
         </div>
+        <ul className="socials" aria-label="Follow BookingBob">
+          {SOCIALS.map(({ name, url }) => {
+            const Logo = LOGOS[name]
+            return (
+              <li key={name}>
+                <a className={`social social--${name.toLowerCase()}`} href={url} target="_blank" rel="noopener">
+                  <i>
+                    <Logo size={24} />
+                  </i>
+                  <span>{name}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
         <nav className="footer__links" aria-label="Footer">
           <a {...to('/websites')}>Websites</a>
           <a {...to('/app-development')}>App Development</a>
@@ -30,11 +47,6 @@ export default function Footer() {
         <address className="footer__contact">
           <a href={PHONE_LINK}>{PHONE}</a>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          {SOCIALS.map(({ name, url }) => (
-            <a href={url} target="_blank" rel="noopener" key={name}>
-              {name}
-            </a>
-          ))}
           <span>{ADDRESS_LINES.join(', ')}</span>
         </address>
         <p className="footer__fine">

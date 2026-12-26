@@ -35,6 +35,20 @@ export const IconPhone = ({ size, className }: P) => (
   </svg>
 )
 
+export const IconInstagram = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" />
+    <circle cx="12" cy="12" r="4.1" />
+    <circle cx="17.1" cy="6.9" r="1.25" fill="currentColor" stroke="none" />
+  </svg>
+)
+
+export const IconFacebook = ({ size, className }: P) => (
+  <svg {...base(size)} className={className} fill="currentColor" stroke="none">
+    <path d="M14.1 22v-8.7h2.9l.5-3.6h-3.4V7.5c0-1 .4-1.8 1.9-1.8h1.7V2.5c-.5-.1-1.5-.2-2.6-.2-2.9 0-4.7 1.7-4.7 4.8v2.6H7.2v3.6h3.2V22z" />
+  </svg>
+)
+
 /** BookingBob mark: a little hard hat */
 export const HardHat = ({ size = 40, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden>
