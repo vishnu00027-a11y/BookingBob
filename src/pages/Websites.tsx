@@ -42,7 +42,7 @@ export default function Websites() {
           <h2 className="h2">No two look alike.</h2>
           <p className="lead">A restaurant, a jeweler and a fashion label shouldn’t share a layout. Each site takes its look from the business behind it.</p>
         </div>
-        <Shots clips={['brww', 'mire', 'gold', 'tabiji', 'maison', 'hushfall']} />
+        <Shots clips={['brww', 'mire-hd', 'gold', 'tabiji-hd', 'maison', 'hushfall-hd']} />
         <Wall rows={['hero-3', 'hero-4']} />
       </section>
       <Row
