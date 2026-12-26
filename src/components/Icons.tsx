@@ -29,6 +29,12 @@ export const IconCheck = ({ size, className }: P) => (
   </svg>
 )
 
+export const IconPhone = ({ size, className }: P) => (
+  <svg {...base(size)} className={className} fill="currentColor" stroke="none">
+    <path d="M7.1 3.2 9 3.9c.5.2.8.7.8 1.2l.1 2.9c0 .5-.2.9-.6 1.2l-1.3.9a12 12 0 0 0 5.9 5.9l.9-1.3c.3-.4.7-.6 1.2-.6l2.9.1c.5 0 1 .3 1.2.8l.7 1.9c.2.6 0 1.3-.5 1.7l-1.2.9c-.8.6-1.8.9-2.8.7C9.7 19.1 4.9 14.3 3.8 7.7c-.2-1 .1-2 .7-2.8l.9-1.2c.4-.5 1.1-.7 1.7-.5z" />
+  </svg>
+)
+
 /** BookingBob mark: a little hard hat */
 export const HardHat = ({ size = 40, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden>

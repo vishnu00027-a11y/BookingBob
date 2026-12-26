@@ -61,9 +61,9 @@ function measure() {
       x: b.left + b.width / 2 + window.scrollX,
       y: b.bottom + window.scrollY,
       h: b.height,
-      point: el.dataset.point === '-1' ? -1 : 1,
+      point: el.dataset.point === '-1' ? (-1 as const) : (1 as const),
     }
-  })
+  }).filter((m) => m.h > 0) // some stops are only there on phones
 }
 
 /* ---------- where Bob is ---------- */

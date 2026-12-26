@@ -26,6 +26,7 @@ export default function CallsPage() {
           </div>
           <div className="inspect__form">
             <TwoPhones />
+            <BobMark id="calls-phones" job="hero" place="rings" />
           </div>
         </div>
       </section>
