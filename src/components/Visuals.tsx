@@ -32,8 +32,8 @@ export function Wall({ rows, eager }: { rows: [string, string]; eager?: boolean 
   return (
     <div className="wall" ref={ref} aria-hidden>
       <div className="wall__tilt">
-        <Clip name={rows[0]} className="wall__row" eager={eager} />
-        <Clip name={rows[1]} className="wall__row wall__row--back" eager={eager} />
+        <Clip name={rows[0]} className="wall__row" eager={eager} light />
+        <Clip name={rows[1]} className="wall__row wall__row--back" eager={eager} light />
       </div>
     </div>
   )
@@ -67,11 +67,11 @@ export function Chat() {
 
 /** someone searches, and the business with the better presence rises to the top */
 const FOUND = {
-  florist: 'florist near me',
-  'hifire-menu': 'pizza near me',
+  fern: 'florist near me',
+  'hifire-menu-hd': 'pizza near me',
 }
 const beats = (q: string) => [500, ...q.split('').map(() => 85), 500, 900, 5200]
-const SEARCH_BEATS = { florist: beats(FOUND.florist), 'hifire-menu': beats(FOUND['hifire-menu']) }
+const SEARCH_BEATS = { fern: beats(FOUND.fern), 'hifire-menu-hd': beats(FOUND['hifire-menu-hd']) }
 export function Search({ site }: { site: keyof typeof FOUND }) {
   const [ref, step] = useSteps<HTMLDivElement>(SEARCH_BEATS[site])
   const query = FOUND[site]
@@ -120,10 +120,10 @@ export function Screens() {
   return (
     <div className="screens" ref={ref} aria-hidden>
       <div className="screens__laptop">
-        <Clip name="seoul" />
+        <Clip name="dough" />
       </div>
       <div className="screens__phone">
-        <Clip name="seoul" />
+        <Clip name="dough-phone" />
       </div>
     </div>
   )
@@ -187,7 +187,7 @@ export function Asks() {
 /** every place a customer might see a business, each with its own recording */
 const PLACES = [
   { label: 'Story', clip: 'pip' },
-  { label: 'Website', clip: 'aera' },
+  { label: 'Website', clip: 'aera-hd' },
   { label: 'Post', clip: 'hifire-post' },
   { label: 'Ad', clip: 'soldout' },
 ]

@@ -51,7 +51,7 @@ export default function Marketing() {
         title="There when they’re looking."
         body="Someone nearby is searching for what you do right now. We improve your website and your business listing so your name comes up, and gives them a reason to click."
       >
-        <Search site="hifire-menu" />
+        <Search site="hifire-menu-hd" />
       </Row>
       <Points
         title="The right mix for your business."

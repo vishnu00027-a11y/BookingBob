@@ -10,7 +10,7 @@ const COPY: Record<ServiceId, { body: string; cta: string; page: Path; visual: R
     body: 'Websites that make your business look credible, communicate your value, and give customers a reason to choose you.',
     cta: 'Explore Website Services',
     page: '/websites',
-    visual: <Fan clips={['deepfrost', 'chocolate', 'aera']} />,
+    visual: <Fan clips={['dewy', 'dough', 'fern']} />,
   },
   app: {
     body: 'Apps for iPhone and Android that your customers understand the first time they open them, and enjoy opening again.',
@@ -28,7 +28,7 @@ const COPY: Record<ServiceId, { body: string; cta: string; page: Path; visual: R
     body: 'Reach the right audience, improve your visibility, and turn your online presence into a consistent source of business opportunities.',
     cta: 'Explore Marketing',
     page: '/digital-marketing',
-    visual: <Search site="florist" />,
+    visual: <Search site="fern" />,
   },
 }
 

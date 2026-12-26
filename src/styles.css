@@ -1310,7 +1310,7 @@ main > .block:has(+ .contact) {
   box-shadow: var(--shadow);
 }
 .screens__laptop .clip {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   border-radius: 14px;
 }
 .screens__laptop::after {
