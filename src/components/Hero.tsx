@@ -23,7 +23,7 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      <Wall rows={['wall-3', 'wall-4']} eager />
+      <Wall rows={['wall-1', 'row-1']} eager />
       <BobMark id="hero" hello="Hi, I’m Bob!" />
     </section>
   )

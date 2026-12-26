@@ -15,7 +15,7 @@ const WHAT: { id: ServiceId; name: string; body: string; cta: string; page: Path
     body: 'We design and develop professional websites that reflect the quality of your business. From your first impression to the moment a potential customer gets in touch, every part of the experience should build confidence and make taking the next step easier.',
     cta: 'Explore Website Services',
     page: '/websites',
-    visual: <Fan clips={['coffee', 'fern', 'barber']} />,
+    visual: <Fan clips={['morello', 'gold', 'kyne']} />,
   },
   {
     id: 'ai',
@@ -51,7 +51,7 @@ export default function AboutPage() {
           </>
         }
       >
-        <Spread clips={['pops', 'dewy', 'stack', 'aera-hd', 'plumber']} />
+        <Spread clips={['gelato', 'gold', 'aera-hd', 'village', 'blendy']} />
       </PageHero>
       <section className="block">
         <div className="wrap value__end">
@@ -92,7 +92,7 @@ export default function AboutPage() {
             if their enquiry goes unanswered.
           </p>
         </div>
-        <Reel clips={['dentist', 'coffee', 'aera-hd', 'dough', 'barber', 'dewy', 'hifire-hd', 'fern', 'pops']}>
+        <Reel clips={['hifire-hd', 'dough', 'aera-hd', 'stride', 'butterly', 'yacht', 'maison', 'dentist', 'deepfrost']}>
           <BobMark id="why" />
         </Reel>
         <div className="wrap head about__change" data-in>
@@ -117,7 +117,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="service__visual">
-            <Fan clips={['dentist', 'stack', 'plumber']} />
+            <Fan clips={['dentist', 'burger', 'climate']} />
           </div>
           <BobMark id="who" job="desk" place="row" />
         </div>

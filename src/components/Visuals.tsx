@@ -67,11 +67,11 @@ export function Chat() {
 
 /** someone searches, and the business with the better presence rises to the top */
 const FOUND = {
-  fern: 'florist near me',
+  dentist: 'dentist near me',
   'hifire-menu-hd': 'pizza near me',
 }
 const beats = (q: string) => [500, ...q.split('').map(() => 85), 500, 900, 5200]
-const SEARCH_BEATS = { fern: beats(FOUND.fern), 'hifire-menu-hd': beats(FOUND['hifire-menu-hd']) }
+const SEARCH_BEATS = { dentist: beats(FOUND.dentist), 'hifire-menu-hd': beats(FOUND['hifire-menu-hd']) }
 export function Search({ site }: { site: keyof typeof FOUND }) {
   const [ref, step] = useSteps<HTMLDivElement>(SEARCH_BEATS[site])
   const query = FOUND[site]

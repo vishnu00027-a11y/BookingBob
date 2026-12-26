@@ -19,7 +19,7 @@ export default function Why() {
           business.
         </p>
       </div>
-      <Reel clips={['dough', 'fern', 'aera-hd', 'barber', 'pops', 'coffee', 'hifire-hd', 'dentist', 'stack']}>
+      <Reel clips={['hifire-hd', 'dough', 'aera-hd', 'stride', 'butterly', 'yacht', 'maison', 'dentist', 'deepfrost']}>
         <BobMark id="why" />
       </Reel>
       <ul className="reasons wrap">

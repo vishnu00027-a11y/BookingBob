@@ -67,8 +67,8 @@ Bob, and only then the videos (`src/lib/loading.ts`). `speed.ts` puts the styles
   browser can play it), `.jpg` and `.avif`. If you replace a clip, use a new name: browsers keep the old one for a month.
 - In Low Power Mode Safari (Mac and iPhone) refuses to start any video until the first click or tap. `Clip.tsx` then shows
   the same file as a moving picture, in an `<img>`, which Safari does allow.
-- Record clips at 1600 px wide or more (`small/`: 960). Anything under about 1200 px looks blurry in the reel and the search
-  scene. The older, smaller clips stay in the folder but are no longer shown.
+- New clips should be 1600 px wide or more (`small/`: 960). Anything under about 1200 px looks soft in the reel and the search
+  scene.
 - The pictures of Joe and Mia on the missed calls page (`public/work/calls`) are stills, each as `.avif` and `.jpg`.
 - `src/three/stage.ts` lists the parts of three.js used in JSX. A new kind of `<somethingGeometry>` has to be added there.
 
