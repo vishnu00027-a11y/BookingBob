@@ -43,7 +43,7 @@ export default function Websites() {
           <p className="lead">A restaurant, a jeweler and a fashion label shouldn’t share a layout. Each site takes its look from the business behind it.</p>
         </div>
         <Shots clips={['brww', 'mire', 'gold', 'tabiji', 'maison', 'hushfall']} />
-        <Wall rows={['row-2', 'wall-2']} />
+        <Wall rows={['hero-3', 'hero-4']} />
       </section>
       <Row
         id="screens"
