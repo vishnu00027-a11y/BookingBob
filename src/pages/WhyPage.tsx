@@ -28,7 +28,7 @@ export default function WhyPage() {
           </>
         }
       >
-        <Spread clips={['dentist', 'burger', 'dough', 'seoul', 'climate']} />
+        <Spread clips={['dentist', 'odaline', 'valmora', 'dough', 'climate']} />
       </PageHero>
       <section className="block">
         <div className="wrap value__end">
@@ -69,7 +69,7 @@ export default function WhyPage() {
         title="Four services. One goal."
         body="Marketing brings people in. Your website convinces them. An app keeps them close. AI makes sure nobody waits for an answer. Start with any one of them."
       >
-        <Fan clips={['morello', 'butterly', 'maison']} />
+        <Fan clips={['morello', 'butterly', 'agrumi']} />
       </Row>
       <div className="wrap links" data-in>
         <PageLink page="/websites">Websites</PageLink>

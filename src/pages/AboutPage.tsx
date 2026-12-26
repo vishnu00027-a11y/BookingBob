@@ -51,7 +51,7 @@ export default function AboutPage() {
           </>
         }
       >
-        <Spread clips={['gelato', 'gold', 'aera-hd', 'village', 'blendy']} />
+        <Spread clips={['gelato', 'gold', 'last-train', 'village', 'aera-hd']} />
       </PageHero>
       <section className="block">
         <div className="wrap value__end">
@@ -92,7 +92,7 @@ export default function AboutPage() {
             if their enquiry goes unanswered.
           </p>
         </div>
-        <Reel clips={['hifire-hd', 'dough', 'aera-hd', 'stride', 'butterly', 'yacht', 'maison', 'dentist', 'deepfrost']}>
+        <Reel clips={['hifire-hd', 'splash', 'valmora', 'agrumi', 'soft-cycle', 'odaline', 'dough', 'aera-hd', 'dentist']}>
           <BobMark id="why" />
         </Reel>
         <div className="wrap head about__change" data-in>
@@ -117,7 +117,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="service__visual">
-            <Fan clips={['dentist', 'burger', 'climate']} />
+            <Fan clips={['dentist', 'climate', 'brww']} />
           </div>
           <BobMark id="who" job="desk" place="row" />
         </div>

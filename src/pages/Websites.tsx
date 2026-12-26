@@ -23,7 +23,7 @@ export default function Websites() {
           </>
         }
       >
-        <Spread clips={['yacht', 'deepfrost', 'hifire-hd', 'stride', 'burger']} />
+        <Spread clips={['odaline', 'hifire-hd', 'splash', 'valmora', 'deepfrost']} />
       </PageHero>
       <Film name="aera-film" />
       <Points
@@ -42,7 +42,7 @@ export default function Websites() {
           <h2 className="h2">No two look alike.</h2>
           <p className="lead">A restaurant, a jeweler and a fashion label shouldn’t share a layout. Each site takes its look from the business behind it.</p>
         </div>
-        <Shots clips={['dimsum', 'mire', 'gold', 'tabiji', 'maison', 'hushfall']} />
+        <Shots clips={['brww', 'mire', 'gold', 'tabiji', 'maison', 'hushfall']} />
         <Wall rows={['row-2', 'wall-2']} />
       </section>
       <Row
@@ -57,7 +57,7 @@ export default function Websites() {
         title="Nobody remembers a template."
         lead="When every business in town uses the same layout, customers compare prices. When yours stands out, they compare everyone else to you."
       >
-        <Reel clips={['kyne', 'butterly', 'dentist', 'village', 'climate', 'aera-hd', 'gelato', 'morello', 'blendy']}>
+        <Reel clips={['agrumi', 'last-train', 'soft-cycle', 'dentist', 'butterly', 'village', 'aera-hd', 'gelato', 'morello']}>
           <BobMark id="reel" job="why" />
         </Reel>
       </Dark>

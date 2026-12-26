@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useProgress, useSteps } from '../lib/fx'
 import Clip from './Clip'
 import { IconCheck, IconSearch } from './Icons'
@@ -65,19 +66,40 @@ export function Chat() {
   )
 }
 
+/** how long each recording runs, in seconds: a scene that shows one at a time waits until it has played to its end */
+const RUNS: Record<string, number> = {
+  splash: 9.5,
+  valmora: 10.6,
+  agrumi: 12.3,
+  odaline: 10.2,
+  dough: 9,
+  'last-train': 12.1,
+  envoi: 12.5,
+  'soft-cycle': 13.4,
+  butterly: 5.2,
+  village: 5.2,
+}
+const runs = (name: string) => (RUNS[name] ?? 8) * 1000
+const rewind = (v?: HTMLVideoElement | null) => {
+  if (v) v.currentTime = 0
+}
+
 /** someone searches, and the business with the better presence rises to the top */
 const FOUND = {
-  dentist: 'dentist near me',
+  envoi: 'florist near me',
   'hifire-menu-hd': 'pizza near me',
 }
-const beats = (q: string) => [500, ...q.split('').map(() => 85), 500, 900, 5200]
-const SEARCH_BEATS = { dentist: beats(FOUND.dentist), 'hifire-menu-hd': beats(FOUND['hifire-menu-hd']) }
+const beats = (q: string, site: string) => [500, ...q.split('').map(() => 85), 500, 900, runs(site) - 900]
+const SEARCH_BEATS = { envoi: beats(FOUND.envoi, 'envoi'), 'hifire-menu-hd': beats(FOUND['hifire-menu-hd'], 'hifire-menu-hd') }
 export function Search({ site }: { site: keyof typeof FOUND }) {
   const [ref, step] = useSteps<HTMLDivElement>(SEARCH_BEATS[site])
   const query = FOUND[site]
   const typed = query.slice(0, step)
   const results = step > query.length
   const risen = step > query.length + 1
+  useEffect(() => {
+    if (results) rewind(ref.current?.querySelector('video'))
+  }, [results, ref])
   return (
     <div className="search" ref={ref} aria-hidden>
       <p className="search__bar glass">
@@ -220,10 +242,12 @@ export function Line({ children }: { children: string }) {
   )
 }
 
-/** a row of finished sites; the light moves from one to the next. Nine, so the row never runs out on wide screens */
-const REEL_BEATS = Array.from({ length: 9 }, () => 2800)
+/** a row of finished sites; each plays from start to end in the light, then the next one. Nine, so the row never runs out on wide screens */
 export function Reel({ clips, children }: { clips: string[]; children?: React.ReactNode }) {
-  const [ref, lit] = useSteps<HTMLDivElement>(REEL_BEATS)
+  // a new list only when the clips change: a new one on every render would restart the wait
+  const [beats] = useState(() => clips.map(runs))
+  const [ref, lit] = useSteps<HTMLDivElement>(beats)
+  useEffect(() => rewind(ref.current?.querySelector<HTMLVideoElement>('.is-lit video')), [lit, ref])
   const n = clips.length
   const half = Math.floor(n / 2)
   return (
