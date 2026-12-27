@@ -74,6 +74,7 @@ export default function PricingPage() {
         items={[
           { q: 'How does the $699 offer work?', a: 'It’s for new customers, on the starting price of a website: $699 instead of our regular $1,399. Claim the coupon and send your request with the code NEWBOB50 within 24 hours of your first visit to this site. After that, the regular price applies.' },
           { q: 'Why “starting at”?', a: 'Because businesses are different. The starting price is where a website with straightforward needs begins. More pages or features add to it, and we agree on the total before any work starts.' },
+          { q: 'Who owns the website when it’s done?', a: 'You do. Once it’s finished and paid for, the website is yours.' },
           { q: 'Are there ongoing costs?', a: 'Every website needs a web address and hosting, and those are paid monthly or yearly. Apps, AI tools and advertising have their own running costs too. We list them in your quote.' },
           { q: 'What does an app cost?', a: 'That depends on the number of screens, whether it’s for iPhone, Android or both, and what it connects to. Describe the idea in a sentence or two and we’ll quote it.' },
           { q: 'What if I need something halfway through?', a: 'Tell us. We’ll say what it adds to the price and the schedule, and you decide before we build it.' },
