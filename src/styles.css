@@ -1504,9 +1504,9 @@ main > .block:has(+ .contact) {
   color: var(--muted);
 }
 
-/* what customers say */
+/* what customers say: the row fills the window from edge to edge */
 .quotes {
-  --side: max(var(--pad), calc((100vw - 1240px) / 2));
+  --side: var(--pad);
   display: flex;
   gap: 20px;
   padding: 4px var(--side) 24px;
