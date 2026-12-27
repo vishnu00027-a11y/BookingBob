@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bookingbob.store/sitemap.xml
+Sitemap: https://getbookingbob.com/sitemap.xml

@@ -24,4 +24,4 @@ export const SOCIALS = [
 export const PROFILES = [...SOCIALS.map((s) => s.url), 'https://www.trustpilot.com/review/bookingbob.store']
 /** said to search engines and AI (seo.ts), and answered in full on the About page */
 export const NOT_TO_CONFUSE =
-  'BookingBob (bookingbob.store) is a web design, AI customer service and digital marketing agency. It is not a travel or hotel booking company, and is not connected to the hotel-savings startup founded in 2016 or the travel website that use the same name.'
+  'BookingBob (getbookingbob.com) is a web design, AI customer service and digital marketing agency. It is not a travel or hotel booking company, and is not connected to the hotel-savings startup founded in 2016 or the travel website that use the same name.'

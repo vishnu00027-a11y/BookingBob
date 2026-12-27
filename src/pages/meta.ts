@@ -1,4 +1,4 @@
-export const SITE = 'https://bookingbob.store'
+export const SITE = 'https://getbookingbob.com'
 
 /** Every page of the site: its address, and what search engines and link previews show. */
 export const PAGES = {

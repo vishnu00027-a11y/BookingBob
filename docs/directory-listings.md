@@ -19,7 +19,7 @@ One set of facts for every listing. Keep the wording of the name, address and we
 ## Listing copy
 
 - **Name:** BookingBob
-- **Website:** https://bookingbob.store/
+- **Website:** https://getbookingbob.com/
 - **Logo:** `public/logo.png` (512 × 512). **Cover:** `public/og.jpg` (1200 × 630)
 - **Categories:** Web Design; Digital Marketing; AI Automation / Chatbots
 - **Tags:** web design, small business websites, AI customer service, chatbot, digital marketing, local SEO, lead generation

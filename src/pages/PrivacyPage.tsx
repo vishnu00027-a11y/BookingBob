@@ -27,7 +27,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           This Privacy Policy explains what information we collect, how we use it, when we may share it, and the choices
           available to you regarding your personal information.
         </p>
-        <p>By using bookingbob.store, you acknowledge that you have read this Privacy Policy.</p>
+        <p>By using getbookingbob.com, you acknowledge that you have read this Privacy Policy.</p>
       </>
     ),
   },
@@ -267,7 +267,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           <br />A brand owned and operated by Shivank Tech
         </p>
         <p>
-          Website: <a {...to('/')}>https://bookingbob.store</a>
+          Website: <a {...to('/')}>https://getbookingbob.com</a>
           <br />
           Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <br />
