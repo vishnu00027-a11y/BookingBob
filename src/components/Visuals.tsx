@@ -78,6 +78,7 @@ const RUNS: Record<string, number> = {
   'soft-cycle': 13.4,
   butterly: 5.2,
   village: 5.2,
+  plumb: 9,
 }
 const runs = (name: string) => (RUNS[name] ?? 8) * 1000
 const rewind = (v?: HTMLVideoElement | null) => {
@@ -250,6 +251,8 @@ export function Reel({ clips, children }: { clips: string[]; children?: React.Re
   useEffect(() => rewind(ref.current?.querySelector<HTMLVideoElement>('.is-lit video')), [lit, ref])
   const n = clips.length
   const half = Math.floor(n / 2)
+  /** from here on out of sight, on both sides, so nobody sees a site go round */
+  const edge = Math.floor((n - 1) / 2)
   return (
     <div className="reel" ref={ref}>
       <div className="reel__row" aria-hidden>
@@ -260,7 +263,7 @@ export function Reel({ clips, children }: { clips: string[]; children?: React.Re
           return (
             <div
               key={name}
-              className={o ? (a === half ? 'is-out' : '') : 'is-lit'}
+              className={o ? (a >= edge ? 'is-out' : '') : 'is-lit'}
               style={{ '--x': Math.sign(o) * (a && 0.83 + (a - 1) * 0.62), zIndex: 9 - a } as Vars}
             >
               <Clip name={name} />
