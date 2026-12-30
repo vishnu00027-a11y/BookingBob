@@ -49,6 +49,17 @@ export const IconFacebook = ({ size, className }: P) => (
   </svg>
 )
 
+export const IconPause = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M8.5 5.5v13M15.5 5.5v13" />
+  </svg>
+)
+export const IconPlay = ({ size, className }: P) => (
+  <svg {...base(size)} className={className} fill="currentColor">
+    <path d="M8 5.5v13l10.5-6.5z" />
+  </svg>
+)
+
 /** BookingBob mark: a little hard hat */
 export const HardHat = ({ size = 40, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden>

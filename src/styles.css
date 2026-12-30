@@ -1504,88 +1504,125 @@ main > .block:has(+ .contact) {
   color: var(--muted);
 }
 
-/* what customers say: the row fills the window from edge to edge */
+/* what customers say: one row that moves by itself, from edge to edge */
 .quotes {
-  --side: var(--pad);
   display: flex;
-  gap: 20px;
-  padding: 4px var(--side) 24px;
-  scroll-padding-inline: var(--side);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  width: 100%;
+  padding: 4px 0 48px;
+  overflow: hidden;
 }
-.quotes::-webkit-scrollbar {
-  display: none;
-}
-.quotes > li {
+.quotes ul {
+  display: flex;
   flex: none;
-  display: flex;
-  flex-direction: column;
-  width: min(80vw, 400px);
-  min-height: 270px;
-  padding: 32px;
-  border-radius: var(--r-card);
-  background: var(--panel);
-  scroll-snap-align: start;
+  gap: 16px;
+  margin: 0;
+  padding: 0 16px 0 0;
+  list-style: none;
+  animation: quotes 75s linear infinite;
+}
+@keyframes quotes {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+.quotes.is-still ul {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .quotes:hover ul {
+    animation-play-state: paused;
+  }
+}
+.quotes li {
+  flex: none;
+  width: min(80vw, 340px);
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 16px 32px -18px rgba(0, 0, 0, 0.2);
+}
+/* less motion: the row stands still and is moved by hand */
+@media (prefers-reduced-motion: reduce) {
+  .quotes {
+    overflow-x: auto;
+  }
+  .quotes ul {
+    padding-inline: var(--pad);
+    animation: none;
+  }
+  .quotes ul + ul,
+  .reviews__pause {
+    display: none !important;
+  }
 }
 .quotes figure {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
   margin: 0;
 }
 .quotes blockquote {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 21px;
-  line-height: 1.38;
-  letter-spacing: -0.012em;
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.42;
 }
 .quotes figcaption {
-  margin-top: auto;
-  padding-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.35;
   color: var(--muted);
 }
 .quotes b {
   display: block;
   font-weight: 600;
+  font-size: 16px;
   color: var(--ink);
+}
+.quotes img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* the Facebook logo, in its own blue */
+.quotes i {
+  display: grid;
+  place-items: end center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #0866ff;
+  color: #fff;
+  overflow: hidden;
 }
 .reviews {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 20px;
-  margin-top: 20px;
 }
-.reviews__nav {
-  display: flex;
-  gap: 10px;
+/* both buttons on one line, also on a small phone */
+@media (max-width: 420px) {
+  .reviews {
+    gap: 10px;
+  }
+  .reviews .btn {
+    padding-inline: 18px;
+    white-space: nowrap;
+  }
 }
-.reviews__nav.is-still {
-  display: none;
-}
-.reviews__nav button {
+.reviews__pause {
   display: grid;
   place-items: center;
+  flex: none;
   width: 46px;
   height: 46px;
   border: 0;
   border-radius: 50%;
   background: var(--panel);
   color: var(--ink);
-  cursor: pointer;
-  transition: opacity 0.3s;
-}
-.reviews__nav button:first-child svg {
-  transform: scaleX(-1);
-}
-.reviews__nav button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* about */

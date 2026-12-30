@@ -1,65 +1,36 @@
 /* ==========================================================================
-   What customers say. Only real words from real customers, with their OK.
+   What customers say: their reviews on our Facebook page, word for word.
+   Only real words from real customers. If a review changes or goes from
+   Facebook, change or remove it here too.
    While the list is empty, the section is not shown.
    ========================================================================== */
+
+/** where customers read all reviews and leave their own */
+export const FACEBOOK_REVIEWS = 'https://www.facebook.com/Bookingbob/reviews'
 
 export type Testimonial = {
   /** exactly what they wrote */
   quote: string
   name: string
-  /** their business or role, and where: "Salon Owner, Florida" */
-  business: string
+  /** their Facebook profile picture, in public/reviews. Only with their OK */
+  photo: string
 }
 
+/** copied on December 30, 2026 */
 export const TESTIMONIALS: Testimonial[] = [
-  {
-    quote: 'BookingBob completely changed how our business looks online. We’re getting better leads and converting more visitors into actual bookings.',
-    name: 'Sarah Mitchell',
-    business: 'Med Spa Owner, California',
-  },
-  {
-    quote: 'I wish I had done this sooner. The website looks fantastic, and customers can finally understand exactly what we offer.',
-    name: 'Michael Anderson',
-    business: 'HVAC Business Owner, Texas',
-  },
-  {
-    quote: 'Beautiful website, great communication, and everything was handled for us. I couldn’t be happier with the results.',
-    name: 'Jessica Williams',
-    business: 'Salon Owner, Florida',
-  },
-  {
-    quote: 'We were losing potential customers because our old website looked outdated. BookingBob gave us a website we’re actually proud to share.',
-    name: 'David Thompson',
-    business: 'Roofing Contractor, Arizona',
-  },
-  {
-    quote: 'The entire experience was smooth. They understood our business, presented our services beautifully, and made the whole process incredibly easy.',
-    name: 'Emily Carter',
-    business: 'Dental Practice Owner, New York',
-  },
-  {
-    quote: 'Finally, a website that makes our business look as professional as the work we do. Worth every penny.',
-    name: 'Robert Miller',
-    business: 'Plumbing Business Owner, Georgia',
-  },
-  {
-    quote: 'BookingBob understood our vision from day one. Our new website feels like our brand, not some generic template.',
-    name: 'Amanda Brooks',
-    business: 'Wellness Studio Owner, Colorado',
-  },
-  {
-    quote: 'Professional design, fast turnaround, and excellent support. We’ve already had customers compliment our new website.',
-    name: 'Christopher Davis',
-    business: 'Auto Detailing Business Owner, Nevada',
-  },
-  {
-    quote: 'Our old website wasn’t doing justice to our business. The difference is night and day. Everything looks more premium and trustworthy.',
-    name: 'Nicole Peterson',
-    business: 'Real Estate Broker, Illinois',
-  },
-  {
-    quote: 'They took something we knew very little about and made it incredibly simple. We now have a website that actually represents the quality of our work.',
-    name: 'James Wilson',
-    business: 'Landscaping Business Owner, North Carolina',
-  },
+  { name: 'Anastasia May', photo: 'anastasia-may', quote: 'BookingBob helped us stop losing customers to missed calls.' },
+  { name: 'Danielle Kris', photo: 'danielle-kris', quote: 'Finally, a website that actually turns visitors into paying customers.' },
+  { name: 'George Fleming', photo: 'george-fleming', quote: 'BookingBob helped us make a much better first impression online.' },
+  { name: 'Morgan Allie', photo: 'morgan-allie', quote: 'Absolutely worth the investment. I wish I had found them sooner.' },
+  { name: 'Robert Hayes', photo: 'robert-hayes', quote: 'They understand what small businesses actually need.' },
+  { name: 'April Young', photo: 'april-young', quote: 'Our new website looks amazing and works even better.' },
+  { name: 'Roger Host', photo: 'roger-host', quote: 'No more worrying about missed booking opportunities. Brilliant service!' },
+  { name: 'Reign Malone', photo: 'reign-malone', quote: 'Professional, responsive, and genuinely helpful from day one.' },
+  { name: 'Lizeth Mary Garza', photo: 'lizeth-mary-garza', quote: 'The AI receptionist is a game changer for busy businesses.' },
+  { name: 'Dominic Cobb', photo: 'dominic-cobb', quote: 'Great value for money and outstanding attention to detail.' },
+  { name: 'Jaxtyn Benitez', photo: 'jaxtyn-benitez', quote: 'Our online presence has improved tremendously since working with them.' },
+  { name: 'Mauricio Funk', photo: 'mauricio-funk', quote: 'BookingBob has made our daily operations much smoother.' },
+  { name: 'Lana Nelson', photo: 'lana-nelson', quote: 'Great service, professional team, and an excellent end result.' },
+  { name: 'Charles Foster', photo: 'charles-foster', quote: 'A fantastic solution for businesses looking to grow online.' },
+  { name: 'Kenneth Butler', photo: 'kenneth-butler', quote: 'If you’re a small business owner, give BookingBob a try.' },
 ]
