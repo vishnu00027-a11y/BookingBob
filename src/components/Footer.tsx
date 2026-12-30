@@ -51,7 +51,8 @@ export default function Footer() {
         </address>
         <p className="footer__fine">
           <span>
-            © 2026 BookingBob. All rights reserved. · <a {...to('/privacy-policy')}>Privacy Policy</a>
+            © 2026 BookingBob. All rights reserved. · <a {...to('/privacy-policy')}>Privacy Policy</a> · <a {...to('/terms')}>Terms</a> ·{' '}
+            <a {...to('/refund-policy')}>Refunds</a>
           </span>
         </p>
       </div>

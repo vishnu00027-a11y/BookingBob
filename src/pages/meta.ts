@@ -55,11 +55,19 @@ export const PAGES = {
   '/about': {
     title: 'About BookingBob: Web, AI Automation & Marketing',
     description:
-      'BookingBob brings website design and development, AI customer service automation and digital marketing together under one roof. Operated by Shivank Tech.',
+      'BookingBob brings website design and development, AI customer service automation and digital marketing together under one roof. Operated by Shivank Tech Solutions.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy | BookingBob',
-    description: 'What information BookingBob collects, how we use it, when we may share it, and the choices available to you. BookingBob is operated by Shivank Tech.',
+    description: 'What information BookingBob collects, how we use it, when we may share it, and the choices available to you. BookingBob is operated by Shivank Tech Solutions.',
+  },
+  '/terms': {
+    title: 'Terms and Conditions | BookingBob',
+    description: 'How quotes, payments, changes and ownership work when you hire BookingBob for a website, an app, AI customer service or digital marketing.',
+  },
+  '/refund-policy': {
+    title: 'Cancellation and Refund Policy | BookingBob',
+    description: 'How to cancel a BookingBob project and what you get back: the whole deposit before design work starts, and the unused part after that.',
   },
 } as const
 

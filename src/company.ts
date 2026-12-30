@@ -15,6 +15,11 @@ export const ADDRESS = {
 /** as written on an envelope */
 export const ADDRESS_LINES = [ADDRESS.street, `${ADDRESS.city}, ${ADDRESS.state} ${ADDRESS.zip}`]
 
+/** who owns and runs BookingBob, as the About page says */
+export const OPERATOR = 'Shivank Tech Solutions'
+/** where that business is registered, as on its GST certificate */
+export const REGISTERED_ADDRESS = 'Ground Floor, Shivank Tech, Bus Stand, SH 67, Chausa Main Road, Chausa, Madhepura, Bihar 852213, India'
+
 /** our own social pages, linked in the footer */
 export const SOCIALS = [
   { name: 'Instagram', url: 'https://www.instagram.com/bookingbob/' },

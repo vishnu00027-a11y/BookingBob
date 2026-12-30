@@ -21,6 +21,8 @@ import InspectionPage from './pages/InspectionPage'
 import CallsPage from './pages/CallsPage'
 import AboutPage from './pages/AboutPage'
 import PrivacyPage from './pages/PrivacyPage'
+import TermsPage from './pages/TermsPage'
+import RefundPage from './pages/RefundPage'
 
 // the page never waits for Bob: his 3D arrives after the first paint
 const BobStage = lazy(loadBob)
@@ -49,6 +51,8 @@ const VIEWS: Record<Path, ComponentType> = {
   '/missed-calls': CallsPage,
   '/about': AboutPage,
   '/privacy-policy': PrivacyPage,
+  '/terms': TermsPage,
+  '/refund-policy': RefundPage,
 }
 
 export default function App() {

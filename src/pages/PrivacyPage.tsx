@@ -1,24 +1,14 @@
-import type { ReactNode } from 'react'
-import BobMark from '../components/BobMark'
-import { ADDRESS_LINES, CONTACT_EMAIL, PHONE, PHONE_LINK } from '../company'
-import { to } from '../lib/route'
-
-const List = ({ items }: { items: string[] }) => (
-  <ul>
-    {items.map((i) => (
-      <li key={i}>{i}</li>
-    ))}
-  </ul>
-)
+import Legal, { List, Reach, type Section } from '../components/Legal'
+import { OPERATOR } from '../company'
 
 /** The owner's own wording: change it only when they send new text, and move the Last Updated date with it */
-const SECTIONS: { title: string; body: ReactNode }[] = [
+const SECTIONS: Section[] = [
   {
     title: 'Introduction',
     body: (
       <>
         <p>Welcome to BookingBob.</p>
-        <p>BookingBob is a brand and trademark owned and operated by Shivank Tech (“we”, “our”, or “us”).</p>
+        <p>BookingBob is a brand owned and operated by {OPERATOR} (“we”, “our”, or “us”).</p>
         <p>
           We respect your privacy and are committed to protecting the personal information you share with us when visiting
           our website, using our services, or communicating with our team.
@@ -262,51 +252,12 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>For questions, privacy requests, or concerns regarding this Privacy Policy, contact:</p>
-        <p>
-          BookingBob
-          <br />A brand owned and operated by Shivank Tech
-        </p>
-        <p>
-          Website: <a {...to('/')}>https://getbookingbob.com</a>
-          <br />
-          Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          <br />
-          Phone: <a href={PHONE_LINK}>{PHONE}</a>
-          <br />
-          Address: {ADDRESS_LINES.join(', ')}
-          <br />
-          Parent Company: Shivank Tech
-        </p>
+        <Reach />
       </>
     ),
   },
 ]
 
 export default function PrivacyPage() {
-  return (
-    <>
-      <section id="top" className="hero hero--page hero--short">
-        <div className="hero__copy wrap">
-          <h1 className="hero__title">Privacy Policy</h1>
-          <p className="hero__price">
-            Effective Date: December 23, 2026
-            <br />
-            Last Updated: December 23, 2026
-          </p>
-        </div>
-        <BobMark id="page-hero" job="hero" place="hero" hello="I keep secrets." />
-      </section>
-      <div className="legal wrap">
-        {SECTIONS.map((s, i) => (
-          <section key={s.title}>
-            <h2>
-              {i + 1}. {s.title}
-            </h2>
-            <div>{s.body}</div>
-          </section>
-        ))}
-        <BobMark id="legal" job="value" place="legal" />
-      </div>
-    </>
-  )
+  return <Legal title="Privacy Policy" effective="December 23, 2026" updated="December 30, 2026" hello="I keep secrets." sections={SECTIONS} />
 }

@@ -3,7 +3,7 @@ import { Cta, Faq, PageHero, PageLink } from '../components/Blocks'
 import BobMark from '../components/BobMark'
 import Contact from '../components/Contact'
 import { Chat, Fan, Line, Reel, Search, Spread } from '../components/Visuals'
-import { CONTACT_EMAIL, PHONE } from '../company'
+import { CONTACT_EMAIL, PHONE, OPERATOR } from '../company'
 import { to } from '../lib/route'
 import type { ServiceId } from '../lib/store'
 import type { Path } from './meta'
@@ -124,23 +124,22 @@ export default function AboutPage() {
       </section>
       <section className="block">
         <div className="wrap head" data-in>
-          <h2 className="h2">Operated by Shivank Tech</h2>
+          <h2 className="h2">Operated by {OPERATOR}</h2>
           <p className="lead">
-            BookingBob is a brand and registered trademark owned and operated by Shivank Tech, a technology company
+            BookingBob is a brand owned and operated by {OPERATOR}, a technology business
             focused on building digital products and delivering technology-driven solutions.
           </p>
           <p className="lead">
-            All services, business operations, and customer engagements under the BookingBob brand are managed by Shivank
-            Tech.
+            All services, business operations, and customer engagements under the BookingBob brand are managed by{' '}
+            {OPERATOR}.
           </p>
-          <p className="lead">BookingBob is a trademark of Shivank Tech.</p>
         </div>
       </section>
       <Faq
         items={[
           { q: 'What is BookingBob?', a: 'BookingBob is an agency for small and growing businesses. We build websites and apps, set up AI customer service assistants and run digital marketing. Our website is getbookingbob.com.' },
           { q: 'Is BookingBob a hotel or travel booking company?', a: 'No. We don’t sell hotel rooms or trips. A hotel-savings startup founded in 2016 and a travel website also use the name BookingBob, and we’re not connected to either of them.' },
-          { q: 'Who runs BookingBob?', a: 'BookingBob is owned and operated by Shivank Tech.' },
+          { q: 'Who runs BookingBob?', a: `BookingBob is owned and operated by ${OPERATOR}.` },
           { q: 'How do I contact BookingBob?', a: `Email ${CONTACT_EMAIL}, call ${PHONE} or use the form on this page.` },
         ]}
       />
